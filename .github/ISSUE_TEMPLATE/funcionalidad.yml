@@ -1,0 +1,20 @@
+name: Nueva funcionalidad
+description: Proponer una funcionalidad nueva
+title: "feat: "
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: ¿Qué se quiere conseguir?
+      description: El objetivo y para quién es, no la implementación. Usa los términos de CONTEXT.md.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Comprobables desde fuera (qué se pulsa, qué debe pasar).
+      value: |
+        - [ ] 
+    validations:
+      required: true

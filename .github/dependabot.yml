@@ -1,0 +1,39 @@
+# Actualizaciones automáticas de dependencias.
+# - PRs contra staging (ADR-0010), una vez por semana.
+# - Versiones menores y parches agrupados en un solo PR; las mayores, por separado.
+# - cooldown: no propone versiones con menos de 5 días (protege de paquetes
+#   publicados con código malicioso y retirados al poco). No afecta a las
+#   actualizaciones de seguridad.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Madrid
+    cooldown:
+      default-days: 5
+    groups:
+      npm-menores-y-parches:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore(deps)
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: staging
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/Madrid
+    cooldown:
+      default-days: 5
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci(deps)
