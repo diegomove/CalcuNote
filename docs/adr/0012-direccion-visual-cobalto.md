@@ -17,7 +17,7 @@ Dirección **Cobalto**:
 - Tipografía **Bricolage Grotesque** para los títulos y los números grandes. Queda por decidir si se usa también en el texto largo o se combina con una sans neutra.
 - **Barra apilada** que muestra cuánto aporta cada bloque a la nota, con lo pendiente rayado y una marca en el aprobado.
 - Huecos pendientes con **borde punteado** y la nota necesaria dentro.
-- Mensajes de ayuda en un *callout* con fondo azul muy claro.
+- Mensajes de ayuda en un _callout_ con fondo azul muy claro.
 
 ## Consecuencias
 

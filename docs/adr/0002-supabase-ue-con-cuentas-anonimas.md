@@ -32,7 +32,7 @@ Opciones consideradas para el backend:
 
 - **Coste de 0 €** en el plan gratuito durante el MVP. Límite aproximado: 50.000 usuarios activos al mes y 500 MB (cifras a revisar).
 - Los proyectos gratuitos se **pausan** tras 7 días sin actividad.
-- Hay que protegerse de la **creación masiva de cuentas anónimas** con bots: CAPTCHA (Turnstile) y *rate limiting*.
+- Hay que protegerse de la **creación masiva de cuentas anónimas** con bots: CAPTCHA (Turnstile) y _rate limiting_.
 - Hay que **limpiar las cuentas anónimas inactivas** (más de 90 días) con una tarea programada.
 - RGPD: nosotros somos los **responsables** del tratamiento y Supabase el **encargado**. Hace falta una política de privacidad.
 - Al ser código abierto, podríamos alojar Supabase nosotros mismos si algún día queremos irnos de su servicio (no quedamos atados al proveedor).

@@ -31,7 +31,7 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
 - Al registrarse, el usuario elige un **alias público** (modificable). El email nunca se muestra.
 - **Borrar cuenta** desde los ajustes: se eliminan todos los datos personales; las plantillas publicadas permanecen **anonimizadas** ("autor eliminado").
 - **Exportar datos** en JSON (portabilidad, RGPD).
-- Protección: **CAPTCHA invisible** (Cloudflare Turnstile) en la creación de cuentas anónimas y en la petición de enlaces mágicos, y **límite de peticiones** (*rate limiting*) en acciones sensibles (publicar, reportar, pedir email).
+- Protección: **CAPTCHA invisible** (Cloudflare Turnstile) en la creación de cuentas anónimas y en la petición de enlaces mágicos, y **límite de peticiones** (_rate limiting_) en acciones sensibles (publicar, reportar, pedir email).
 - Limpieza periódica de **cuentas anónimas inactivas** (más de 90 días).
 
 ### 4.2 Semestres

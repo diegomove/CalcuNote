@@ -12,6 +12,15 @@ dist/
 .env.*
 !.env.example
 
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel (enlace local del proyecto)
+.vercel
+
+# Claves privadas
+*.pem
+
 # Supabase local
 supabase/.branches/
 supabase/.temp/
@@ -31,3 +40,7 @@ Thumbs.db
 
 # Claude Code (ajustes locales)
 .claude/settings.local.json
+
+# Playwright
+blob-report/
+playwright/.cache/

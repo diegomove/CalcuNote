@@ -25,5 +25,5 @@ feat/xxx ──PR (squash)──► staging ──PR release (merge commit)─�
 ## Consecuencias
 
 - Las migraciones se prueban en staging antes de llegar a producción.
-- Las releases con *merge commit* (no squash) evitan que `main` y `staging` diverjan.
+- Las releases con _merge commit_ (no squash) evitan que `main` y `staging` diverjan.
 - El plan gratuito de Supabase cubre los 2 proyectos (staging y producción), pero staging puede pausarse por inactividad.
