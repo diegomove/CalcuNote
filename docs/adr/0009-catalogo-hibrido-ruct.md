@@ -9,7 +9,7 @@ La librería se organiza como Universidad → Grado → Asignatura. Si se deja c
 
 ## Decisión
 
-- **Precargar** las universidades y los grados españoles desde el **RUCT** (Registro de Universidades, Centros y Títulos) mediante un *seed*.
+- **Precargar** las universidades y los grados españoles desde el **RUCT** (Registro de Universidades, Centros y Títulos) mediante un _seed_.
 - Permitir que los usuarios **creen** universidades, grados y asignaturas del catálogo que falten. Antes de crearlas, se sugieren coincidencias aproximadas con **búsqueda difusa** (`pg_trgm`).
 - Las entradas creadas por usuarios quedan **sin verificar** hasta que las revisa un moderador.
 

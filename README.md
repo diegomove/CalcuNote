@@ -19,8 +19,8 @@ Next.js · TypeScript · Tailwind CSS · shadcn/ui · Zod · next-intl · Supaba
 ## Flujo de trabajo
 
 - `main` → producción. `staging` → preproducción. Las dos están protegidas.
-- Las ramas de funcionalidad salen de `staging` y vuelven a ella por PR (*squash*).
-- Las releases son un PR de `staging` → `main` (*merge commit*).
+- Las ramas de funcionalidad salen de `staging` y vuelven a ella por PR (_squash_).
+- Las releases son un PR de `staging` → `main` (_merge commit_).
 - Commits con [Conventional Commits](https://www.conventionalcommits.org/es/).
 
 ## Proyecto de aprendizaje

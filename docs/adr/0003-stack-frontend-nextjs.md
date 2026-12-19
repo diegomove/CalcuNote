@@ -11,16 +11,16 @@ Alternativa principal considerada: **SvelteKit**, más sencillo y elegante, pero
 
 ## Decisión
 
-| Pieza | Elección |
-|---|---|
-| Lenguaje | TypeScript (modo estricto) |
-| Framework | Next.js (App Router) |
-| Estilos | Tailwind CSS |
-| Componentes | shadcn/ui (sobre Radix UI, accesible) |
-| Validación | Zod (esquema único para formularios y servidor) |
-| Internacionalización | next-intl |
-| Tests | Vitest (unitarios y dominio), Playwright (E2E) |
-| Hosting | Vercel |
+| Pieza                | Elección                                        |
+| -------------------- | ----------------------------------------------- |
+| Lenguaje             | TypeScript (modo estricto)                      |
+| Framework            | Next.js (App Router)                            |
+| Estilos              | Tailwind CSS                                    |
+| Componentes          | shadcn/ui (sobre Radix UI, accesible)           |
+| Validación           | Zod (esquema único para formularios y servidor) |
+| Internacionalización | next-intl                                       |
+| Tests                | Vitest (unitarios y dominio), Playwright (E2E)  |
+| Hosting              | Vercel                                          |
 
 ## Consecuencias
 
