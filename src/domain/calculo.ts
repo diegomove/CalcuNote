@@ -12,40 +12,71 @@ import type {
  */
 const EPSILON = 1e-9;
 
+/** Lo que sabemos de un componente (o de un nivel) tras recorrerlo. */
+type Evaluacion = {
+  /** Media ponderada, con los huecos a 0. */
+  nota: number;
+  /** true si no queda ningún hueco por debajo. */
+  evaluado: boolean;
+  /** Mínimos incumplidos en este subárbol, de abajo arriba. */
+  motivos: Motivo[];
+};
+
 export function calcularAsignatura(
   asignatura: Asignatura,
 ): ResultadoAsignatura {
   const errores = erroresDePesos(asignatura.componentes, null);
   if (errores.length > 0) return { valida: false, errores };
-  const media = mediaPonderada(asignatura.componentes);
-  const motivos = minimosIncumplidos(asignatura.componentes);
+
+  const { nota: media, motivos } = evaluarNivel(asignatura.componentes);
   const tope = asignatura.tope ?? 0.9 * asignatura.escala.aprobado;
   const techo = motivos.length > 0 ? tope : asignatura.escala.max;
   return { valida: true, notaActual: Math.min(media, techo), motivos };
 }
 
-function minimosIncumplidos(componentes: Componente[]): Motivo[] {
+/** Recorre el árbol una sola vez, en postorden (los hijos antes que el padre). */
+function evaluarNivel(componentes: Componente[]): Evaluacion {
+  let suma = 0;
+  let evaluado = true;
   const motivos: Motivo[] = [];
   for (const componente of componentes) {
-    if ("hijos" in componente) {
-      motivos.push(...minimosIncumplidos(componente.hijos));
-    }
-    const { minimo } = componente;
-    const nota = notaDe(componente);
-    if (
-      minimo !== undefined &&
-      estaEvaluado(componente) &&
-      nota < minimo - EPSILON
-    ) {
-      motivos.push({
-        tipo: "minimo_incumplido",
-        componenteId: componente.id,
-        minimo,
-        nota,
-      });
-    }
+    const hijo = evaluarComponente(componente);
+    // Se multiplica por el peso entero (70) y se divide una sola vez al final:
+    // 70·7/100 da 4.9, pero 0.7·7 da 4.8999999999999995.
+    suma += componente.peso * hijo.nota;
+    evaluado &&= hijo.evaluado;
+    motivos.push(...hijo.motivos);
   }
-  return motivos;
+  return { nota: suma / 100, evaluado, motivos };
+}
+
+function evaluarComponente(componente: Componente): Evaluacion {
+  const propia: Evaluacion =
+    "hijos" in componente
+      ? evaluarNivel(componente.hijos)
+      : {
+          nota: componente.nota ?? 0,
+          evaluado: componente.nota !== null,
+          motivos: [],
+        };
+
+  // Un mínimo solo se incumple cuando el componente está totalmente evaluado;
+  // mientras quede algún hueco, de eso se encarga la nota necesaria.
+  const { minimo } = componente;
+  if (
+    minimo !== undefined &&
+    propia.evaluado &&
+    propia.nota < minimo - EPSILON
+  ) {
+    const motivo: Motivo = {
+      tipo: "minimo_incumplido",
+      componenteId: componente.id,
+      minimo,
+      nota: propia.nota,
+    };
+    return { ...propia, motivos: [...propia.motivos, motivo] };
+  }
+  return propia;
 }
 
 function erroresDePesos(
@@ -62,25 +93,4 @@ function erroresDePesos(
     }
   }
   return errores;
-}
-
-function mediaPonderada(componentes: Componente[]): number {
-  // Se multiplica por el peso entero (70) y se divide una sola vez al final:
-  // 70·7/100 da 4.9, pero 0.7·7 da 4.8999999999999995.
-  const suma = componentes.reduce(
-    (acumulado, componente) => acumulado + componente.peso * notaDe(componente),
-    0,
-  );
-  return suma / 100;
-}
-
-function notaDe(componente: Componente): number {
-  if ("hijos" in componente) return mediaPonderada(componente.hijos);
-  return componente.nota ?? 0;
-}
-
-/** Una hoja con nota, o un bloque sin ningún hueco por debajo. */
-function estaEvaluado(componente: Componente): boolean {
-  if ("hijos" in componente) return componente.hijos.every(estaEvaluado);
-  return componente.nota !== null;
 }
