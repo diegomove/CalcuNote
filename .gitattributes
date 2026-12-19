@@ -1,0 +1,13 @@
+# Normaliza los finales de línea: en el repo y en la copia de trabajo, siempre LF.
+* text=auto eol=lf
+
+# Binarios: Git no debe tocarlos nunca.
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
