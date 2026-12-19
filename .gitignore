@@ -12,6 +12,15 @@ dist/
 .env.*
 !.env.example
 
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel (enlace local del proyecto)
+.vercel
+
+# Claves privadas
+*.pem
+
 # Supabase local
 supabase/.branches/
 supabase/.temp/
