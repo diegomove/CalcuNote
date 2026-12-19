@@ -329,3 +329,126 @@ describe("validez de los pesos", () => {
     expect(resultado).toMatchObject({ valida: true, notaActual: 9 });
   });
 });
+
+describe("estado de la asignatura", () => {
+  it("terminada con nota de aprobado, está aprobada", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 6 },
+        { id: "examen", nombre: "Examen", peso: 50, nota: 6 },
+      ]),
+    );
+
+    expect(resultado).toMatchObject({ valida: true, estado: "aprobada" });
+  });
+
+  it("terminada por debajo del aprobado, está suspensa", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 4 },
+        { id: "examen", nombre: "Examen", peso: 50, nota: 4 },
+      ]),
+    );
+
+    expect(resultado).toMatchObject({ valida: true, estado: "suspensa" });
+  });
+
+  it("si los huecos aún pueden decidir el resultado, está en curso", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 6 },
+        { id: "examen", nombre: "Examen", peso: 50, nota: null },
+      ]),
+    );
+
+    // Va por 3, pero con el examen puede quedar entre 3 y 8
+    expect(resultado).toMatchObject({ valida: true, estado: "en_curso" });
+  });
+
+  it("con huecos, está aprobada si ya no puede bajar del aprobado", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: 9 },
+        { id: "examen", nombre: "Examen", peso: 40, nota: null },
+      ]),
+    );
+
+    // 0,6·9 = 5,4 con el examen a 0: saque lo que saque, ya ha aprobado
+    expect(resultado).toMatchObject({ valida: true, estado: "aprobada" });
+  });
+
+  it("un mínimo pendiente impide estar aprobada: aún puede caer al tope", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: 9 },
+        { id: "examen", nombre: "Examen", peso: 40, minimo: 4, nota: null },
+      ]),
+    );
+
+    // Va por 5,4, pero si saca menos de un 4 en el examen se queda en 4,5
+    expect(resultado).toMatchObject({
+      valida: true,
+      notaActual: 5.4,
+      estado: "en_curso",
+    });
+  });
+
+  it("con huecos, está suspensa si ni sacando el máximo llega al aprobado", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: 1 },
+        { id: "examen", nombre: "Examen", peso: 40, nota: null },
+      ]),
+    );
+
+    // Con un 10 en el examen: 0,6·1 + 0,4·10 = 4,6 < 5
+    expect(resultado).toMatchObject({ valida: true, estado: "suspensa" });
+  });
+
+  it("con un mínimo de bloque ya inalcanzable, está suspensa", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 50,
+          minimo: 4,
+          hijos: [
+            { id: "parcial", nombre: "Parcial", peso: 70, nota: 0 },
+            { id: "final", nombre: "Final", peso: 30, nota: null },
+          ],
+        },
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 10 },
+      ]),
+    );
+
+    // Teoría llega como mucho a 3 < 4, así que la nota no pasará del tope (4,5)
+    expect(resultado).toMatchObject({ valida: true, estado: "suspensa" });
+  });
+
+  it.each([
+    { caso: "exactamente 5", practicas: 5, examen: 5, estado: "aprobada" },
+    // 0,6·8,2 + 0,4·0,2 = 5 exacto, pero JavaScript da 4.999999999999999
+    {
+      caso: "5 con error de coma flotante",
+      practicas: 8.2,
+      examen: 0.2,
+      estado: "aprobada",
+    },
+    {
+      caso: "4,99 de verdad",
+      practicas: 4.99,
+      examen: 4.99,
+      estado: "suspensa",
+    },
+  ])("borde del aprobado: $caso → $estado", ({ practicas, examen, estado }) => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: practicas },
+        { id: "examen", nombre: "Examen", peso: 40, nota: examen },
+      ]),
+    );
+
+    expect(resultado).toMatchObject({ valida: true, estado });
+  });
+});

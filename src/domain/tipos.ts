@@ -48,6 +48,13 @@ export type Motivo = {
   nota: number;
 };
 
+export type EstadoAsignatura = "aprobada" | "suspensa" | "en_curso";
+
 export type ResultadoAsignatura =
   | { valida: false; errores: ErrorAsignatura[] }
-  | { valida: true; notaActual: number; motivos: Motivo[] };
+  | {
+      valida: true;
+      notaActual: number;
+      estado: EstadoAsignatura;
+      motivos: Motivo[];
+    };

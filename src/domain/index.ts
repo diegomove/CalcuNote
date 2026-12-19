@@ -4,6 +4,7 @@ export type {
   Bloque,
   Componente,
   ErrorAsignatura,
+  EstadoAsignatura,
   Escala,
   Hoja,
   Motivo,

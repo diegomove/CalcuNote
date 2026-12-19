@@ -2,6 +2,7 @@ import type {
   Asignatura,
   Componente,
   ErrorAsignatura,
+  EstadoAsignatura,
   Motivo,
   ResultadoAsignatura,
 } from "./tipos";
@@ -28,19 +29,48 @@ export function calcularAsignatura(
   const errores = erroresDePesos(asignatura.componentes, null);
   if (errores.length > 0) return { valida: false, errores };
 
-  const { nota: media, motivos } = evaluarNivel(asignatura.componentes);
-  const tope = asignatura.tope ?? 0.9 * asignatura.escala.aprobado;
-  const techo = motivos.length > 0 ? tope : asignatura.escala.max;
-  return { valida: true, notaActual: Math.min(media, techo), motivos };
+  const actual = evaluarNivel(asignatura.componentes);
+  return {
+    valida: true,
+    notaActual: notaFinal(actual, asignatura),
+    estado: estadoDe(asignatura),
+    motivos: actual.motivos,
+  };
 }
 
-/** Recorre el árbol una sola vez, en postorden (los hijos antes que el padre). */
-function evaluarNivel(componentes: Componente[]): Evaluacion {
+/** Aplica el tope si hay mínimos incumplidos y, si no, el máximo de la escala. */
+function notaFinal(evaluacion: Evaluacion, asignatura: Asignatura): number {
+  const tope = asignatura.tope ?? 0.9 * asignatura.escala.aprobado;
+  const techo = evaluacion.motivos.length > 0 ? tope : asignatura.escala.max;
+  return Math.min(evaluacion.nota, techo);
+}
+
+function estadoDe(asignatura: Asignatura): EstadoAsignatura {
+  const { escala } = asignatura;
+  // Peor caso: todos los huecos con la nota más baja posible.
+  const peor = notaFinal(
+    evaluarNivel(asignatura.componentes, escala.min),
+    asignatura,
+  );
+  if (peor >= escala.aprobado - EPSILON) return "aprobada";
+  // Mejor caso: todos los huecos con la nota más alta posible.
+  const mejor = notaFinal(
+    evaluarNivel(asignatura.componentes, escala.max),
+    asignatura,
+  );
+  return mejor >= escala.aprobado - EPSILON ? "en_curso" : "suspensa";
+}
+
+/**
+ * Recorre el árbol una sola vez, en postorden (los hijos antes que el padre).
+ * Con `relleno`, los huecos se tratan como si tuvieran esa nota (escenarios).
+ */
+function evaluarNivel(componentes: Componente[], relleno?: number): Evaluacion {
   let suma = 0;
   let evaluado = true;
   const motivos: Motivo[] = [];
   for (const componente of componentes) {
-    const hijo = evaluarComponente(componente);
+    const hijo = evaluarComponente(componente, relleno);
     // Se multiplica por el peso entero (70) y se divide una sola vez al final:
     // 70·7/100 da 4.9, pero 0.7·7 da 4.8999999999999995.
     suma += componente.peso * hijo.nota;
@@ -50,15 +80,14 @@ function evaluarNivel(componentes: Componente[]): Evaluacion {
   return { nota: suma / 100, evaluado, motivos };
 }
 
-function evaluarComponente(componente: Componente): Evaluacion {
+function evaluarComponente(
+  componente: Componente,
+  relleno?: number,
+): Evaluacion {
   const propia: Evaluacion =
     "hijos" in componente
-      ? evaluarNivel(componente.hijos)
-      : {
-          nota: componente.nota ?? 0,
-          evaluado: componente.nota !== null,
-          motivos: [],
-        };
+      ? evaluarNivel(componente.hijos, relleno)
+      : evaluarHoja(componente.nota ?? relleno ?? null);
 
   // Un mínimo solo se incumple cuando el componente está totalmente evaluado;
   // mientras quede algún hueco, de eso se encarga la nota necesaria.
@@ -77,6 +106,10 @@ function evaluarComponente(componente: Componente): Evaluacion {
     return { ...propia, motivos: [...propia.motivos, motivo] };
   }
   return propia;
+}
+
+function evaluarHoja(nota: number | null): Evaluacion {
+  return { nota: nota ?? 0, evaluado: nota !== null, motivos: [] };
 }
 
 function erroresDePesos(
