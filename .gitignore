@@ -40,3 +40,7 @@ Thumbs.db
 
 # Claude Code (ajustes locales)
 .claude/settings.local.json
+
+# Playwright
+blob-report/
+playwright/.cache/
