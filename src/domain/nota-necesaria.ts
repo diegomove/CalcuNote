@@ -1,3 +1,5 @@
+import { evaluarAsignatura } from "./evaluacion";
+import { combinaciones, resolver, type Elecciones } from "./opciones";
 import { EPSILON } from "./precision";
 import { objetivoDe, topeDe } from "./reglas";
 import type {
@@ -26,21 +28,54 @@ type Nivel = {
 };
 
 /**
- * Nota que necesita cada hueco para llegar al objetivo, sabiendo que lo ya
- * evaluado aporta `asegurada` y respetando las notas mínimas.
+ * Nota que necesita cada hueco para llegar al objetivo, respetando las notas
+ * mínimas. Con opciones en modo «mejor», se prueba cada combinación y se
+ * devuelve la que pide menos.
  */
-export function calcularNotaNecesaria(
+export function calcularNotaNecesaria(asignatura: Asignatura): NotaNecesaria {
+  if (!tieneHuecos(asignatura.componentes)) return { tipo: "sin_huecos" };
+  const resultados = combinaciones(
+    asignatura.componentes,
+    asignatura.evaluacion,
+  ).map((elecciones) => conElecciones(asignatura, elecciones));
+  // La que pide menos: asegurado < la nota más alta que pide < imposible.
+  return resultados.reduce((mejor, r) =>
+    dificultad(r) < dificultad(mejor) - EPSILON ? r : mejor,
+  );
+}
+
+function dificultad(resultado: NotaNecesaria): number {
+  if (resultado.tipo === "asegurado") return -Infinity;
+  if (resultado.tipo !== "por_hueco") return Infinity;
+  return Math.max(...Object.values(resultado.notas));
+}
+
+function tieneHuecos(componentes: Componente[]): boolean {
+  return componentes.some((c) =>
+    "hijos" in c ? tieneHuecos(c.hijos) : c.nota === null,
+  );
+}
+
+/** Nota necesaria con unas opciones concretas. */
+function conElecciones(
   asignatura: Asignatura,
-  asegurada: number,
-  incumplidos: MinimoIncumplido[],
+  elecciones: Elecciones,
 ): NotaNecesaria {
   const { escala } = asignatura;
   const objetivo = objetivoDe(asignatura);
-  const nivel = recorrer(asignatura.componentes, escala.max);
-  if (nivel.huecos.length === 0) return { tipo: "sin_huecos" };
+  const resumen = evaluarAsignatura(asignatura, { elecciones });
+  const arbol = resolver(
+    asignatura.componentes,
+    asignatura.evaluacion,
+    null,
+    elecciones,
+  );
+  const nivel = recorrer(arbol, escala.max);
 
   // Un mínimo ya incumplido deja la nota en el tope, pase lo que pase.
-  const [incumplido] = incumplidos;
+  const incumplido = resumen.motivos.find(
+    (m): m is MinimoIncumplido => m.tipo === "minimo_incumplido",
+  );
   if (incumplido && topeDe(asignatura) < objetivo - EPSILON) {
     return { tipo: "imposible", motivo: incumplido };
   }
@@ -48,7 +83,7 @@ export function calcularNotaNecesaria(
     return { tipo: "imposible", motivo: nivel.inalcanzable };
   }
 
-  const x = nivelUniforme(nivel.huecos, objetivo - asegurada);
+  const x = nivelUniforme(nivel.huecos, objetivo - nivel.asegurada);
   const notas = nivel.huecos.map((h) => [h.id, Math.max(x, h.suelo)] as const);
   if (notas.some(([, nota]) => nota > escala.max + EPSILON)) {
     return {
@@ -56,6 +91,7 @@ export function calcularNotaNecesaria(
       motivo: { tipo: "objetivo_inalcanzable", objetivo },
     };
   }
+  // Sin huecos que cuenten (o con cualquier nota en ellos) ya se llega.
   if (notas.every(([, nota]) => nota <= escala.min + EPSILON)) {
     return { tipo: "asegurado" };
   }
@@ -64,6 +100,7 @@ export function calcularNotaNecesaria(
     notas: Object.fromEntries(
       notas.map(([id, nota]) => [id, Math.max(nota, escala.min)]),
     ),
+    opciones: resumen.aplicadas,
   };
 }
 

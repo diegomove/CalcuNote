@@ -107,6 +107,8 @@ export type NotaNecesaria =
       tipo: "por_hueco";
       /** Nota que necesita cada hueco, por id (nunca por debajo del mínimo de la escala). */
       notas: Record<string, number>;
+      /** Opciones con las que se ha calculado (la que pide menos, en modo «mejor»). */
+      opciones: OpcionAplicada[];
     };
 
 export type ResultadoAsignatura =

@@ -245,3 +245,72 @@ describe("la mejor opción con mínimos", () => {
     });
   });
 });
+
+describe("nota necesaria con opciones", () => {
+  it("con una opción elegida, solo piden nota los huecos que cuentan en ella", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        examenes(null, null, { modo: "elegida", elegida: "solo_final" }),
+      ]),
+    );
+
+    expect(resultado).toMatchObject({ valida: true });
+    if (!resultado.valida) return;
+    expect(resultado.notaNecesaria).toEqual({
+      tipo: "por_hueco",
+      notas: { final: expect.closeTo(5, 9) },
+      opciones: [{ bloqueId: "examenes", opcionId: "solo_final" }],
+    });
+  });
+
+  it("en modo mejor, calcula con la opción que pide menos", () => {
+    const resultado = calcularAsignatura(asignatura([examenes(8, null)]));
+
+    // Con parcial: (5 − 2,4) / 0,7 = 3,71. Solo final: 5. Mejor con parcial.
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "por_hueco",
+        notas: { final: expect.closeTo(26 / 7, 9) },
+        opciones: [{ bloqueId: "examenes", opcionId: "con_parcial" }],
+      },
+    });
+  });
+
+  it("en modo mejor, salta la opción que ya es imposible por un mínimo", () => {
+    const bloque = examenes(3, null);
+    const conParcial = bloque.evaluacion?.opciones[0];
+    if (conParcial) conParcial.minimos = { parcial: 4 };
+
+    const resultado = calcularAsignatura(asignatura([bloque]));
+
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "por_hueco",
+        notas: { final: expect.closeTo(5, 9) },
+        opciones: [{ bloqueId: "examenes", opcionId: "solo_final" }],
+      },
+    });
+  });
+
+  it("si una opción ya asegura el objetivo sin sus huecos, está asegurado", () => {
+    const resultado = calcularAsignatura(
+      asignatura(
+        [
+          { id: "practicas", nombre: "Prácticas", peso: 0, nota: 9 },
+          { id: "examen", nombre: "Examen", peso: 0, nota: null },
+        ],
+        {
+          evaluacion: {
+            modo: "mejor",
+            opciones: [
+              { id: "final", nombre: "Final", pesos: { examen: 100 } },
+              { id: "continua", nombre: "Continua", pesos: { practicas: 100 } },
+            ],
+          },
+        },
+      ),
+    );
+
+    expect(resultado).toMatchObject({ notaNecesaria: { tipo: "asegurado" } });
+  });
+});

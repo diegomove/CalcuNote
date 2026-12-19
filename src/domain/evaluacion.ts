@@ -1,4 +1,4 @@
-import { candidatas, reglasDelNivel } from "./opciones";
+import { candidatas, reglasDelNivel, type Elecciones } from "./opciones";
 import { EPSILON } from "./precision";
 import { topeDe } from "./reglas";
 import type {
@@ -24,16 +24,21 @@ export type Resumen = {
   aplicadas: OpcionAplicada[];
 };
 
+type Contexto = {
+  /** Si se da, los huecos se tratan como si tuvieran esta nota (escenarios). */
+  relleno?: number | undefined;
+  /** Opción que se fuerza en los niveles en modo «mejor». */
+  elecciones: Elecciones;
+};
+
 export function evaluarAsignatura(
   asignatura: Asignatura,
-  relleno?: number,
+  { relleno, elecciones = new Map() }: Partial<Contexto> = {},
 ): Resumen {
-  return evaluarNivel(
-    asignatura.componentes,
-    asignatura.evaluacion,
-    null,
+  return evaluarNivel(asignatura.componentes, asignatura.evaluacion, null, {
     relleno,
-  );
+    elecciones,
+  });
 }
 
 /** Aplica el tope si hay mínimos incumplidos y, si no, el máximo de la escala. */
@@ -47,18 +52,18 @@ export function notaFinal(resumen: Resumen, asignatura: Asignatura): number {
  * Recorre el árbol una sola vez, en postorden (los hijos antes que el padre).
  * Los mínimos de cada hijo se comprueban aquí, en el nivel del padre, porque
  * dependen de la opción que se aplique.
- * Con `relleno`, los huecos se tratan como si tuvieran esa nota (escenarios).
  */
 function evaluarNivel(
   componentes: Componente[],
   evaluacion: OpcionesEvaluacion | undefined,
   bloqueId: string | null,
-  relleno: number | undefined,
+  contexto: Contexto,
 ): Resumen {
   const hijos = new Map(
-    componentes.map((c) => [c, evaluarComponente(c, relleno)] as const),
+    componentes.map((c) => [c, evaluarComponente(c, contexto)] as const),
   );
-  const intentos = candidatas(evaluacion).map((opcion) =>
+  const forzada = contexto.elecciones.get(bloqueId);
+  const intentos = candidatas(evaluacion, forzada).map((opcion) =>
     evaluarConOpcion(componentes, hijos, opcion, bloqueId),
   );
   // En modo «mejor» se descartan las opciones que incumplen un mínimo de este
@@ -138,17 +143,17 @@ function evaluarConOpcion(
 
 function evaluarComponente(
   componente: Componente,
-  relleno: number | undefined,
+  contexto: Contexto,
 ): Resumen {
   if ("hijos" in componente) {
     return evaluarNivel(
       componente.hijos,
       componente.evaluacion,
       componente.id,
-      relleno,
+      contexto,
     );
   }
-  const nota = componente.nota ?? relleno ?? null;
+  const nota = componente.nota ?? contexto.relleno ?? null;
   return {
     nota: nota ?? 0,
     evaluado: nota !== null,

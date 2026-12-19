@@ -4,7 +4,6 @@ import { EPSILON } from "./precision";
 import type {
   Asignatura,
   EstadoAsignatura,
-  MinimoIncumplido,
   ResultadoAsignatura,
 } from "./tipos";
 import { erroresDePesos } from "./validacion";
@@ -26,24 +25,21 @@ export function calcularAsignatura(
     estado: estadoDe(asignatura),
     motivos: actual.motivos,
     opcionesAplicadas: actual.aplicadas,
-    notaNecesaria: calcularNotaNecesaria(
-      asignatura,
-      actual.nota,
-      actual.motivos.filter(
-        (m): m is MinimoIncumplido => m.tipo === "minimo_incumplido",
-      ),
-    ),
+    notaNecesaria: calcularNotaNecesaria(asignatura),
   };
 }
 
 function estadoDe(asignatura: Asignatura): EstadoAsignatura {
   const { escala } = asignatura;
   // Peor caso: todos los huecos con la nota más baja posible.
-  const peor = notaFinal(evaluarAsignatura(asignatura, escala.min), asignatura);
+  const peor = notaFinal(
+    evaluarAsignatura(asignatura, { relleno: escala.min }),
+    asignatura,
+  );
   if (peor >= escala.aprobado - EPSILON) return "aprobada";
   // Mejor caso: todos los huecos con la nota más alta posible.
   const mejor = notaFinal(
-    evaluarAsignatura(asignatura, escala.max),
+    evaluarAsignatura(asignatura, { relleno: escala.max }),
     asignatura,
   );
   return mejor >= escala.aprobado - EPSILON ? "en_curso" : "suspensa";
