@@ -149,3 +149,55 @@ describe("la mejor opción", () => {
     });
   });
 });
+
+describe("mínimos con opciones", () => {
+  const elegida = (id: string) => ({ modo: "elegida" as const, elegida: id });
+
+  it("una opción hereda el mínimo del hijo", () => {
+    const resultado = calcularAsignatura(
+      asignatura([examenes(9, 3, elegida("con_parcial"), { final: 4 })]),
+    );
+
+    // 0,3·9 + 0,7·3 = 4,8, pero el final no llega al 4: tope 4,5
+    expect(resultado).toMatchObject({
+      notaActual: 4.5,
+      motivos: [
+        { tipo: "minimo_incumplido", componenteId: "final", minimo: 4 },
+      ],
+    });
+  });
+
+  it("una opción puede sobrescribir el mínimo de un hijo", () => {
+    const bloque = examenes(9, 4.5, elegida("con_parcial"), { final: 4 });
+    const conParcial = bloque.evaluacion?.opciones[0];
+    if (conParcial) conParcial.minimos = { final: 5 };
+
+    const resultado = calcularAsignatura(asignatura([bloque]));
+
+    expect(resultado).toMatchObject({
+      notaActual: 4.5,
+      motivos: [
+        { tipo: "minimo_incumplido", componenteId: "final", minimo: 5 },
+      ],
+    });
+  });
+
+  it("con null, una opción quita el mínimo que tiene el hijo", () => {
+    const bloque = examenes(9, 3, elegida("con_parcial"), { final: 4 });
+    const conParcial = bloque.evaluacion?.opciones[0];
+    if (conParcial) conParcial.minimos = { final: null };
+
+    const resultado = calcularAsignatura(asignatura([bloque]));
+
+    expect(resultado).toMatchObject({ notaActual: 4.8, motivos: [] });
+  });
+
+  it("un hijo que pesa 0 en la opción no tiene mínimo en ella", () => {
+    const resultado = calcularAsignatura(
+      asignatura([examenes(2, 6, elegida("solo_final"), { parcial: 4 })]),
+    );
+
+    // El parcial (con un 2 y mínimo 4) no cuenta en «solo final»
+    expect(resultado).toMatchObject({ notaActual: 6, motivos: [] });
+  });
+});

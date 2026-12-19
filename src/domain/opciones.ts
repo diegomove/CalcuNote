@@ -25,7 +25,7 @@ export function reglasDelNivel(
   return componentes.flatMap((c) => {
     const peso = opcion.pesos[c.id] ?? 0;
     if (peso === 0) return [];
-    return [{ componente: c, peso, minimo: c.minimo }];
+    return [{ componente: c, peso, minimo: minimoEnOpcion(c, opcion) }];
   });
 }
 
@@ -39,4 +39,14 @@ export function candidatas(
   }
   const elegida = evaluacion.opciones.find((o) => o.id === evaluacion.elegida);
   return [elegida ?? evaluacion.opciones[0]];
+}
+
+/** El mínimo propio de la opción si lo sobrescribe (null = sin mínimo); si no, el del hijo. */
+function minimoEnOpcion(
+  componente: Componente,
+  opcion: Opcion,
+): number | undefined {
+  const propios = opcion.minimos ?? {};
+  if (!Object.hasOwn(propios, componente.id)) return componente.minimo;
+  return propios[componente.id] ?? undefined;
 }
