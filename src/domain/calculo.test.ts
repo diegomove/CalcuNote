@@ -157,6 +157,82 @@ describe("notas mínimas", () => {
       motivos: [{ tipo: "minimo_incumplido", componenteId: "final" }],
     });
   });
+  it("si un bloque evaluado no llega a su mínimo, la nota se queda en el tope", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 50,
+          minimo: 4,
+          hijos: [
+            { id: "parcial", nombre: "Parcial", peso: 50, nota: 2 },
+            { id: "final", nombre: "Final", peso: 50, nota: 5 },
+          ],
+        },
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 10 },
+      ]),
+    );
+
+    // Teoría = 3,5 < 4  →  media 6,75, pero se queda en el tope (4,5)
+    expect(resultado).toMatchObject({
+      valida: true,
+      notaActual: 4.5,
+      motivos: [
+        {
+          tipo: "minimo_incumplido",
+          componenteId: "teoria",
+          minimo: 4,
+          nota: 3.5,
+        },
+      ],
+    });
+  });
+  it("el mínimo de un bloque con huecos no penaliza todavía", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 50,
+          minimo: 4,
+          hijos: [
+            { id: "parcial", nombre: "Parcial", peso: 50, nota: 2 },
+            { id: "final", nombre: "Final", peso: 50, nota: null },
+          ],
+        },
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 10 },
+      ]),
+    );
+
+    // Teoría va por 1 (con el final a 0), pero el final aún puede salvarla
+    expect(resultado).toMatchObject({
+      valida: true,
+      notaActual: 5.5,
+      motivos: [],
+    });
+  });
+
+  it("compara el mínimo de un bloque con tolerancia de coma flotante", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 50,
+          minimo: 4,
+          hijos: [
+            { id: "test", nombre: "Test", peso: 15, nota: 0.6 },
+            { id: "final", nombre: "Final", peso: 85, nota: 4.6 },
+          ],
+        },
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 10 },
+      ]),
+    );
+
+    // Teoría = 0,15·0,6 + 0,85·4,6 = 4 exacto, aunque JavaScript da 3.9999999999999996
+    expect(resultado).toMatchObject({ valida: true, motivos: [] });
+  });
 });
 
 describe("validez de los pesos", () => {

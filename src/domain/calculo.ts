@@ -29,10 +29,14 @@ function minimosIncumplidos(componentes: Componente[]): Motivo[] {
   for (const componente of componentes) {
     if ("hijos" in componente) {
       motivos.push(...minimosIncumplidos(componente.hijos));
-      continue;
     }
-    const { minimo, nota } = componente;
-    if (minimo !== undefined && nota !== null && nota < minimo) {
+    const { minimo } = componente;
+    const nota = notaDe(componente);
+    if (
+      minimo !== undefined &&
+      estaEvaluado(componente) &&
+      nota < minimo - EPSILON
+    ) {
       motivos.push({
         tipo: "minimo_incumplido",
         componenteId: componente.id,
@@ -73,4 +77,10 @@ function mediaPonderada(componentes: Componente[]): number {
 function notaDe(componente: Componente): number {
   if ("hijos" in componente) return mediaPonderada(componente.hijos);
   return componente.nota ?? 0;
+}
+
+/** Una hoja con nota, o un bloque sin ningún hueco por debajo. */
+function estaEvaluado(componente: Componente): boolean {
+  if ("hijos" in componente) return componente.hijos.every(estaEvaluado);
+  return componente.nota !== null;
 }
