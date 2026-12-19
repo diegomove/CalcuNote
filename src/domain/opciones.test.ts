@@ -313,4 +313,32 @@ describe("nota necesaria con opciones", () => {
 
     expect(resultado).toMatchObject({ notaNecesaria: { tipo: "asegurado" } });
   });
+
+  it("una opción sin huecos que no llega se descarta frente a otra que aún puede llegar", () => {
+    const resultado = calcularAsignatura(
+      asignatura(
+        [
+          { id: "examen", nombre: "Examen", peso: 0, nota: 4 },
+          { id: "trabajo", nombre: "Trabajo", peso: 0, nota: null },
+        ],
+        {
+          evaluacion: {
+            modo: "mejor",
+            opciones: [
+              { id: "examen", nombre: "Por examen", pesos: { examen: 100 } },
+              { id: "trabajo", nombre: "Por trabajo", pesos: { trabajo: 100 } },
+            ],
+          },
+        },
+      ),
+    );
+
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "por_hueco",
+        notas: { trabajo: expect.closeTo(5, 9) },
+        opciones: [{ bloqueId: null, opcionId: "trabajo" }],
+      },
+    });
+  });
 });

@@ -66,18 +66,22 @@ function evaluarNivel(
   const intentos = candidatas(evaluacion, forzada).map((opcion) =>
     evaluarConOpcion(componentes, hijos, opcion, bloqueId),
   );
-  // En modo «mejor» se descartan las opciones que incumplen un mínimo de este
-  // nivel, salvo que lo incumplan todas. De las que quedan, la de más nota
-  // (si empatan, la primera).
-  const validos = intentos.filter((i) => i.propios.length === 0);
+  // En modo «mejor» se descartan las opciones con algún mínimo incumplido (de
+  // un hijo o de más abajo, porque también llevaría al tope), salvo que lo
+  // incumplan todas. De las que quedan, la de más nota (si empatan, la primera).
+  const incumplidos = (i: Resumen) =>
+    i.motivos.filter(
+      (m): m is MinimoIncumplido => m.tipo === "minimo_incumplido",
+    );
+  const validos = intentos.filter((i) => incumplidos(i).length === 0);
   const elegibles = validos.length > 0 ? validos : intentos;
   const elegido = elegibles.reduce((elegido, intento) =>
     intento.nota > elegido.nota + EPSILON ? intento : elegido,
   );
   const descartes = intentos
-    .filter((i) => i.propios.length > 0 && i.nota > elegido.nota + EPSILON)
+    .filter((i) => incumplidos(i).length > 0 && i.nota > elegido.nota + EPSILON)
     .flatMap((i) =>
-      i.propios.map((m): OpcionDescartada => ({
+      incumplidos(i).map((m): OpcionDescartada => ({
         tipo: "opcion_descartada",
         bloqueId,
         opcionId: i.opcionId ?? "",
@@ -90,11 +94,7 @@ function evaluarNivel(
   return { nota, evaluado, motivos: [...motivos, ...descartes], aplicadas };
 }
 
-type Intento = Resumen & {
-  opcionId: string | undefined;
-  /** Mínimos incumplidos de los hijos directos con esta opción. */
-  propios: MinimoIncumplido[];
-};
+type Intento = Resumen & { opcionId: string | undefined };
 
 function evaluarConOpcion(
   componentes: Componente[],
@@ -137,7 +137,6 @@ function evaluarConOpcion(
     motivos: [...motivos, ...propios],
     aplicadas,
     opcionId: opcion?.id,
-    propios,
   };
 }
 

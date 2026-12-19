@@ -8,24 +8,19 @@ export type Regla = {
 };
 
 /**
- * Pesos y mínimos de los hijos de un nivel. Sin opción, los del propio hijo.
- * Con opción, los de la opción; un hijo que pesa 0 no cuenta en ella.
+ * Pesos y mínimos de los hijos de un nivel. Sin opción, los del propio hijo;
+ * con opción, los de la opción. Un hijo que pesa 0 no cuenta: ni aporta, ni
+ * tiene mínimo, ni deja su nivel pendiente, ni pide nota.
  */
 export function reglasDelNivel(
   componentes: Componente[],
   opcion: Opcion | undefined,
 ): Regla[] {
-  if (!opcion) {
-    return componentes.map((c) => ({
-      componente: c,
-      peso: c.peso,
-      minimo: c.minimo,
-    }));
-  }
   return componentes.flatMap((c) => {
-    const peso = opcion.pesos[c.id] ?? 0;
+    const peso = opcion ? (opcion.pesos[c.id] ?? 0) : c.peso;
     if (peso === 0) return [];
-    return [{ componente: c, peso, minimo: minimoEnOpcion(c, opcion) }];
+    const minimo = opcion ? minimoEnOpcion(c, opcion) : c.minimo;
+    return [{ componente: c, peso, minimo }];
   });
 }
 

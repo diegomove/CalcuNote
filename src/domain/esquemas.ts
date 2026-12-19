@@ -45,7 +45,20 @@ export const esquemaOpcionesEvaluacion = z
   .refine(
     (e) => e.modo !== "elegida" || e.opciones.some((o) => o.id === e.elegida),
     { message: "La opción elegida no existe", path: ["elegida"] },
-  );
+  )
+  .superRefine((e, ctx) => {
+    const vistas = new Set<string>();
+    e.opciones.forEach((opcion, i) => {
+      if (vistas.has(opcion.id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Id de opción repetido",
+          path: ["opciones", i, "id"],
+        });
+      }
+      vistas.add(opcion.id);
+    });
+  });
 
 export const esquemaHoja = z.object({
   id,

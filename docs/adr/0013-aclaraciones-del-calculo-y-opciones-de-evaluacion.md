@@ -26,6 +26,7 @@ Si el suelo de un bloque supera el máximo de la escala, la nota necesaria es _i
 
 - Si los pesos de algún nivel suman **menos de 100 %**, la asignatura es **inválida**: no se calcula y se muestra qué nivel falla y cuánto suma. Se puede guardar igualmente. **Esto cambia el PRD**, que decía "avisa, pero calcula".
 - Si suman **más de 100 %**, se permite (sirve para trabajos que suben nota), y la nota final de la asignatura se acota al máximo de la escala. **Los bloques no se acotan**: solo la nota final.
+- Un componente que **pesa 0** no cuenta: no aporta, no tiene mínimo, no deja su bloque pendiente y no pide nota. Si los únicos huecos que quedan pesan 0, no hay nota necesaria.
 - La suma se compara con una tolerancia de `1e-9`. Así, 33,4 + 33,3 + 33,3 (que en coma flotante da 99,99999999999999) es válido, y 33,3 × 3 = 99,9 no lo es.
 
 ### 4. Precisión y visualización
@@ -54,8 +55,8 @@ Los **créditos conseguidos** solo cuentan las asignaturas aprobadas. Los crédi
 - **Modo `elegida`**: cuenta la opción que el alumno escogió.
 - **Modo `mejor`**: cuenta la que más nota da. Si empatan, la primera. El resultado indica qué opción se está aplicando en cada nivel.
 - **Mínimos con herencia**: el mínimo del hijo vale en todas las opciones, salvo que una opción lo **sobrescriba** (con un número) o lo **quite** (con `null`). Si la clave no aparece, se hereda. Un hijo que pesa 0 en una opción no tiene mínimo en ella.
-- **Modo `mejor` con un mínimo incumplido**: esa opción se **descarta**. Si habría dado más nota, se explica ("Se aplica Solo final porque no llegas al mínimo de 5 en el Parcial"). Si todas incumplen algún mínimo, se aplica la de mayor media y entra el tope.
-- **Nota necesaria con opciones**: se prueba cada combinación de opciones de los niveles en modo `mejor` (en la práctica son 2–4) y se devuelve la que **pide menos**: primero una que ya esté asegurada; si no, la que tenga la nota necesaria más alta más baja. El resultado dice con qué opciones se ha calculado.
+- **Modo `mejor` con un mínimo incumplido**: esa opción se **descarta**, tanto si el mínimo es de un hijo directo como de algo más abajo (los dos casos llevarían al tope). Si habría dado más nota, se explica ("Se aplica Solo final porque no llegas al mínimo de 5 en el Parcial"). Si todas incumplen algún mínimo, se aplica la de mayor media y entra el tope.
+- **Nota necesaria con opciones**: se prueba cada combinación de opciones de los niveles en modo `mejor` (en la práctica son 2–4) y se devuelve la que **pide menos**. Una combinación sin huecos que cuenten se decide por la nota que ya hay (asegurada o imposible). El orden de preferencia es: primero una que ya esté asegurada; si no, la que tenga la nota necesaria más alta más baja. El resultado dice con qué opciones se ha calculado.
 
 ### 7. Forma de los datos y motivos
 

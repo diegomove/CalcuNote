@@ -133,6 +133,18 @@ describe("esquema de la asignatura", () => {
     );
   });
 
+  it("rechaza dos opciones con el mismo id en un nivel", () => {
+    const datos = valida();
+    const bloque = datos.componentes[0];
+    const soloFinal =
+      bloque && "hijos" in bloque ? bloque.evaluacion?.opciones[1] : undefined;
+    if (soloFinal) soloFinal.id = "con_parcial";
+
+    expect(rutasDeError(datos)).toContain(
+      "componentes.0.evaluacion.opciones.1.id",
+    );
+  });
+
   it("rechaza un bloque sin hijos", () => {
     const datos = valida();
     datos.componentes[1] = {

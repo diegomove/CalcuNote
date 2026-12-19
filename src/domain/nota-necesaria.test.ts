@@ -248,22 +248,6 @@ describe("casos límite de la nota necesaria", () => {
     });
   });
 
-  it("un hueco que no pesa nada no puede aportar lo que falta", () => {
-    const resultado = calcularAsignatura(
-      asignatura([
-        { id: "examen", nombre: "Examen", peso: 100, nota: 4 },
-        { id: "voluntario", nombre: "Voluntario", peso: 0, nota: null },
-      ]),
-    );
-
-    expect(resultado).toMatchObject({
-      notaNecesaria: {
-        tipo: "imposible",
-        motivo: { tipo: "objetivo_inalcanzable" },
-      },
-    });
-  });
-
   it("si ya se llega al objetivo con cualquier nota, el aprobado está asegurado", () => {
     const resultado = calcularAsignatura(
       asignatura([

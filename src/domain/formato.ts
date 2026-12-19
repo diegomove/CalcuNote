@@ -18,10 +18,12 @@ export function formatearNota(
 ): string {
   const factor = 10 ** escala.decimales;
   // El epsilon absorbe el error de coma flotante: 4,35·100 da 434,99999999999994.
+  // El + 0 convierte el −0 de Math.ceil(−1e-9) en 0, que si no se ve «-0,00».
   const escalada =
-    redondeo === "abajo"
+    0 +
+    (redondeo === "abajo"
       ? Math.floor(nota * factor + EPSILON)
-      : Math.ceil(nota * factor - EPSILON);
+      : Math.ceil(nota * factor - EPSILON));
   return new Intl.NumberFormat("es-ES", {
     minimumFractionDigits: escala.decimales,
     maximumFractionDigits: escala.decimales,
