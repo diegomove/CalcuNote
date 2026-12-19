@@ -4,9 +4,11 @@ import { topeDe } from "./reglas";
 import type {
   Asignatura,
   Componente,
+  MinimoIncumplido,
   Motivo,
   Opcion,
   OpcionAplicada,
+  OpcionDescartada,
   OpcionesEvaluacion,
 } from "./tipos";
 
@@ -59,21 +61,46 @@ function evaluarNivel(
   const intentos = candidatas(evaluacion).map((opcion) =>
     evaluarConOpcion(componentes, hijos, opcion, bloqueId),
   );
-  // En modo «mejor», la de más nota; si empatan, la primera.
-  return intentos.reduce((elegido, intento) =>
+  // En modo «mejor» se descartan las opciones que incumplen un mínimo de este
+  // nivel, salvo que lo incumplan todas. De las que quedan, la de más nota
+  // (si empatan, la primera).
+  const validos = intentos.filter((i) => i.propios.length === 0);
+  const elegibles = validos.length > 0 ? validos : intentos;
+  const elegido = elegibles.reduce((elegido, intento) =>
     intento.nota > elegido.nota + EPSILON ? intento : elegido,
   );
+  const descartes = intentos
+    .filter((i) => i.propios.length > 0 && i.nota > elegido.nota + EPSILON)
+    .flatMap((i) =>
+      i.propios.map((m): OpcionDescartada => ({
+        tipo: "opcion_descartada",
+        bloqueId,
+        opcionId: i.opcionId ?? "",
+        componenteId: m.componenteId,
+        minimo: m.minimo,
+        nota: m.nota,
+      })),
+    );
+  const { nota, evaluado, motivos, aplicadas } = elegido;
+  return { nota, evaluado, motivos: [...motivos, ...descartes], aplicadas };
 }
+
+type Intento = Resumen & {
+  opcionId: string | undefined;
+  /** Mínimos incumplidos de los hijos directos con esta opción. */
+  propios: MinimoIncumplido[];
+};
 
 function evaluarConOpcion(
   componentes: Componente[],
   hijos: Map<Componente, Resumen>,
   opcion: Opcion | undefined,
   bloqueId: string | null,
-): Resumen {
+): Intento {
   let suma = 0;
   let evaluado = true;
   const motivos: Motivo[] = [];
+  const propios: MinimoIncumplido[] = [];
   const aplicadas: OpcionAplicada[] = [];
   if (opcion) aplicadas.push({ bloqueId, opcionId: opcion.id });
   for (const { componente, peso, minimo } of reglasDelNivel(
@@ -91,7 +118,7 @@ function evaluarConOpcion(
     // Un mínimo solo se incumple cuando el componente está totalmente evaluado;
     // mientras quede algún hueco, de eso se encarga la nota necesaria.
     if (minimo !== undefined && hijo.evaluado && hijo.nota < minimo - EPSILON) {
-      motivos.push({
+      propios.push({
         tipo: "minimo_incumplido",
         componenteId: componente.id,
         minimo,
@@ -99,7 +126,14 @@ function evaluarConOpcion(
       });
     }
   }
-  return { nota: suma / 100, evaluado, motivos, aplicadas };
+  return {
+    nota: suma / 100,
+    evaluado,
+    motivos: [...motivos, ...propios],
+    aplicadas,
+    opcionId: opcion?.id,
+    propios,
+  };
 }
 
 function evaluarComponente(

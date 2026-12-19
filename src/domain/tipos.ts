@@ -77,8 +77,18 @@ export type MinimoIncumplido = {
   nota: number;
 };
 
+/** En modo «mejor», una opción que habría dado más nota pero incumple un mínimo. */
+export type OpcionDescartada = {
+  tipo: "opcion_descartada";
+  bloqueId: string | null;
+  opcionId: string;
+  componenteId: string;
+  minimo: number;
+  nota: number;
+};
+
 /** Explicación de por qué la nota es la que es. El texto lo pone la interfaz. */
-export type Motivo = MinimoIncumplido;
+export type Motivo = MinimoIncumplido | OpcionDescartada;
 
 /** Por qué ya no se puede llegar al objetivo. */
 export type MotivoImposible =

@@ -13,6 +13,7 @@ export type {
   NotaNecesaria,
   Opcion,
   OpcionAplicada,
+  OpcionDescartada,
   OpcionesEvaluacion,
   ResultadoAsignatura,
 } from "./tipos";

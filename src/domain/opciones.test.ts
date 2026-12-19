@@ -201,3 +201,47 @@ describe("mínimos con opciones", () => {
     expect(resultado).toMatchObject({ notaActual: 6, motivos: [] });
   });
 });
+
+describe("la mejor opción con mínimos", () => {
+  it("descarta la opción que incumple un mínimo, aunque diera más nota, y explica por qué", () => {
+    const bloque = examenes(4.5, 4);
+    const conParcial = bloque.evaluacion?.opciones[0];
+    if (conParcial) conParcial.minimos = { parcial: 5 };
+
+    const resultado = calcularAsignatura(asignatura([bloque]));
+
+    // Con parcial daría 0,3·4,5 + 0,7·4 = 4,15 > 4, pero exige un 5 en el parcial
+    expect(resultado).toMatchObject({
+      notaActual: 4,
+      opcionesAplicadas: [{ bloqueId: "examenes", opcionId: "solo_final" }],
+      motivos: [
+        {
+          tipo: "opcion_descartada",
+          bloqueId: "examenes",
+          opcionId: "con_parcial",
+          componenteId: "parcial",
+          minimo: 5,
+          nota: 4.5,
+        },
+      ],
+    });
+  });
+
+  it("si todas incumplen algún mínimo, aplica la de más media con el tope", () => {
+    const bloque = examenes(6.5, 5.5, {}, { final: 6 });
+    const conParcial = bloque.evaluacion?.opciones[0];
+    if (conParcial) conParcial.minimos = { parcial: 7 };
+
+    const resultado = calcularAsignatura(asignatura([bloque]));
+
+    // Con parcial: 5,8 (incumple los dos). Solo final: 5,5 (incumple el final).
+    expect(resultado).toMatchObject({
+      notaActual: 4.5,
+      opcionesAplicadas: [{ bloqueId: "examenes", opcionId: "con_parcial" }],
+      motivos: [
+        { tipo: "minimo_incumplido", componenteId: "parcial" },
+        { tipo: "minimo_incumplido", componenteId: "final" },
+      ],
+    });
+  });
+});
