@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+
+# Next.js / build
+.next/
+out/
+build/
+dist/
+
+# Variables de entorno (¡nunca al repo!)
+.env
+.env.*
+!.env.example
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude Code (ajustes locales)
+.claude/settings.local.json

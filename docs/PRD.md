@@ -1,0 +1,131 @@
+# PRD — CalcuNote (MVP)
+
+> Documento de requisitos del producto. Recoge las decisiones tomadas en la sesión de diseño inicial (diciembre 2026).
+> Las decisiones técnicas con más detalle están en [`docs/adr/`](./adr/) y el vocabulario del dominio en [`CONTEXT.md`](../CONTEXT.md).
+
+## 1. Problema
+
+Un estudiante universitario quiere saber **qué nota lleva** en cada asignatura y **qué nota necesita** en lo que le queda para aprobar (o llegar a un objetivo). Las guías docentes definen ponderaciones, notas mínimas y topes que hacen el cálculo tedioso y propenso a errores. Hoy se resuelve con hojas de cálculo hechas a mano, una por persona, repitiendo el mismo trabajo que ya hicieron sus compañeros.
+
+## 2. Solución
+
+Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
+
+1. Crea **semestres** y añade **asignaturas** a cada uno.
+2. Define cada asignatura como un **árbol de componentes** con su ponderación, o la **copia de una librería comunitaria** de plantillas.
+3. Introduce sus notas y ve al instante su **nota actual** y la **nota necesaria** en cada hueco pendiente.
+
+## 3. Público
+
+- **Principal:** estudiantes de universidades españolas (escala 0–10, aprobado 5).
+- **Secundario:** estudiantes de otros países con escalas numéricas lineales (0–20, 0–100…).
+- Interfaz en **castellano**, preparada para traducirse (i18n desde el día 1).
+
+## 4. Alcance del MVP
+
+### 4.1 Cuentas e identidad
+
+- Al entrar se crea automáticamente una **cuenta anónima** (sin registro) y los datos se guardan en el servidor.
+- La cuenta anónima puede **convertirse en cuenta real** sin perder datos, con **Google (OAuth)** o **enlace mágico por email**.
+- Publicar en la librería **requiere cuenta real**.
+- Al registrarse, el usuario elige un **alias público** (modificable). El email nunca se muestra.
+- **Borrar cuenta** desde los ajustes: se eliminan todos los datos personales; las plantillas publicadas permanecen **anonimizadas** ("autor eliminado").
+- **Exportar datos** en JSON (portabilidad, RGPD).
+- Protección: **CAPTCHA invisible** (Cloudflare Turnstile) en la creación de cuentas anónimas y en la petición de enlaces mágicos, y **límite de peticiones** (*rate limiting*) en acciones sensibles (publicar, reportar, pedir email).
+- Limpieza periódica de **cuentas anónimas inactivas** (más de 90 días).
+
+### 4.2 Semestres
+
+- Campos: **nombre** (texto libre) y **curso académico** (opcional, p. ej. "2026-27").
+- Listado ordenado por **fecha de creación** por defecto, con **reordenación manual** (arrastrar).
+- **Media del semestre** = media aritmética **simple** (sin ponderar por créditos) de las notas actuales de sus asignaturas, **normalizadas a 0–10**.
+- **Seguimiento de créditos**: "Créditos conseguidos: X de Y" (suma de los créditos de las asignaturas aprobadas).
+
+### 4.3 Asignaturas
+
+- Se crean **a mano** o **copiando una plantilla** de la librería.
+- Campos:
+  - **nombre**;
+  - **escala** (ver 4.4);
+  - **créditos** (opcional, informativo);
+  - **nota objetivo** (opcional; por defecto, aprobar);
+  - **tope por no cumplir mínimos** (por defecto, el 90 % de la nota de aprobado: 4,5 en 0–10).
+- **Árbol de componentes**:
+  - El modelo de datos admite profundidad arbitraria; la **interfaz del MVP muestra 2 niveles** (bloque → elementos).
+  - Cada componente tiene **nombre**, **peso** (% dentro de su nivel) y **nota mínima** opcional.
+  - Las notas se introducen en las **hojas** del árbol.
+  - Los pesos de cada nivel **deberían sumar 100 %**: si no, la app avisa, pero permite guardar.
+  - Acción **"repartir a partes iguales"** entre los hijos de un bloque.
+- Una asignatura copiada de la librería es una **copia independiente y editable** que recuerda su **plantilla y versión de origen**.
+
+### 4.4 Escalas de calificación
+
+- Solo escalas **numéricas, lineales y donde más es mejor**.
+- Escalas predefinidas: **España 0–10 (aprobado 5)**, **Francia 0–20 (10)**, **Portugal 0–20 (9,5)** y **Sobre 100 (50)**.
+- **Escala personalizada**: mínimo, máximo, nota de aprobado y decimales.
+- El modelo incluye un campo `tipo` para añadir en el futuro escalas invertidas (Alemania) o de letras (EE. UU.).
+
+### 4.5 Cálculo de notas
+
+Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) para el detalle.
+
+- **Nota actual**: media ponderada recursiva del árbol, contando **0 en los huecos sin nota**.
+- **Nota necesaria**: en cada hueco vacío se muestra la nota que hace falta para llegar al objetivo (por defecto, aprobar), suponiendo una nota uniforme en lo pendiente y **respetando las notas mínimas** (algoritmo iterativo).
+- **Notas mínimas**: si alguna no se cumple, la nota final es `min(media, tope)` y la app explica el motivo ("Suspenso: no alcanzas el mínimo de 4 en el Examen final").
+- **Casos límite**:
+  - Todo evaluado → no se muestra nota necesaria.
+  - Objetivo inalcanzable → "Ya no es posible llegar a un 7".
+  - Objetivo garantizado → "Aprobado asegurado".
+- **Sin redondeo**: el aprobado se compara con la nota exacta. Las notas se **muestran truncadas** a los decimales de la escala (4,96 → 4,9), para que lo mostrado nunca contradiga el estado de aprobado o suspenso.
+- El cálculo se ejecuta en el **navegador** (respuesta instantánea) con un módulo de dominio puro.
+
+### 4.6 Librería comunitaria
+
+- **Catálogo** Universidad → Grado → Asignatura:
+  - **Precargado** con datos oficiales del **RUCT** (universidades y grados españoles).
+  - Los usuarios pueden **crear entradas** que falten. Antes de crearlas se muestran coincidencias aproximadas ("¿Te refieres a…?", con búsqueda difusa `pg_trgm`).
+  - Las entradas creadas por usuarios quedan **sin verificar** hasta que las revisa un moderador.
+- **Asignatura del catálogo** (entidad única por grado) ≠ **Plantilla** (una forma concreta de evaluarla, de un autor).
+  - Puede haber **varias plantillas** por asignatura, con **curso académico** y **grupo/profesor** opcionales.
+  - Las plantillas tienen **versiones inmutables** (v1, v2…). El autor puede publicar versiones nuevas.
+- **Búsqueda** ordenada por curso más reciente y número de usos (copias).
+- **Publicar** una asignatura propia crea una plantilla, o una versión nueva si es tuya. **Nunca se publican notas.**
+- **Moderación mínima**: botón "Reportar" (spam, ofensivo, datos erróneos) y **despublicar** (las copias existentes no se ven afectadas).
+
+### 4.7 Interfaz y experiencia
+
+- **Mobile-first**, responsive y **PWA instalable** (sin modo sin conexión en el MVP).
+- **Modo claro y oscuro**, que sigue la preferencia del sistema.
+- Accesibilidad **WCAG 2.2 AA**: contraste, teclado, lectores de pantalla. Los estados (aprobado, en riesgo, suspenso) nunca dependen solo del color.
+- Dirección visual **Cobalto** ([ADR-0012](./adr/0012-direccion-visual-cobalto.md)): sobria y suiza, un solo acento azul cobalto, tipografía Bricolage Grotesque y barra apilada de aportación por bloque.
+
+### 4.8 Observabilidad y privacidad
+
+- **Sentry** para errores (cliente y servidor), sin datos personales.
+- **PostHog (UE)** para la analítica de producto: eventos, embudos, retención y grabaciones de sesión con **enmascaramiento estricto de las notas**.
+- **Banner de consentimiento** conforme a la AEPD:
+  - nada de analítica antes de aceptar;
+  - "Rechazar" al mismo nivel que "Aceptar";
+  - consentimiento por categorías y revocable.
+- Todos los datos alojados en la **UE**.
+
+## 5. Fuera del MVP (fase 2 y posteriores)
+
+- **Propuestas de cambio** a plantillas (al estilo de una PR): diff de árboles, bandeja del autor, aceptar o rechazar, resolución de conflictos y la solución al problema del autor que abandona la app.
+- Aviso de "hay una versión más reciente de la plantilla de origen".
+- Modo sin conexión.
+- Escalas invertidas y de letras.
+- Más idiomas.
+- Más de 2 niveles de árbol en la interfaz.
+
+## 6. Pendiente antes del lanzamiento público
+
+- Comprar el **dominio**.
+- Configurar el **SMTP** (Resend) para los enlaces mágicos.
+- Redactar la **política de privacidad** y la de cookies.
+
+## 7. Limitaciones conocidas
+
+- La **normalización lineal** a 0–10 no refleja diferencias culturales entre escalas (un 14/20 francés no "equivale" exactamente a un 7/10 español).
+- **Last-write-wins** al editar una misma asignatura en dos sitios a la vez, mitigado con **bloqueo optimista** (se avisa del conflicto en lugar de sobrescribir).
+- Los proyectos gratuitos de Supabase **se pausan** tras 7 días sin actividad (afecta sobre todo a staging).
