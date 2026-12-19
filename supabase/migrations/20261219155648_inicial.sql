@@ -1,0 +1,5 @@
+-- Migración inicial (vacía).
+--
+-- Marca el punto de partida del historial de migraciones. Las tablas del
+-- dominio llegarán en sus propios issues, cada una en una migración nueva.
+-- Regla: una migración aplicada nunca se edita; los cambios van en otra.
