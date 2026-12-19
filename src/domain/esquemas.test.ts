@@ -121,6 +121,18 @@ describe("esquema de la asignatura", () => {
     );
   });
 
+  it("rechaza un mínimo de opción fuera de la escala", () => {
+    const datos = valida();
+    const bloque = datos.componentes[0];
+    const conParcial =
+      bloque && "hijos" in bloque ? bloque.evaluacion?.opciones[0] : undefined;
+    if (conParcial) conParcial.minimos = { final: 11 };
+
+    expect(rutasDeError(datos)).toContain(
+      "componentes.0.evaluacion.opciones.0.minimos.final",
+    );
+  });
+
   it("rechaza un bloque sin hijos", () => {
     const datos = valida();
     datos.componentes[1] = {
