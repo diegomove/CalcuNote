@@ -3,7 +3,7 @@ import { objetivoDe, topeDe } from "./reglas";
 import type {
   Asignatura,
   Componente,
-  Motivo,
+  MinimoIncumplido,
   MotivoImposible,
   NotaNecesaria,
 } from "./tipos";
@@ -32,7 +32,7 @@ type Nivel = {
 export function calcularNotaNecesaria(
   asignatura: Asignatura,
   asegurada: number,
-  incumplidos: Motivo[],
+  incumplidos: MinimoIncumplido[],
 ): NotaNecesaria {
   const { escala } = asignatura;
   const objetivo = objetivoDe(asignatura);

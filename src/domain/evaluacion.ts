@@ -1,0 +1,109 @@
+import { candidatas, reglasDelNivel } from "./opciones";
+import { EPSILON } from "./precision";
+import { topeDe } from "./reglas";
+import type {
+  Asignatura,
+  Componente,
+  Motivo,
+  OpcionAplicada,
+  OpcionesEvaluacion,
+} from "./tipos";
+
+/** Lo que sabemos de un componente (o de un nivel) tras recorrerlo. */
+export type Resumen = {
+  /** Media ponderada, con los huecos a 0. */
+  nota: number;
+  /** true si no queda ningún hueco que cuente. */
+  evaluado: boolean;
+  /** Mínimos incumplidos en este subárbol, de abajo arriba. */
+  motivos: Motivo[];
+  /** Opción aplicada en cada nivel con opciones del subárbol. */
+  aplicadas: OpcionAplicada[];
+};
+
+export function evaluarAsignatura(
+  asignatura: Asignatura,
+  relleno?: number,
+): Resumen {
+  return evaluarNivel(
+    asignatura.componentes,
+    asignatura.evaluacion,
+    null,
+    relleno,
+  );
+}
+
+/** Aplica el tope si hay mínimos incumplidos y, si no, el máximo de la escala. */
+export function notaFinal(resumen: Resumen, asignatura: Asignatura): number {
+  const incumple = resumen.motivos.some((m) => m.tipo === "minimo_incumplido");
+  const techo = incumple ? topeDe(asignatura) : asignatura.escala.max;
+  return Math.min(resumen.nota, techo);
+}
+
+/**
+ * Recorre el árbol una sola vez, en postorden (los hijos antes que el padre).
+ * Los mínimos de cada hijo se comprueban aquí, en el nivel del padre, porque
+ * dependen de la opción que se aplique.
+ * Con `relleno`, los huecos se tratan como si tuvieran esa nota (escenarios).
+ */
+function evaluarNivel(
+  componentes: Componente[],
+  evaluacion: OpcionesEvaluacion | undefined,
+  bloqueId: string | null,
+  relleno: number | undefined,
+): Resumen {
+  const hijos = new Map(
+    componentes.map((c) => [c, evaluarComponente(c, relleno)] as const),
+  );
+  const [opcion] = candidatas(evaluacion);
+  let suma = 0;
+  let evaluado = true;
+  const motivos: Motivo[] = [];
+  const aplicadas: OpcionAplicada[] = [];
+  for (const { componente, peso, minimo } of reglasDelNivel(
+    componentes,
+    opcion,
+  )) {
+    const hijo = hijos.get(componente);
+    if (!hijo) continue;
+    // Se multiplica por el peso entero (70) y se divide una sola vez al final:
+    // 70·7/100 da 4.9, pero 0.7·7 da 4.8999999999999995.
+    suma += peso * hijo.nota;
+    evaluado &&= hijo.evaluado;
+    motivos.push(...hijo.motivos);
+    aplicadas.push(...hijo.aplicadas);
+    // Un mínimo solo se incumple cuando el componente está totalmente evaluado;
+    // mientras quede algún hueco, de eso se encarga la nota necesaria.
+    if (minimo !== undefined && hijo.evaluado && hijo.nota < minimo - EPSILON) {
+      motivos.push({
+        tipo: "minimo_incumplido",
+        componenteId: componente.id,
+        minimo,
+        nota: hijo.nota,
+      });
+    }
+  }
+  if (opcion) aplicadas.unshift({ bloqueId, opcionId: opcion.id });
+  return { nota: suma / 100, evaluado, motivos, aplicadas };
+}
+
+function evaluarComponente(
+  componente: Componente,
+  relleno: number | undefined,
+): Resumen {
+  if ("hijos" in componente) {
+    return evaluarNivel(
+      componente.hijos,
+      componente.evaluacion,
+      componente.id,
+      relleno,
+    );
+  }
+  const nota = componente.nota ?? relleno ?? null;
+  return {
+    nota: nota ?? 0,
+    evaluado: nota !== null,
+    motivos: [],
+    aplicadas: [],
+  };
+}

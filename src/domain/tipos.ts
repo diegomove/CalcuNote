@@ -18,10 +18,37 @@ export type Hoja = {
 export type Bloque = {
   id: string;
   nombre: string;
+  /** Con opciones de evaluación en el padre, el peso lo da cada opción y este no se usa. */
   peso: number;
   minimo?: number;
   hijos: Componente[];
+  /** Varias formas de ponderar a los hijos (p. ej. continua o final). */
+  evaluacion?: OpcionesEvaluacion;
 };
+
+/** Una forma de evaluar un nivel: pesos (y mínimos) para sus hijos. */
+export type Opcion = {
+  id: string;
+  nombre: string;
+  /** Peso de cada hijo, por id. Un hijo que no aparece pesa 0: no cuenta. */
+  pesos: Record<string, number>;
+  /**
+   * Mínimos propios de esta opción, por id de hijo. Si un hijo no aparece,
+   * hereda su mínimo; null quita el mínimo en esta opción.
+   */
+  minimos?: Record<string, number | null>;
+};
+
+export type OpcionesEvaluacion = {
+  /** mejor: cuenta la que más nota da. elegida: la que el alumno escogió. */
+  modo: "mejor" | "elegida";
+  /** Id de la opción escogida (modo elegida). */
+  elegida?: string;
+  opciones: Opcion[];
+};
+
+/** Qué opción se está aplicando en un nivel (null = el nivel raíz). */
+export type OpcionAplicada = { bloqueId: string | null; opcionId: string };
 
 export type Componente = Hoja | Bloque;
 
@@ -31,26 +58,31 @@ export type Asignatura = {
   objetivo?: number;
   tope?: number;
   componentes: Componente[];
+  evaluacion?: OpcionesEvaluacion;
 };
 
 export type ErrorAsignatura = {
   tipo: "pesos_incompletos";
   /** null = el nivel raíz de la asignatura. */
   bloqueId: string | null;
+  /** La opción cuyos pesos no llegan a 100, si el nivel tiene opciones. */
+  opcionId?: string;
   suma: number;
 };
 
-/** Explicación de por qué la nota es la que es. El texto lo pone la interfaz. */
-export type Motivo = {
+export type MinimoIncumplido = {
   tipo: "minimo_incumplido";
   componenteId: string;
   minimo: number;
   nota: number;
 };
 
+/** Explicación de por qué la nota es la que es. El texto lo pone la interfaz. */
+export type Motivo = MinimoIncumplido;
+
 /** Por qué ya no se puede llegar al objetivo. */
 export type MotivoImposible =
-  | Motivo
+  | MinimoIncumplido
   | { tipo: "objetivo_inalcanzable"; objetivo: number }
   | { tipo: "minimo_inalcanzable"; componenteId: string; minimo: number };
 
@@ -74,5 +106,6 @@ export type ResultadoAsignatura =
       notaActual: number;
       estado: EstadoAsignatura;
       motivos: Motivo[];
+      opcionesAplicadas: OpcionAplicada[];
       notaNecesaria: NotaNecesaria;
     };
