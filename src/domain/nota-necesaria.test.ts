@@ -115,3 +115,63 @@ describe("nota necesaria con mínimos de hoja", () => {
     });
   });
 });
+
+describe("nota necesaria con mínimos de bloque", () => {
+  it("los huecos de un bloque con mínimo piden lo necesario para llegar a ese mínimo", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 50,
+          minimo: 4,
+          hijos: [
+            { id: "parcial", nombre: "Parcial", peso: 50, nota: 2 },
+            { id: "final", nombre: "Final", peso: 50, nota: null },
+          ],
+        },
+        { id: "trabajo", nombre: "Trabajo", peso: 20, nota: null },
+        { id: "practicas", nombre: "Prácticas", peso: 30, nota: 10 },
+      ]),
+    );
+
+    // Para que Teoría llegue a 4 con un 2 en el parcial, el final necesita un 6.
+    // Con el final en 6, la asignatura ya llega a 5: el trabajo no necesita nada.
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "por_hueco",
+        notas: { final: expect.closeTo(6, 9), trabajo: expect.closeTo(0, 9) },
+      },
+    });
+  });
+
+  it("el mínimo de un bloque anidado se respeta en cada nivel", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 100,
+          hijos: [
+            {
+              id: "examenes",
+              nombre: "Exámenes",
+              peso: 50,
+              minimo: 5,
+              hijos: [
+                { id: "p1", nombre: "Parcial 1", peso: 50, nota: 3 },
+                { id: "p2", nombre: "Parcial 2", peso: 50, nota: null },
+              ],
+            },
+            { id: "test", nombre: "Test", peso: 50, nota: 10 },
+          ],
+        },
+      ]),
+    );
+
+    // Exámenes necesita un 5 → el parcial 2 necesita un 7 (aunque la asignatura ya llegaría con menos)
+    expect(resultado).toMatchObject({
+      notaNecesaria: { notas: { p2: expect.closeTo(7, 9) } },
+    });
+  });
+});
