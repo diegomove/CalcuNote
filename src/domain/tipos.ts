@@ -48,13 +48,24 @@ export type Motivo = {
   nota: number;
 };
 
+/** Por qué ya no se puede llegar al objetivo. */
+export type MotivoImposible =
+  | Motivo
+  | { tipo: "objetivo_inalcanzable"; objetivo: number }
+  | { tipo: "minimo_inalcanzable"; componenteId: string; minimo: number };
+
 export type EstadoAsignatura = "aprobada" | "suspensa" | "en_curso";
 
-export type NotaNecesaria = {
-  tipo: "por_hueco";
-  /** Nota que necesita cada hueco, por id de hueco. */
-  notas: Record<string, number>;
-};
+export type NotaNecesaria =
+  | { tipo: "sin_huecos" }
+  /** Se llega al objetivo saque lo que saque en los huecos. */
+  | { tipo: "asegurado" }
+  | { tipo: "imposible"; motivo: MotivoImposible }
+  | {
+      tipo: "por_hueco";
+      /** Nota que necesita cada hueco, por id (nunca por debajo del mínimo de la escala). */
+      notas: Record<string, number>;
+    };
 
 export type ResultadoAsignatura =
   | { valida: false; errores: ErrorAsignatura[] }

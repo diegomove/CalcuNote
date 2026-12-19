@@ -7,12 +7,8 @@ import type {
   ResultadoAsignatura,
 } from "./tipos";
 import { calcularNotaNecesaria } from "./nota-necesaria";
-
-/**
- * Margen para comparar números con decimales. Es mucho mayor que el error de
- * coma flotante (~1e-14) y mucho menor que cualquier diferencia real (0,01).
- */
-const EPSILON = 1e-9;
+import { EPSILON } from "./precision";
+import { topeDe } from "./reglas";
 
 /** Lo que sabemos de un componente (o de un nivel) tras recorrerlo. */
 type Evaluacion = {
@@ -37,17 +33,17 @@ export function calcularAsignatura(
     estado: estadoDe(asignatura),
     motivos: actual.motivos,
     notaNecesaria: calcularNotaNecesaria(
-      asignatura.componentes,
+      asignatura,
       actual.nota,
-      asignatura.objetivo ?? asignatura.escala.aprobado,
+      actual.motivos,
     ),
   };
 }
 
 /** Aplica el tope si hay mínimos incumplidos y, si no, el máximo de la escala. */
 function notaFinal(evaluacion: Evaluacion, asignatura: Asignatura): number {
-  const tope = asignatura.tope ?? 0.9 * asignatura.escala.aprobado;
-  const techo = evaluacion.motivos.length > 0 ? tope : asignatura.escala.max;
+  const techo =
+    evaluacion.motivos.length > 0 ? topeDe(asignatura) : asignatura.escala.max;
   return Math.min(evaluacion.nota, techo);
 }
 

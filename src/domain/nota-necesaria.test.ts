@@ -175,3 +175,118 @@ describe("nota necesaria con mínimos de bloque", () => {
     });
   });
 });
+
+describe("casos límite de la nota necesaria", () => {
+  it("sin huecos, no hay nota necesaria", () => {
+    const resultado = calcularAsignatura(
+      asignatura([{ id: "examen", nombre: "Examen", peso: 100, nota: 4 }]),
+    );
+
+    expect(resultado).toMatchObject({ notaNecesaria: { tipo: "sin_huecos" } });
+  });
+
+  it("si hace falta más del máximo de la escala, el objetivo es inalcanzable", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: 1 },
+        { id: "examen", nombre: "Examen", peso: 40, nota: null },
+      ]),
+    );
+
+    // (5 − 0,6) / 0,4 = 11 > 10
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "imposible",
+        motivo: { tipo: "objetivo_inalcanzable", objetivo: 5 },
+      },
+    });
+  });
+
+  it("si un bloque ya no puede llegar a su mínimo, lo dice", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 50,
+          minimo: 4,
+          hijos: [
+            { id: "parcial", nombre: "Parcial", peso: 70, nota: 0 },
+            { id: "final", nombre: "Final", peso: 30, nota: null },
+          ],
+        },
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 10 },
+      ]),
+    );
+
+    // Teoría necesitaría un 13,3 en el final para llegar a 4
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "imposible",
+        motivo: {
+          tipo: "minimo_inalcanzable",
+          componenteId: "teoria",
+          minimo: 4,
+        },
+      },
+    });
+  });
+
+  it("si ya se incumplió un mínimo y el tope no llega al objetivo, es imposible", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "examen", nombre: "Examen", peso: 50, minimo: 4, nota: 3 },
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: null },
+      ]),
+    );
+
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "imposible",
+        motivo: { tipo: "minimo_incumplido", componenteId: "examen" },
+      },
+    });
+  });
+
+  it("un hueco que no pesa nada no puede aportar lo que falta", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "examen", nombre: "Examen", peso: 100, nota: 4 },
+        { id: "voluntario", nombre: "Voluntario", peso: 0, nota: null },
+      ]),
+    );
+
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "imposible",
+        motivo: { tipo: "objetivo_inalcanzable" },
+      },
+    });
+  });
+
+  it("si ya se llega al objetivo con cualquier nota, el aprobado está asegurado", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: 9 },
+        { id: "examen", nombre: "Examen", peso: 40, nota: null },
+      ]),
+    );
+
+    expect(resultado).toMatchObject({ notaNecesaria: { tipo: "asegurado" } });
+  });
+
+  it("no está asegurado si queda un mínimo por cumplir, y lo demás no baja del mínimo de la escala", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: 9 },
+        { id: "examen", nombre: "Examen", peso: 20, minimo: 4, nota: null },
+        { id: "trabajo", nombre: "Trabajo", peso: 20, nota: null },
+      ]),
+    );
+
+    // Con el examen en 4 ya se llega: el trabajo saldría a −6, pero se muestra 0
+    expect(resultado).toMatchObject({
+      notaNecesaria: { tipo: "por_hueco", notas: { examen: 4, trabajo: 0 } },
+    });
+  });
+});

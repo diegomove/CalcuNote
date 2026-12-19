@@ -8,6 +8,7 @@ export type {
   Escala,
   Hoja,
   Motivo,
+  MotivoImposible,
   NotaNecesaria,
   ResultadoAsignatura,
 } from "./tipos";
