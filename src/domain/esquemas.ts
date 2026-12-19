@@ -76,7 +76,8 @@ export const esquemaComponente = z.union([esquemaBloque, esquemaHoja]);
 export const esquemaAsignatura = z
   .object({
     escala: esquemaEscala,
-    creditos: z.number().finite().positive(),
+    /** Opcional e informativo: solo cuenta para los créditos conseguidos. */
+    creditos: z.number().finite().positive().optional(),
     objetivo: nota.optional(),
     tope: nota.optional(),
     componentes: z.array(esquemaComponente).min(1),

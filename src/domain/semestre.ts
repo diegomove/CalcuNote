@@ -28,5 +28,5 @@ export function creditosConseguidos(asignaturas: Asignatura[]): number {
       const resultado = calcularAsignatura(asignatura);
       return resultado.valida && resultado.estado === "aprobada";
     })
-    .reduce((total, asignatura) => total + asignatura.creditos, 0);
+    .reduce((total, asignatura) => total + (asignatura.creditos ?? 0), 0);
 }

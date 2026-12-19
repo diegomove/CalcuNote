@@ -78,3 +78,21 @@ describe("créditos conseguidos", () => {
     expect(creditos).toBe(9);
   });
 });
+
+describe("créditos opcionales", () => {
+  it("una asignatura aprobada sin créditos no suma nada", () => {
+    const sinCreditos = asignatura([
+      { id: "a", nombre: "A", peso: 100, nota: 7 },
+    ]);
+    delete sinCreditos.creditos;
+
+    expect(
+      creditosConseguidos([
+        sinCreditos,
+        asignatura([{ id: "b", nombre: "B", peso: 100, nota: 6 }], {
+          creditos: 6,
+        }),
+      ]),
+    ).toBe(6);
+  });
+});
