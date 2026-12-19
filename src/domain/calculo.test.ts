@@ -1,21 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { calcularAsignatura, type Asignatura, type Escala } from "@/domain";
+import { calcularAsignatura } from "@/domain";
 
-const escalaEspana: Escala = {
-  tipo: "numerica_lineal",
-  min: 0,
-  max: 10,
-  aprobado: 5,
-  decimales: 2,
-};
-
-function asignatura(
-  componentes: Asignatura["componentes"],
-  extra: Partial<Asignatura> = {},
-): Asignatura {
-  return { escala: escalaEspana, creditos: 6, componentes, ...extra };
-}
+import { asignatura } from "./datos-prueba";
 
 describe("nota actual", () => {
   it("con una sola hoja evaluada, es la nota de esa hoja", () => {

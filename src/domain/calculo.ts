@@ -6,6 +6,7 @@ import type {
   Motivo,
   ResultadoAsignatura,
 } from "./tipos";
+import { calcularNotaNecesaria } from "./nota-necesaria";
 
 /**
  * Margen para comparar números con decimales. Es mucho mayor que el error de
@@ -35,6 +36,11 @@ export function calcularAsignatura(
     notaActual: notaFinal(actual, asignatura),
     estado: estadoDe(asignatura),
     motivos: actual.motivos,
+    notaNecesaria: calcularNotaNecesaria(
+      asignatura.componentes,
+      actual.nota,
+      asignatura.objetivo ?? asignatura.escala.aprobado,
+    ),
   };
 }
 

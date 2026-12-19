@@ -50,6 +50,12 @@ export type Motivo = {
 
 export type EstadoAsignatura = "aprobada" | "suspensa" | "en_curso";
 
+export type NotaNecesaria = {
+  tipo: "por_hueco";
+  /** Nota que necesita cada hueco, por id de hueco. */
+  notas: Record<string, number>;
+};
+
 export type ResultadoAsignatura =
   | { valida: false; errores: ErrorAsignatura[] }
   | {
@@ -57,4 +63,5 @@ export type ResultadoAsignatura =
       notaActual: number;
       estado: EstadoAsignatura;
       motivos: Motivo[];
+      notaNecesaria: NotaNecesaria;
     };
