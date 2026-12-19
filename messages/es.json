@@ -1,0 +1,11 @@
+{
+  "Metadatos": {
+    "titulo": "CalcuNote",
+    "descripcion": "Calcula tu nota de cada asignatura y lo que te falta para aprobar."
+  },
+  "Inicio": {
+    "titulo": "CalcuNote",
+    "subtitulo": "Calcula tu nota de cada asignatura y lo que te falta para aprobar.",
+    "enConstruccion": "En construcción."
+  }
+}
