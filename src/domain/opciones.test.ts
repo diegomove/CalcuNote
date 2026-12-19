@@ -118,3 +118,34 @@ describe("opción elegida", () => {
     });
   });
 });
+
+describe("la mejor opción", () => {
+  it("cuenta la opción que más nota da y dice cuál es", () => {
+    const resultado = calcularAsignatura(asignatura([examenes(8, 5)]));
+
+    // max(0,3·8 + 0,7·5, 5) = max(5,9, 5) = 5,9
+    expect(resultado).toMatchObject({
+      notaActual: 5.9,
+      opcionesAplicadas: [{ bloqueId: "examenes", opcionId: "con_parcial" }],
+    });
+  });
+
+  it("si otra opción da más, cambia a esa", () => {
+    const resultado = calcularAsignatura(asignatura([examenes(2, 7)]));
+
+    // max(0,3·2 + 0,7·7, 7) = max(5,5, 7) = 7
+    expect(resultado).toMatchObject({
+      notaActual: 7,
+      opcionesAplicadas: [{ bloqueId: "examenes", opcionId: "solo_final" }],
+    });
+  });
+
+  it("si empatan, se queda la primera", () => {
+    const resultado = calcularAsignatura(asignatura([examenes(6, 6)]));
+
+    expect(resultado).toMatchObject({
+      notaActual: 6,
+      opcionesAplicadas: [{ bloqueId: "examenes", opcionId: "con_parcial" }],
+    });
+  });
+});

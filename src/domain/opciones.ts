@@ -34,6 +34,9 @@ export function candidatas(
   evaluacion: OpcionesEvaluacion | undefined,
 ): (Opcion | undefined)[] {
   if (!evaluacion) return [undefined];
+  if (evaluacion.modo === "mejor" && evaluacion.opciones.length > 0) {
+    return evaluacion.opciones;
+  }
   const elegida = evaluacion.opciones.find((o) => o.id === evaluacion.elegida);
   return [elegida ?? evaluacion.opciones[0]];
 }

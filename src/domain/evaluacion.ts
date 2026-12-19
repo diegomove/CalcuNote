@@ -5,6 +5,7 @@ import type {
   Asignatura,
   Componente,
   Motivo,
+  Opcion,
   OpcionAplicada,
   OpcionesEvaluacion,
 } from "./tipos";
@@ -55,11 +56,26 @@ function evaluarNivel(
   const hijos = new Map(
     componentes.map((c) => [c, evaluarComponente(c, relleno)] as const),
   );
-  const [opcion] = candidatas(evaluacion);
+  const intentos = candidatas(evaluacion).map((opcion) =>
+    evaluarConOpcion(componentes, hijos, opcion, bloqueId),
+  );
+  // En modo «mejor», la de más nota; si empatan, la primera.
+  return intentos.reduce((elegido, intento) =>
+    intento.nota > elegido.nota + EPSILON ? intento : elegido,
+  );
+}
+
+function evaluarConOpcion(
+  componentes: Componente[],
+  hijos: Map<Componente, Resumen>,
+  opcion: Opcion | undefined,
+  bloqueId: string | null,
+): Resumen {
   let suma = 0;
   let evaluado = true;
   const motivos: Motivo[] = [];
   const aplicadas: OpcionAplicada[] = [];
+  if (opcion) aplicadas.push({ bloqueId, opcionId: opcion.id });
   for (const { componente, peso, minimo } of reglasDelNivel(
     componentes,
     opcion,
@@ -83,7 +99,6 @@ function evaluarNivel(
       });
     }
   }
-  if (opcion) aplicadas.unshift({ bloqueId, opcionId: opcion.id });
   return { nota: suma / 100, evaluado, motivos, aplicadas };
 }
 
