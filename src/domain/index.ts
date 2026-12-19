@@ -1,4 +1,5 @@
 export { calcularAsignatura } from "./calculo";
+export { creditosConseguidos, mediaSemestre, normalizar } from "./semestre";
 export type {
   Asignatura,
   Bloque,
