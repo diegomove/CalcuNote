@@ -1,65 +1,15 @@
-export type Escala = {
-  tipo: "numerica_lineal";
-  min: number;
-  max: number;
-  aprobado: number;
-  decimales: number;
-};
-
-export type Hoja = {
-  id: string;
-  nombre: string;
-  peso: number;
-  minimo?: number;
-  /** null = hueco (todavía sin nota). */
-  nota: number | null;
-};
-
-export type Bloque = {
-  id: string;
-  nombre: string;
-  /** Con opciones de evaluación en el padre, el peso lo da cada opción y este no se usa. */
-  peso: number;
-  minimo?: number;
-  hijos: Componente[];
-  /** Varias formas de ponderar a los hijos (p. ej. continua o final). */
-  evaluacion?: OpcionesEvaluacion;
-};
-
-/** Una forma de evaluar un nivel: pesos (y mínimos) para sus hijos. */
-export type Opcion = {
-  id: string;
-  nombre: string;
-  /** Peso de cada hijo, por id. Un hijo que no aparece pesa 0: no cuenta. */
-  pesos: Record<string, number>;
-  /**
-   * Mínimos propios de esta opción, por id de hijo. Si un hijo no aparece,
-   * hereda su mínimo; null quita el mínimo en esta opción.
-   */
-  minimos?: Record<string, number | null>;
-};
-
-export type OpcionesEvaluacion = {
-  /** mejor: cuenta la que más nota da. elegida: la que el alumno escogió. */
-  modo: "mejor" | "elegida";
-  /** Id de la opción escogida (modo elegida). */
-  elegida?: string;
-  opciones: Opcion[];
-};
+export type {
+  Asignatura,
+  Bloque,
+  Componente,
+  Escala,
+  Hoja,
+  Opcion,
+  OpcionesEvaluacion,
+} from "./esquemas";
 
 /** Qué opción se está aplicando en un nivel (null = el nivel raíz). */
 export type OpcionAplicada = { bloqueId: string | null; opcionId: string };
-
-export type Componente = Hoja | Bloque;
-
-export type Asignatura = {
-  escala: Escala;
-  creditos: number;
-  objetivo?: number;
-  tope?: number;
-  componentes: Componente[];
-  evaluacion?: OpcionesEvaluacion;
-};
 
 export type ErrorAsignatura = {
   tipo: "pesos_incompletos";
