@@ -71,6 +71,94 @@ describe("nota actual", () => {
   });
 });
 
+describe("notas mínimas", () => {
+  it("si una hoja evaluada no llega a su mínimo, la nota se queda en el tope", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 40, nota: 10 },
+        { id: "examen", nombre: "Examen", peso: 60, minimo: 4, nota: 3 },
+      ]),
+    );
+
+    // Media = 0,4·10 + 0,6·3 = 5,8, pero el examen no llega al 4:
+    // min(5,8, tope) con tope por defecto = 90 % de 5 = 4,5
+    expect(resultado).toMatchObject({
+      valida: true,
+      notaActual: 4.5,
+      motivos: [
+        {
+          tipo: "minimo_incumplido",
+          componenteId: "examen",
+          minimo: 4,
+          nota: 3,
+        },
+      ],
+    });
+  });
+  it("un mínimo pendiente (hueco) no penaliza: de eso se encarga la nota necesaria", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 60, nota: 10 },
+        { id: "examen", nombre: "Examen", peso: 40, minimo: 4, nota: null },
+      ]),
+    );
+
+    // 0,6·10 = 6, sin tope: el examen aún no se ha hecho
+    expect(resultado).toMatchObject({
+      valida: true,
+      notaActual: 6,
+      motivos: [],
+    });
+  });
+
+  it("si la media ya está por debajo del tope, se queda la media", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 40, nota: 5 },
+        { id: "examen", nombre: "Examen", peso: 60, minimo: 4, nota: 2 },
+      ]),
+    );
+
+    // min(0,4·5 + 0,6·2, 4,5) = min(3,2, 4,5) = 3,2
+    expect(resultado).toMatchObject({ valida: true, notaActual: 3.2 });
+  });
+  it("el tope se puede configurar en cada asignatura", () => {
+    const resultado = calcularAsignatura(
+      asignatura(
+        [
+          { id: "practicas", nombre: "Prácticas", peso: 40, nota: 10 },
+          { id: "examen", nombre: "Examen", peso: 60, minimo: 4, nota: 3 },
+        ],
+        { tope: 4 },
+      ),
+    );
+
+    expect(resultado).toMatchObject({ valida: true, notaActual: 4 });
+  });
+  it("también cuentan los mínimos de las hojas dentro de un bloque", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        {
+          id: "teoria",
+          nombre: "Teoría",
+          peso: 60,
+          hijos: [
+            { id: "parcial", nombre: "Parcial", peso: 50, nota: 9 },
+            { id: "final", nombre: "Final", peso: 50, minimo: 4, nota: 3.5 },
+          ],
+        },
+        { id: "practicas", nombre: "Prácticas", peso: 40, nota: 9 },
+      ]),
+    );
+
+    expect(resultado).toMatchObject({
+      valida: true,
+      notaActual: 4.5,
+      motivos: [{ tipo: "minimo_incumplido", componenteId: "final" }],
+    });
+  });
+});
+
 describe("validez de los pesos", () => {
   it("si los pesos de la asignatura suman menos de 100, no se calcula", () => {
     const resultado = calcularAsignatura(

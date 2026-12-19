@@ -2,6 +2,7 @@ import type {
   Asignatura,
   Componente,
   ErrorAsignatura,
+  Motivo,
   ResultadoAsignatura,
 } from "./tipos";
 
@@ -17,7 +18,30 @@ export function calcularAsignatura(
   const errores = erroresDePesos(asignatura.componentes, null);
   if (errores.length > 0) return { valida: false, errores };
   const media = mediaPonderada(asignatura.componentes);
-  return { valida: true, notaActual: Math.min(media, asignatura.escala.max) };
+  const motivos = minimosIncumplidos(asignatura.componentes);
+  const tope = asignatura.tope ?? 0.9 * asignatura.escala.aprobado;
+  const techo = motivos.length > 0 ? tope : asignatura.escala.max;
+  return { valida: true, notaActual: Math.min(media, techo), motivos };
+}
+
+function minimosIncumplidos(componentes: Componente[]): Motivo[] {
+  const motivos: Motivo[] = [];
+  for (const componente of componentes) {
+    if ("hijos" in componente) {
+      motivos.push(...minimosIncumplidos(componente.hijos));
+      continue;
+    }
+    const { minimo, nota } = componente;
+    if (minimo !== undefined && nota !== null && nota < minimo) {
+      motivos.push({
+        tipo: "minimo_incumplido",
+        componenteId: componente.id,
+        minimo,
+        nota,
+      });
+    }
+  }
+  return motivos;
 }
 
 function erroresDePesos(

@@ -40,6 +40,14 @@ export type ErrorAsignatura = {
   suma: number;
 };
 
+/** Explicación de por qué la nota es la que es. El texto lo pone la interfaz. */
+export type Motivo = {
+  tipo: "minimo_incumplido";
+  componenteId: string;
+  minimo: number;
+  nota: number;
+};
+
 export type ResultadoAsignatura =
   | { valida: false; errores: ErrorAsignatura[] }
-  | { valida: true; notaActual: number };
+  | { valida: true; notaActual: number; motivos: Motivo[] };

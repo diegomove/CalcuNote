@@ -6,5 +6,6 @@ export type {
   ErrorAsignatura,
   Escala,
   Hoja,
+  Motivo,
   ResultadoAsignatura,
 } from "./tipos";
