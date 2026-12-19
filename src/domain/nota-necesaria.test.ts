@@ -69,3 +69,49 @@ describe("nota necesaria uniforme", () => {
     });
   });
 });
+
+describe("nota necesaria con mínimos de hoja", () => {
+  it("un hueco cuyo mínimo supera la nota uniforme se fija en su mínimo y el resto se recalcula", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 40, nota: 6 },
+        { id: "examen", nombre: "Examen", peso: 30, minimo: 5, nota: null },
+        { id: "trabajo", nombre: "Trabajo", peso: 30, nota: null },
+      ]),
+    );
+
+    // Asegurado 2,4. Uniforme: (5 − 2,4) / 0,6 = 4,33 < 5 (mínimo del examen)
+    // → examen fijo en 5 (aporta 1,5) → trabajo: (5 − 2,4 − 1,5) / 0,3 = 3,67
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        tipo: "por_hueco",
+        notas: {
+          examen: expect.closeTo(5, 9),
+          trabajo: expect.closeTo(11 / 3, 9),
+        },
+      },
+    });
+  });
+
+  it("itera: fijar un hueco baja la nota del resto y puede dejar otro mínimo por encima", () => {
+    const resultado = calcularAsignatura(
+      asignatura([
+        { id: "a", nombre: "A", peso: 30, minimo: 9, nota: null },
+        { id: "b", nombre: "B", peso: 30, minimo: 4, nota: null },
+        { id: "c", nombre: "C", peso: 40, nota: null },
+      ]),
+    );
+
+    // Vuelta 1: x = 5 → A (mín. 9) se fija.  Vuelta 2: x = (5 − 2,7) / 0,7 = 3,29 → B (mín. 4) se fija.
+    // Vuelta 3: x = (5 − 2,7 − 1,2) / 0,4 = 2,75 → nada cambia.
+    expect(resultado).toMatchObject({
+      notaNecesaria: {
+        notas: {
+          a: expect.closeTo(9, 9),
+          b: expect.closeTo(4, 9),
+          c: expect.closeTo(2.75, 9),
+        },
+      },
+    });
+  });
+});
