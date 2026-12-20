@@ -26,7 +26,8 @@
     "pesosIncompletos": "Los pesos suman {suma} %. Deben llegar al 100 %.",
     "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %.",
     "editarEvaluacion": "Editar evaluación",
-    "errorGuardar": "No se ha podido guardar la nota. Reintentando…"
+    "errorGuardar": "No se ha podido guardar la nota. Reintentando…",
+    "formaElegida": "Forma de evaluar"
   },
   "Semestres": {
     "titulo": "Tus semestres",
@@ -96,6 +97,38 @@
     "anadirElementoABloque": "Añadir elemento al bloque",
     "mostrarAvanzadas": "Mostrar opciones avanzadas",
     "ocultarAvanzadas": "Ocultar opciones avanzadas",
-    "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura."
+    "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura.",
+    "evaluacionAyudaFormas": "Los elementos de la asignatura. Lo que pesa cada uno lo pone cada forma de evaluar, más abajo.",
+    "formas": {
+      "titulo": "Formas de evaluar",
+      "ayuda": "Si la guía da varias fórmulas para la misma asignatura, como evaluación continua o examen final.",
+      "usar": "Usar varias formas de evaluar",
+      "dejarDeUsar": "Dejar de usar varias formas",
+      "modo": "¿Qué forma cuenta?",
+      "modos": {
+        "mejor": "La que dé más nota",
+        "elegida": "La que yo elija",
+        "en_orden": "Depende de una condición (si… si no…)"
+      },
+      "sinNombre": "Sin nombre",
+      "conErrores": "con errores",
+      "anadir": "Añadir forma",
+      "nombre": "Nombre de la forma",
+      "nombreAyuda": "Por ejemplo, Evaluación continua.",
+      "seAplicaSi": "Se aplica si…",
+      "ultima": "Es la última: se aplica si no se cumple ninguna de las anteriores.",
+      "condicion": "Condición {n}",
+      "condicionElemento": "Elemento",
+      "condicionNota": "Nota mínima",
+      "quitarCondicion": "Quitar la condición {n}",
+      "condicionesAyuda": "Tienen que cumplirse todas. Si no, se prueba la forma siguiente.",
+      "anadirCondicion": "Añadir condición",
+      "pesos": "Pesos en esta forma",
+      "pesosAyuda": "Vacío o 0: ese elemento no cuenta en esta forma.",
+      "elementoSinNombre": "Elemento {n}",
+      "moverAntes": "Mover antes",
+      "moverDespues": "Mover después",
+      "quitar": "Quitar esta forma"
+    }
   }
 }

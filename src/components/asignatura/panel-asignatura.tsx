@@ -97,6 +97,18 @@ export function PanelAsignatura({
     alCambiar?.(nueva);
   };
 
+  // «La que yo elija»: el alumno cambia de forma aquí y la nota se recalcula.
+  const { evaluacion } = asignatura;
+  const elegirForma = (opcionId: string) => {
+    if (!evaluacion) return;
+    const nueva = {
+      ...asignatura,
+      evaluacion: { ...evaluacion, elegida: opcionId },
+    };
+    setAsignatura(nueva);
+    alCambiar?.(nueva);
+  };
+
   const props = { aplicadas, escala, textoHueco, imposible, cambiarNota, t };
 
   return (
@@ -155,6 +167,25 @@ export function PanelAsignatura({
             bloqueId={null}
             {...props}
           />
+          {evaluacion?.modo === "elegida" && (
+            <div className="flex flex-col gap-1.5 border-t border-linea py-3">
+              <label htmlFor={`${id}-forma`} className="text-md font-semibold">
+                {t("formaElegida")}
+              </label>
+              <select
+                id={`${id}-forma`}
+                value={evaluacion.elegida ?? evaluacion.opciones[0]?.id}
+                onChange={(e) => elegirForma(e.target.value)}
+                className="min-h-11 rounded-control border border-borde-control bg-panel px-3 text-base text-texto transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto"
+              >
+                {evaluacion.opciones.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           {pie && <div className="border-t border-linea py-3">{pie}</div>}
         </div>
       </div>

@@ -3,7 +3,10 @@ import {
   type Asignatura,
   type Componente,
   type Escala,
+  type OpcionesEvaluacion,
 } from "@/domain";
+
+import { olvidarElemento } from "./formas";
 
 /*
  * Borrador del editor de asignatura: el árbol tal como se está escribiendo,
@@ -27,9 +30,40 @@ export type Borrador = {
   nombre: string;
   codigo: string;
   componentes: FilaBorrador[];
+  /** Formas de evaluar de la asignatura entera; sin ellas, no hay opciones. */
+  formas?: FormasBorrador;
 };
 
-/** Clave de error: "nombre", "codigo" o "<id>.<campo>". */
+/** mejor: la que más nota da; elegida: la que marca el alumno; en_orden: según condiciones. */
+export type ModoFormas = OpcionesEvaluacion["modo"];
+
+export type FormasBorrador = {
+  modo: ModoFormas;
+  /** En modo «elegida»: la que eligió el alumno (se cambia en el panel). */
+  elegida?: string | undefined;
+  lista: FormaBorrador[];
+};
+
+export type FormaBorrador = {
+  id: string;
+  nombre: string;
+  /** Peso de cada elemento de la raíz, por id, como texto. Vacío = 0. */
+  pesos: Record<string, string>;
+  /** Solo cuentan en modo «en_orden» y si no es la última forma. */
+  condiciones: CondicionBorrador[];
+};
+
+/** «elemento ≥ nota»: un mínimo de la opción que hace de condición. */
+export type CondicionBorrador = {
+  id: string;
+  elementoId: string;
+  nota: string;
+};
+
+/**
+ * Clave de error: "nombre", "codigo", "<id>.<campo>", "forma.<id>.nombre",
+ * "forma.<id>.<elementoId>" (su peso) o "condicion.<id>.nota".
+ */
 export type ErroresBorrador = Record<string, CodigoError>;
 export type CodigoError =
   | "vacio"
@@ -88,10 +122,42 @@ export function borradorDesde(
           minimo: aTexto(c.minimo),
           nota: c.nota,
         };
+  const { evaluacion } = asignatura;
   return {
     nombre,
     codigo: codigo ?? "",
     componentes: asignatura.componentes.map(fila),
+    ...(evaluacion && { formas: formasDesde(evaluacion) }),
+  };
+}
+
+function formasDesde(evaluacion: OpcionesEvaluacion): FormasBorrador {
+  const ultima = evaluacion.opciones.at(-1);
+  return {
+    modo: evaluacion.modo,
+    ...(evaluacion.elegida && { elegida: evaluacion.elegida }),
+    lista: evaluacion.opciones.map((o) => ({
+      id: o.id,
+      nombre: o.nombre,
+      pesos: Object.fromEntries(
+        Object.entries(o.pesos).map(([id, peso]) => [id, aTexto(peso)]),
+      ),
+      // Los mínimos de una opción solo se editan como condiciones (ADR-0013).
+      condiciones:
+        evaluacion.modo === "en_orden" && o !== ultima
+          ? Object.entries(o.minimos ?? {}).flatMap(([elementoId, nota]) =>
+              nota === null
+                ? []
+                : [
+                    {
+                      id: `${o.id}-${elementoId}`,
+                      elementoId,
+                      nota: aTexto(nota),
+                    },
+                  ],
+            )
+          : [],
+    })),
   };
 }
 
@@ -148,12 +214,15 @@ export function cambiar(
 }
 
 export function quitar(b: Borrador, id: string): Borrador {
-  return {
-    ...b,
-    componentes: enCadaNivel(b.componentes, (filas) =>
-      filas.filter((fila) => fila.id !== id),
-    ),
-  };
+  return olvidarElemento(
+    {
+      ...b,
+      componentes: enCadaNivel(b.componentes, (filas) =>
+        filas.filter((fila) => fila.id !== id),
+      ),
+    },
+    id,
+  );
 }
 
 /** "6,5" → 6.5; vacío o no numérico → null. */
@@ -166,7 +235,8 @@ function leerNumero(texto: string): number | null {
 
 /**
  * Convierte el borrador en una asignatura. Con `original` (al editar) conserva
- * lo que el editor no toca: créditos, objetivo, tope y opciones de evaluación.
+ * lo que el editor no toca: créditos, objetivo, tope y las opciones de
+ * evaluación de los bloques.
  */
 export function aAsignatura(
   b: Borrador,
@@ -190,12 +260,17 @@ export function aAsignatura(
     });
   indexar(original?.componentes ?? []);
 
+  // Con formas, el peso de los elementos de la raíz lo pone cada forma.
+  const raiz = new Set(b.componentes.map((c) => c.id));
+  const conFormas = b.formas !== undefined;
+
   const convertir = (fila: FilaBorrador): Componente => {
     const nombreFila = fila.nombre.trim();
     if (nombreFila === "") errores[`${fila.id}.nombre`] = "vacio";
     else if (nombreFila.length > 120) errores[`${fila.id}.nombre`] = "largo";
 
-    const peso = leerNumero(fila.peso);
+    const pesoEnFormas = conFormas && raiz.has(fila.id);
+    const peso = pesoEnFormas ? 0 : leerNumero(fila.peso);
     if (peso == null || peso < 0) errores[`${fila.id}.peso`] = "numero";
 
     let minimo: number | undefined;
@@ -229,16 +304,73 @@ export function aAsignatura(
 
   const componentes = b.componentes.map(convertir);
   if (componentes.length === 0) errores.componentes = "sinComponentes";
+  const evaluacion = b.formas && aEvaluacion(b.formas, raiz, escala, errores);
   if (Object.keys(errores).length > 0) return { ok: false, errores };
 
+  // Las opciones de la raíz salen de las formas: sin formas, no hay.
+  const sinEvaluacion: Partial<Asignatura> = { ...original };
+  delete sinEvaluacion.evaluacion;
   const asignatura: Asignatura = {
-    ...original,
+    ...sinEvaluacion,
     escala: original?.escala ?? escala,
     componentes,
+    ...(evaluacion && { evaluacion }),
   };
   // Última barrera: el mismo esquema que usará el servidor.
   if (!esquemaAsignatura.safeParse(asignatura).success) {
     return { ok: false, errores: { general: "invalida" } };
   }
   return { ok: true, nombre, codigo: codigo || null, asignatura };
+}
+
+/** Las formas como opciones de evaluación de la raíz; los errores, por campo. */
+function aEvaluacion(
+  formas: FormasBorrador,
+  elementos: ReadonlySet<string>,
+  escala: Escala,
+  errores: ErroresBorrador,
+): OpcionesEvaluacion {
+  const ultima = formas.lista.at(-1);
+  const opciones = formas.lista.map((forma) => {
+    const nombre = forma.nombre.trim();
+    if (nombre === "") errores[`forma.${forma.id}.nombre`] = "vacio";
+    else if (nombre.length > 120) errores[`forma.${forma.id}.nombre`] = "largo";
+
+    const pesos: Record<string, number> = {};
+    for (const id of elementos) {
+      const texto = forma.pesos[id] ?? "";
+      if (texto.trim() === "") continue;
+      const peso = leerNumero(texto);
+      if (peso == null || peso < 0)
+        errores[`forma.${forma.id}.${id}`] = "numero";
+      else if (peso > 0) pesos[id] = peso;
+    }
+
+    // Solo en el modo «según condiciones», y nunca en la última (el «si no»).
+    const minimos: Record<string, number> = {};
+    if (formas.modo === "en_orden" && forma !== ultima) {
+      for (const c of forma.condiciones) {
+        const nota = leerNumero(c.nota);
+        if (nota == null) errores[`condicion.${c.id}.nota`] = "numero";
+        else if (nota < escala.min || nota > escala.max)
+          errores[`condicion.${c.id}.nota`] = "fueraDeEscala";
+        else
+          minimos[c.elementoId] = Math.max(minimos[c.elementoId] ?? nota, nota);
+      }
+    }
+    return {
+      id: forma.id,
+      nombre,
+      pesos,
+      ...(Object.keys(minimos).length > 0 && { minimos }),
+    };
+  });
+  const elegida = formas.lista.some((f) => f.id === formas.elegida)
+    ? formas.elegida
+    : formas.lista[0]?.id;
+  return {
+    modo: formas.modo,
+    ...(formas.modo === "elegida" && { elegida }),
+    opciones,
+  };
 }

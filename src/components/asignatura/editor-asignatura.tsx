@@ -21,6 +21,7 @@ import {
   type ErroresBorrador,
   type FilaBorrador,
 } from "./borrador";
+import { FormasEditor } from "./formas-editor";
 
 export type AsignaturaEditable = {
   id: string;
@@ -139,10 +140,11 @@ function Formulario({
       return quedan;
     });
   const [guardando, empezar] = useTransition();
-  // Mínimos y lo que venga después: ocultos salvo que ya se usen.
-  const [avanzadas, setAvanzadas] = useState(() =>
-    tieneMinimos(borrador.componentes),
+  // Mínimos y formas de evaluar: ocultos salvo que ya se usen.
+  const [avanzadas, setAvanzadas] = useState(
+    () => tieneMinimos(borrador.componentes) || borrador.formas !== undefined,
   );
+  const [formaActiva, setFormaActiva] = useState<string>();
   const cuerpo = useRef<HTMLDivElement>(null);
   const escala = original?.asignatura.escala ?? escalasPredefinidas.espana;
 
@@ -168,9 +170,26 @@ function Formulario({
     const r = aAsignatura(borrador, escala, original?.asignatura);
     if (!r.ok) {
       setErrores(r.errores);
-      // Un mínimo con error tiene que verse para poder corregirlo.
-      if (Object.keys(r.errores).some((k) => k.endsWith(".minimo")))
+      // Un campo avanzado con error tiene que verse para poder corregirlo:
+      // se despliegan las opciones y se abre la pestaña de la forma.
+      const claves = Object.keys(r.errores);
+      if (
+        claves.some(
+          (k) =>
+            k.endsWith(".minimo") ||
+            k.startsWith("forma.") ||
+            k.startsWith("condicion."),
+        )
+      )
         setAvanzadas(true);
+      const conError = borrador.formas?.lista.find((f) =>
+        claves.some(
+          (k) =>
+            k.startsWith(`forma.${f.id}.`) ||
+            f.condiciones.some((c) => k === `condicion.${c.id}.nota`),
+        ),
+      );
+      if (conError) setFormaActiva(conError.id);
       setIntentos((n) => n + 1);
       return;
     }
@@ -194,6 +213,8 @@ function Formulario({
       fila={f}
       posicion={posicion}
       enBloque={enBloque}
+      // Con formas de evaluar, el peso de la raíz lo pone cada forma.
+      conPeso={enBloque || borrador.formas === undefined}
       avanzadas={avanzadas}
       errores={errores}
       mensaje={mensaje}
@@ -274,7 +295,9 @@ function Formulario({
         </div>
 
         <h3 className="mt-8 text-md font-bold">{t("evaluacion")}</h3>
-        <p className="mt-1 text-sm text-texto-suave">{t("evaluacionAyuda")}</p>
+        <p className="mt-1 text-sm text-texto-suave">
+          {borrador.formas ? t("evaluacionAyudaFormas") : t("evaluacionAyuda")}
+        </p>
 
         <div className="mt-4 flex flex-col gap-3">
           {borrador.componentes.map((c, i) =>
@@ -354,7 +377,21 @@ function Formulario({
           </svg>
         </button>
         {avanzadas && (
-          <p className="mt-1 text-sm text-texto-suave">{t("avanzadasAyuda")}</p>
+          <>
+            <p className="mt-1 text-sm text-texto-suave">
+              {t("avanzadasAyuda")}
+            </p>
+            <FormasEditor
+              borrador={borrador}
+              cambiar={setBorrador}
+              activa={formaActiva}
+              alActivar={setFormaActiva}
+              errores={errores}
+              limpiar={limpiar}
+              mensaje={mensaje}
+              nuevoId={nuevoId}
+            />
+          </>
         )}
       </div>
 
@@ -386,6 +423,8 @@ type PropsFila = {
   /** "Elemento 2", "Bloque 1"…: nombre del grupo para los lectores de pantalla. */
   posicion: string;
   enBloque: boolean;
+  /** Sin peso propio cuando lo da cada forma de evaluar. */
+  conPeso: boolean;
   /** Con las opciones avanzadas se muestra la columna de mínimos. */
   avanzadas: boolean;
   errores: ErroresBorrador;
@@ -403,6 +442,7 @@ type PropsFila = {
 function Fila({
   fila,
   posicion,
+  conPeso,
   avanzadas,
   errores,
   mensaje,
@@ -431,16 +471,18 @@ function Fila({
       <div
         className={unir(
           "grid items-end gap-x-2 gap-y-2",
-          // Sin mínimos cabe en una línea también en el móvil.
-          avanzadas
+          // Con peso y mínimo, en el móvil el nombre va en su propia línea.
+          conPeso && avanzadas
             ? "grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_2.75rem] max-sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]"
-            : "grid-cols-[minmax(0,1fr)_5.5rem_2.75rem]",
+            : conPeso || avanzadas
+              ? "grid-cols-[minmax(0,1fr)_5.5rem_2.75rem]"
+              : "grid-cols-[minmax(0,1fr)_2.75rem]",
         )}
       >
         <div
           className={unir(
             "flex flex-col gap-1",
-            avanzadas && "max-sm:col-span-3",
+            conPeso && avanzadas && "max-sm:col-span-3",
           )}
         >
           <label htmlFor={id("nombre")} className="text-xs text-texto-suave">
@@ -460,21 +502,23 @@ function Fila({
             )}
           />
         </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={id("peso")} className="text-xs text-texto-suave">
-            {t("peso")}
-          </label>
-          <input
-            id={id("peso")}
-            value={fila.peso}
-            onChange={(e) => alCambiar({ peso: e.target.value })}
-            inputMode="decimal"
-            aria-invalid={errorPeso ? true : undefined}
-            aria-describedby={errorPeso ? id("errores") : undefined}
-            autoComplete="off"
-            className={unir(entrada(!!errorPeso), "text-right tabular-nums")}
-          />
-        </div>
+        {conPeso && (
+          <div className="flex flex-col gap-1">
+            <label htmlFor={id("peso")} className="text-xs text-texto-suave">
+              {t("peso")}
+            </label>
+            <input
+              id={id("peso")}
+              value={fila.peso}
+              onChange={(e) => alCambiar({ peso: e.target.value })}
+              inputMode="decimal"
+              aria-invalid={errorPeso ? true : undefined}
+              aria-describedby={errorPeso ? id("errores") : undefined}
+              autoComplete="off"
+              className={unir(entrada(!!errorPeso), "text-right tabular-nums")}
+            />
+          </div>
+        )}
         {avanzadas && (
           <div className="flex flex-col gap-1">
             <label htmlFor={id("minimo")} className="text-xs text-texto-suave">
