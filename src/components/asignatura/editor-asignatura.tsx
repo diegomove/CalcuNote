@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Boton, Campo, unir } from "@/components/ui";
-import { escalasPredefinidas, type Asignatura } from "@/domain";
+import { escalasPredefinidas, type Asignatura, type Escala } from "@/domain";
 import { guardarAsignatura } from "@/server/asignaturas/acciones";
 
 import {
@@ -42,6 +42,13 @@ import {
   quitarCondicionBonus,
 } from "./bonus-borrador";
 import { EditorBonus } from "./bonus-editor";
+import {
+  cambiarAjuste,
+  cambiarCampoEscala,
+  cambiarEscala,
+  leerEscala,
+} from "./ajustes-borrador";
+import { AjustesAvanzados, ConfirmarEscala } from "./ajustes-editor";
 import {
   AccionesForma,
   CabeceraForma,
@@ -170,7 +177,12 @@ function Formulario({
   const [guardando, empezar] = useTransition();
   // Mínimos: ocultos salvo que ya se usen.
   const [avanzadas, setAvanzadas] = useState(
-    () => tieneMinimos(borrador.componentes) || borrador.bonus !== undefined,
+    () =>
+      tieneMinimos(borrador.componentes) ||
+      borrador.bonus !== undefined ||
+      borrador.ajustes.objetivo !== "" ||
+      borrador.ajustes.tope !== "" ||
+      borrador.ajustes.escala.clave !== "espana",
   );
   // Forma de evaluar cuya pestaña está abierta (si no existe, la primera).
   const [formaActiva, setFormaActiva] = useState<string>();
@@ -178,7 +190,16 @@ function Formulario({
   const activa =
     formas?.lista.find((f) => f.id === formaActiva) ?? formas?.lista[0];
   const cuerpo = useRef<HTMLDivElement>(null);
-  const escala = original?.asignatura.escala ?? escalasPredefinidas.espana;
+  const escalaDeAntes =
+    original?.asignatura.escala ?? escalasPredefinidas.espana;
+  // La escala escrita en las opciones avanzadas; mientras no sea válida, la
+  // de antes (para los mensajes y los ejemplos).
+  const escala = leerEscala(borrador.ajustes.escala) ?? escalaDeAntes;
+  // Cambio de escala con notas puestas: se confirma antes de guardar.
+  const [confirmando, setConfirmando] = useState<{
+    r: Guardable;
+    de: Escala;
+  } | null>(null);
 
   // Tras un intento fallido, el foco va al primer campo con error.
   const [intentos, setIntentos] = useState(0);
@@ -199,7 +220,7 @@ function Formulario({
   };
 
   const guardar = () => {
-    const r = aAsignatura(borrador, escala, original?.asignatura);
+    const r = aAsignatura(borrador, escalaDeAntes, original?.asignatura);
     if (!r.ok) {
       setErrores(r.errores);
       // Un campo con error tiene que verse para poder corregirlo: se
@@ -207,7 +228,12 @@ function Formulario({
       // primera pestaña que los tenga.
       if (
         Object.keys(r.errores).some(
-          (k) => k.endsWith(".minimo") || k.startsWith("bonus."),
+          (k) =>
+            k.endsWith(".minimo") ||
+            k.startsWith("bonus.") ||
+            k.startsWith("escala.") ||
+            k === "objetivo" ||
+            k === "tope",
         )
       )
         setAvanzadas(true);
@@ -219,15 +245,24 @@ function Formulario({
       return;
     }
     setErrores({});
+    enviar(r, false);
+  };
+
+  // El servidor pide confirmar un cambio de escala si hay notas: él sabe
+  // cuáles hay de verdad (el editor puede tener una copia vieja).
+  const enviar = (r: Guardable, confirmarEscala: boolean) => {
     empezar(async () => {
-      const { ok } = await guardarAsignatura({
+      const resultado = await guardarAsignatura({
         semestreId,
         asignaturaId: original?.id,
         nombre: r.nombre,
         codigo: r.codigo,
         estructura: r.asignatura,
+        confirmarEscala,
       });
-      if (ok) alTerminar();
+      if (resultado.ok) alTerminar();
+      else if (resultado.confirmarEscala)
+        setConfirmando({ r, de: resultado.confirmarEscala.de });
       else setErrores({ general: "guardar" });
     });
   };
@@ -423,6 +458,19 @@ function Formulario({
             maxLength={20}
             className="sm:max-w-xs"
           />
+          <Campo
+            id="editor-ects"
+            etiqueta={t("ects")}
+            value={borrador.ajustes.ects}
+            onChange={(e) => {
+              setBorrador((b) => cambiarAjuste(b, "ects", e.target.value));
+              limpiar("ects");
+            }}
+            error={mensaje(errores.ects)}
+            inputMode="decimal"
+            autoComplete="off"
+            className="max-w-32"
+          />
         </div>
 
         <h3 className="mt-8 text-md font-bold">{t("evaluacion")}</h3>
@@ -529,6 +577,31 @@ function Formulario({
             <p className="mt-1 text-sm text-texto-suave">
               {t("avanzadasAyuda")}
             </p>
+            <AjustesAvanzados
+              ajustes={borrador.ajustes}
+              escala={escala}
+              errores={errores}
+              mensaje={mensaje}
+              alCambiarEscala={(clave) => {
+                setBorrador((b) => cambiarEscala(b, clave));
+                limpiar(
+                  "objetivo",
+                  "tope",
+                  "escala.min",
+                  "escala.max",
+                  "escala.aprobado",
+                  "escala.decimales",
+                );
+              }}
+              alCambiarCampoEscala={(campo, texto) => {
+                setBorrador((b) => cambiarCampoEscala(b, campo, texto));
+                limpiar(`escala.${campo}`);
+              }}
+              alCambiarAjuste={(campo, texto) => {
+                setBorrador((b) => cambiarAjuste(b, campo, texto));
+                limpiar(campo);
+              }}
+            />
             <EditorBonus
               bonus={borrador.bonus}
               filas={borrador.componentes}
@@ -570,6 +643,18 @@ function Formulario({
         )}
       </div>
 
+      {confirmando && (
+        <ConfirmarEscala
+          abierta
+          de={confirmando.de}
+          a={confirmando.r.asignatura.escala}
+          alConfirmar={() => {
+            setConfirmando(null);
+            enviar(confirmando.r, true);
+          }}
+          alCancelar={() => setConfirmando(null)}
+        />
+      )}
       <footer className="flex flex-col gap-3 border-t border-linea px-4 py-3 sm:px-6">
         {hayErrores && (
           <p role="alert" className="text-md text-alerta">
@@ -757,3 +842,6 @@ function conErrorDePeso(
   const error = errores[clave];
   return error ? { ...resto, [`${filaId}.peso`]: error } : resto;
 }
+
+/** Lo que se envía al servidor: el borrador ya convertido sin errores. */
+type Guardable = Extract<ReturnType<typeof aAsignatura>, { ok: true }>;

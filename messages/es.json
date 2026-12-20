@@ -91,13 +91,17 @@
       "largo": "Es demasiado largo.",
       "numero": "Escribe un número.",
       "peso": "El peso es un número de 0 en adelante.",
-      "fueraDeEscala": "El mínimo va de {min} a {max}.",
+      "fueraDeEscala": "Tiene que ir de {min} a {max}.",
       "bloqueVacio": "Un bloque necesita al menos un elemento.",
       "sinComponentes": "Añade al menos un elemento.",
       "invalida": "Hay datos que no se pueden guardar. Revisa la evaluación.",
       "guardar": "No se ha podido guardar. Inténtalo de nuevo.",
       "resumen": "Revisa los campos marcados en rojo.",
-      "porcentaje": "Escribe un porcentaje mayor que 0 y de hasta 100."
+      "porcentaje": "Escribe un porcentaje mayor que 0 y de hasta 100.",
+      "escalaMax": "Tiene que ser mayor que el mínimo.",
+      "escalaAprobado": "Tiene que ser mayor que el mínimo y no pasar del máximo.",
+      "decimales": "Escribe 0, 1, 2 o 3.",
+      "ects": "Escribe un número mayor que 0."
     },
     "anadirElementoABloque": "Añadir elemento al bloque",
     "mostrarAvanzadas": "Mostrar opciones avanzadas",
@@ -158,6 +162,31 @@
       "elementoSinNombre": "Elemento {n}",
       "bloqueSinNombre": "Bloque {n}",
       "quitar": "Quitar el bonus"
+    },
+    "ects": "ECTS",
+    "ajustes": {
+      "titulo": "Escala y notas",
+      "escala": "Escala",
+      "escalas": {
+        "espana": "España (0–10, aprobado 5)",
+        "francia": "Francia (0–20, aprobado 10)",
+        "portugal": "Portugal (0–20, aprobado 9,5)",
+        "sobre100": "Sobre 100 (aprobado 50)",
+        "personalizada": "Personalizada"
+      },
+      "campos": {
+        "min": "Mínimo",
+        "max": "Máximo",
+        "aprobado": "Aprobado",
+        "decimales": "Decimales"
+      },
+      "objetivo": "Nota objetivo",
+      "tope": "Tope si no llegas a un mínimo",
+      "ayuda": "Vacíos, el objetivo es aprobar y el tope es el 90 % del aprobado.",
+      "confirmarTitulo": "¿Cambiar la escala?",
+      "confirmarTexto": "Esta asignatura ya tiene notas. Al guardar pasarán de la escala {de} a la {a} en proporción: un {nota} pasará a ser un {convertida}.",
+      "confirmar": "Cambiar la escala",
+      "cancelar": "Cancelar"
     }
   }
 }
