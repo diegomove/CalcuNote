@@ -192,3 +192,29 @@ export type Hoja = z.infer<typeof esquemaHoja>;
 export type Bloque = z.infer<typeof esquemaBloque>;
 export type Componente = z.infer<typeof esquemaComponente>;
 export type Asignatura = z.infer<typeof esquemaAsignatura>;
+
+/**
+ * Datos de un semestre que escribe el usuario. La tabla `semestres` repite
+ * estas reglas como segunda barrera (ADR-0004).
+ */
+export const esquemaSemestre = z.object({
+  nombre: z.string().trim().min(1).max(80),
+  // Un campo de formulario vacío llega como "": se trata como si no estuviera.
+  cursoAcademico: z
+    .string()
+    .trim()
+    .transform((curso) => curso || undefined)
+    .pipe(
+      z
+        .string()
+        .regex(/^\d{4}-\d{2}$/)
+        .refine((curso) => {
+          const inicio = Number(curso.slice(0, 4));
+          return Number(curso.slice(5)) === (inicio + 1) % 100;
+        })
+        .optional(),
+    )
+    .optional(),
+});
+
+export type SemestreNuevo = z.infer<typeof esquemaSemestre>;

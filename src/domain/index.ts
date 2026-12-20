@@ -4,6 +4,8 @@ export {
   esquemaComponente,
   esquemaEscala,
   esquemaOpcionesEvaluacion,
+  esquemaSemestre,
+  type SemestreNuevo,
 } from "./esquemas";
 export { formatearNota } from "./formato";
 export { creditosConseguidos, mediaSemestre, normalizar } from "./semestre";

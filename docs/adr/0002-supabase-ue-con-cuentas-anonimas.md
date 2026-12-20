@@ -24,7 +24,8 @@ Opciones consideradas para el backend:
 
 **Opción 4 sobre Supabase, en la región UE (Frankfurt).**
 
-- Al entrar se crea una cuenta anónima; registrarse con Google o un enlace mágico la convierte en real sin perder datos.
+- **Al guardar algo por primera vez** se crea una cuenta anónima, sin pedir nada al usuario; registrarse con Google o un enlace mágico la convierte en real sin perder datos.
+  - _Precisión del 2026-12-20 (issue #5):_ antes decía "al entrar". Crearla al guardar evita cuentas vacías de bots, buscadores y vistas previas de enlaces, y deja el CAPTCHA del issue #14 en un envío de formulario, que es donde encaja.
 - Los datos viven en un solo sitio (el servidor), así que no hay sincronización que resolver.
 - Las contraseñas no las gestionamos nosotros.
 
