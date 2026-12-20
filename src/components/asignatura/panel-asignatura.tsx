@@ -208,7 +208,11 @@ export function PanelAsignatura({
             etiqueta={t("formaElegida")}
             className="border-t border-linea py-3"
           />
-          {pie && <div className="border-t border-linea py-3">{pie}</div>}
+          {pie && (
+            <div className="flex justify-end border-t border-linea py-1.5">
+              {pie}
+            </div>
+          )}
         </div>
       </div>
 

@@ -39,9 +39,21 @@ export function PanelGuardado({
         <button
           type="button"
           onClick={() => abrirEditor(id)}
-          className="min-h-11 text-md font-semibold text-enlace underline-offset-4 hover:underline"
+          aria-label={t("editarEvaluacion")}
+          title={t("editarEvaluacion")}
+          className="-mr-2.5 flex size-11 items-center justify-center rounded-control text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover hover:text-texto"
         >
-          {t("editarEvaluacion")}
+          {/* Lápiz */}
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4.5">
+            <path
+              d="M10.5 2.5l3 3L5.5 13.5 2 14l.5-3.5 8-8zM9 4l3 3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       }
     />
