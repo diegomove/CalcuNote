@@ -12,7 +12,7 @@ export type TrozoTira = {
 
 /**
  * Tira de componentes que hace de borde superior del panel. Cada trozo es tan
- * ancho como lo que pesa. Lo evaluado va en grafito sólido; lo pendiente, rayado
+ * ancho como lo que pesa. Lo evaluado va en grafito sólido; lo pendiente, en gris claro
  * y con la nota necesaria en azul claro. Es un resumen visual: el detalle
  * accesible está en los campos del panel desplegado.
  */
@@ -29,7 +29,7 @@ export function Tira({ trozos }: { trozos: TrozoTira[] }) {
             "transition-colors duration-(--duracion-media) ease-salida",
             t.estado === "evaluado"
               ? "bg-evaluado text-sobre-evaluado"
-              : "bg-pendiente rayado-pendiente",
+              : "bg-pendiente",
             t.estado === "pendiente" && "text-pendiente-texto",
             t.estado === "imposible" && "text-alerta",
           )}

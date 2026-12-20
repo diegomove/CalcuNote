@@ -70,15 +70,6 @@ body {
   color: var(--texto);
 }
 
-/* Rayado fino de lo pendiente: un hueco por rellenar, en el tono de lo pendiente. */
-@utility rayado-pendiente {
-  background-image: repeating-linear-gradient(
-    135deg,
-    transparent 0 7px,
-    color-mix(in srgb, var(--borde-pendiente) 14%, transparent) 7px 8px
-  );
-}
-
 :focus-visible {
   outline: 3px solid var(--foco);
   outline-offset: 2px;

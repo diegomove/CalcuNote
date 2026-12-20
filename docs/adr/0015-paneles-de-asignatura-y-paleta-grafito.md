@@ -20,7 +20,7 @@ La primera muestra de Cobalto (tarjeta redondeada, pastillas de color, avisos co
 - La vista principal es una **rejilla de paneles**, uno por asignatura, con alturas distintas según su contenido.
 - Cada panel tiene **la tira de componentes como borde superior**, a sangre. Cada trozo es tan ancho como lo que pesa en la nota final y lleva su nota dentro.
 - Debajo de la tira van **el nombre y la nota**. Al pulsar, el panel se **despliega** con un campo por componente. Puede haber varios abiertos a la vez.
-- **Los huecos muestran la nota necesaria** en un tono más claro y con peso normal. Tus notas van en negro y negrita. En la tira, lo pendiente se dibuja rayado.
+- **Los huecos muestran la nota necesaria** en un tono más claro y con peso normal. Tus notas van en negro y negrita. En la tira, lo pendiente va en gris claro con la nota necesaria en azul, sin trama: los dos tonos bastan para distinguirlo.
 - **Sin tarjetas decorativas, pastillas ni avisos con icono.** Solo hay texto de explicación cuando la nota no se deduce de lo visible, como en un tope o cuando ya no se puede aprobar.
 
 ### Color: paleta Grafito

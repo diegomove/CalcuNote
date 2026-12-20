@@ -292,7 +292,7 @@ function FilaNota({
             "h-10 w-18 rounded-control px-2.5 text-right text-base font-semibold tabular-nums",
             "transition-colors duration-(--duracion-rapida) ease-salida",
             hueco
-              ? "border-[1.5px] border-dashed border-borde-pendiente bg-pendiente rayado-pendiente placeholder:font-normal placeholder:text-pendiente-texto placeholder:opacity-100 focus:placeholder:text-transparent"
+              ? "border-[1.5px] border-dashed border-borde-pendiente bg-pendiente placeholder:font-normal placeholder:text-pendiente-texto placeholder:opacity-100 focus:placeholder:text-transparent"
               : "border border-borde-control bg-panel hover:border-texto",
             hueco && imposible && "border-alerta placeholder:text-alerta",
             invalida && "border-alerta",
