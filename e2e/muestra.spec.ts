@@ -63,4 +63,18 @@ test.describe("página de muestra", () => {
     await page.keyboard.type("9");
     await expect(parcial).toHaveValue("9");
   });
+
+  test("el código de la asignatura aparece bajo su nombre, y es opcional", async ({
+    page,
+  }) => {
+    const programacion = page.getByRole("heading", {
+      level: 2,
+      name: /Programación/,
+    });
+    await expect(programacion).toContainText("PRO");
+    // Química no tiene código: su encabezado no muestra ninguno.
+    await expect(
+      page.getByRole("heading", { level: 2, name: /Química/ }),
+    ).not.toContainText(/[A-Z]{2,}/);
+  });
 });

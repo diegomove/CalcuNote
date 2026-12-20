@@ -19,6 +19,8 @@ import { Tira, type TrozoTira } from "./tira";
 
 type Props = {
   nombre: string;
+  /** Código corto de la asignatura (p. ej. "PRO"). Opcional y no único. */
+  codigo?: string;
   asignatura: Asignatura;
   abiertaAlEmpezar?: boolean;
 };
@@ -36,6 +38,7 @@ type Traducir = ReturnType<typeof useTranslations>;
  */
 export function PanelAsignatura({
   nombre,
+  codigo,
   asignatura: inicial,
   abiertaAlEmpezar = false,
 }: Props) {
@@ -87,30 +90,41 @@ export function PanelAsignatura({
   return (
     <article className="flex flex-col overflow-hidden rounded-panel border border-linea bg-panel">
       <Tira trozos={trozos} />
-      <button
-        type="button"
-        aria-expanded={abierta}
-        aria-controls={`${id}-detalle`}
-        onClick={() => setAbierta((a) => !a)}
-        className="flex min-h-11 w-full cursor-pointer items-baseline justify-between gap-3 px-4.5 pt-3.5 pb-4 text-left transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover"
-      >
-        <h2 className="flex items-center gap-2 text-lg font-bold">
-          {nombre}
-          <Flecha abierta={abierta} />
-        </h2>
-        <span
-          className={unir(
-            "text-nota font-medium tracking-tight",
-            suspensa && "text-alerta",
-          )}
+      {/* Patrón de desplegable de WAI-ARIA: el encabezado envuelve al botón
+          (un botón no puede contener un encabezado). */}
+      <h2>
+        <button
+          type="button"
+          aria-expanded={abierta}
+          aria-controls={`${id}-detalle`}
+          onClick={() => setAbierta((a) => !a)}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-4.5 pt-3.5 pb-4 text-left transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover"
         >
-          {calculado ? (
-            <Nota>{fmt(calculado.notaActual)}</Nota>
-          ) : (
-            <span className="text-texto-suave">—</span>
-          )}
-        </span>
-      </button>
+          <span className="flex min-w-0 flex-col">
+            <span className="flex items-center gap-2 text-lg font-bold">
+              {nombre}
+              <Flecha abierta={abierta} />
+            </span>
+            {codigo && (
+              <span className="text-sm font-medium text-texto-suave">
+                {codigo}
+              </span>
+            )}
+          </span>
+          <span
+            className={unir(
+              "text-nota font-medium tracking-tight",
+              suspensa && "text-alerta",
+            )}
+          >
+            {calculado ? (
+              <Nota>{fmt(calculado.notaActual)}</Nota>
+            ) : (
+              <span className="text-texto-suave">—</span>
+            )}
+          </span>
+        </button>
+      </h2>
 
       {/* El desplegable anima la fila de la rejilla de 0fr a 1fr: así se anima la
           altura real del contenido sin medirla. `inert` lo saca del foco al cerrar. */}

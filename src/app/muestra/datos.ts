@@ -13,6 +13,8 @@ const escala: Escala = {
 export type AsignaturaDeMuestra = {
   id: string;
   nombre: string;
+  /** Código corto con el que muchos alumnos conocen la asignatura. Opcional. */
+  codigo?: string;
   abierta: boolean;
   asignatura: Asignatura;
 };
@@ -21,6 +23,7 @@ export const asignaturasDeMuestra: AsignaturaDeMuestra[] = [
   {
     id: "calculo",
     nombre: "Cálculo I",
+    codigo: "CAL1",
     abierta: true,
     asignatura: {
       escala,
@@ -49,6 +52,7 @@ export const asignaturasDeMuestra: AsignaturaDeMuestra[] = [
   {
     id: "algebra",
     nombre: "Álgebra lineal",
+    codigo: "ALG",
     abierta: false,
     asignatura: {
       escala,
@@ -63,6 +67,7 @@ export const asignaturasDeMuestra: AsignaturaDeMuestra[] = [
   {
     id: "fisica",
     nombre: "Física I",
+    codigo: "FIS1",
     abierta: false,
     asignatura: {
       escala,
@@ -76,6 +81,7 @@ export const asignaturasDeMuestra: AsignaturaDeMuestra[] = [
   {
     id: "programacion",
     nombre: "Programación",
+    codigo: "PRO",
     abierta: true,
     asignatura: {
       escala,

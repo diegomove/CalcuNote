@@ -24,6 +24,7 @@ export default function Muestra() {
           <PanelAsignatura
             key={a.id}
             nombre={a.nombre}
+            codigo={a.codigo}
             asignatura={a.asignatura}
             abiertaAlEmpezar={a.abierta}
           />
