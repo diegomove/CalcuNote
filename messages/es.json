@@ -130,6 +130,10 @@
       "nueva": "Forma {n}",
       "enBloque": "{elemento} ({bloque})",
       "bloqueSinNombre": "Bloque {n}"
-    }
+    },
+    "repartir": "Repartir a partes iguales",
+    "repartirEn": "Repartir a partes iguales en {nivel}",
+    "laAsignatura": "la asignatura",
+    "sumaBaja": "Los pesos de {nivel} suman {suma} %. Hasta llegar a 100 % no se puede calcular la nota."
   }
 }
