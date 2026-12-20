@@ -148,3 +148,52 @@ export function conElegida(
     });
   return { ...asignatura, componentes: cambiar(asignatura.componentes) };
 }
+
+/** La forma de evaluar que se aplica y sus condiciones aún sin nota. */
+export type FormaAplicada = {
+  nombre: string;
+  /** En «depende de una condición»: las que aún no se saben (sin nota). */
+  pendientes: { componenteId: string; minimo: number }[];
+};
+
+/**
+ * La forma de evaluar de la asignatura entera que se está aplicando, para
+ * mostrarla en el panel. Con «la que yo elija» no: ya está el desplegable.
+ */
+export function formaAplicada(
+  asignatura: Asignatura,
+  aplicadas: OpcionAplicada[],
+): FormaAplicada | null {
+  const { evaluacion } = asignatura;
+  if (!evaluacion || evaluacion.modo === "elegida") return null;
+  const aplicada = aplicadas.find((o) => o.bloqueId === null);
+  const opcion = evaluacion.opciones.find((o) => o.id === aplicada?.opcionId);
+  if (!opcion) return null;
+  // Solo las opciones «en orden» que no son la última tienen condiciones.
+  const conCondiciones =
+    evaluacion.modo === "en_orden" && opcion !== evaluacion.opciones.at(-1);
+  const pendientes = conCondiciones
+    ? Object.entries(opcion.minimos ?? {}).flatMap(([componenteId, minimo]) =>
+        minimo !== null && !evaluado(asignatura.componentes, componenteId)
+          ? [{ componenteId, minimo }]
+          : [],
+      )
+    : [];
+  return { nombre: opcion.nombre, pendientes };
+}
+
+/** true si el componente `id` tiene ya todas sus notas. */
+function evaluado(componentes: Componente[], id: string): boolean {
+  const completo = (c: Componente): boolean =>
+    esBloque(c) ? c.hijos.every(completo) : c.nota !== null;
+  const buscar = (cs: Componente[]): Componente | undefined => {
+    for (const c of cs) {
+      if (c.id === id) return c;
+      const dentro = esBloque(c) ? buscar(c.hijos) : undefined;
+      if (dentro) return dentro;
+    }
+    return undefined;
+  };
+  const componente = buscar(componentes);
+  return componente !== undefined && completo(componente);
+}

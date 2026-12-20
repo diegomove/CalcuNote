@@ -100,16 +100,22 @@ test("la regla del parcial: «si Parcial ≥ 4 … si no …» da 7,20 y no 8,80
   await expect(editor).toBeHidden();
 
   const fisica = panel(page, "Física I");
+  // Bajo el nombre, la forma que se aplica; sin nota en el parcial, aún no
+  // se sabe si se cumple la condición.
+  const cabecera = fisica.getByRole("heading", { level: 2 });
+  await expect(cabecera).toContainText("Continua, si Parcial ≥ 4,00");
   await fisica.getByRole("button", { name: /Física I/ }).click();
   await fisica.getByLabel("Laboratorio").fill("8");
   await fisica.getByLabel("Parcial").fill("5");
   await fisica.getByLabel("Final").fill("9");
   // Con «la que dé más nota» saldría 8,80; la guía manda la primera: 7,20.
-  const nota = fisica.getByRole("heading", { level: 2 });
-  await expect(nota).toContainText("7,20");
+  await expect(cabecera).toContainText("7,20");
+  await expect(cabecera).toContainText("Continua");
+  await expect(cabecera).not.toContainText("si Parcial");
   // Con un 3 en el parcial no se cumple: 0,2·8 + 0,8·9 = 8,80.
   await fisica.getByLabel("Parcial").fill("3");
-  await expect(nota).toContainText("8,80");
+  await expect(cabecera).toContainText("8,80");
+  await expect(cabecera).toContainText("Sin parcial");
 });
 
 test("pesos distintos dentro de un bloque: «si Final ≥ 3,5, Parcial 40 y Final 60; si no, Final 100»", async ({

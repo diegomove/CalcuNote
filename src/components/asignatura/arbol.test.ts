@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import type { Asignatura, OpcionesEvaluacion } from "@/domain";
 
-import { conElegida, conNota, hojasConPeso, nombresPorId } from "./arbol";
+import {
+  conElegida,
+  conNota,
+  formaAplicada,
+  hojasConPeso,
+  nombresPorId,
+} from "./arbol";
 
 const escala = {
   tipo: "numerica_lineal",
@@ -170,5 +176,69 @@ describe("nombresPorId", () => {
   it("incluye hojas y bloques, para poder nombrar cualquier componente en un mensaje", () => {
     expect(nombresPorId(calculo).get("teoria")).toBe("Teoría");
     expect(nombresPorId(calculo).get("final")).toBe("Examen final");
+  });
+});
+
+describe("formaAplicada", () => {
+  const fisica = (
+    modo: OpcionesEvaluacion["modo"],
+    final: number | null,
+  ): Asignatura => ({
+    escala,
+    componentes: [
+      { id: "lab", nombre: "Lab", peso: 0, nota: 7 },
+      {
+        id: "examenes",
+        nombre: "Exámenes",
+        peso: 0,
+        hijos: [
+          { id: "parcial", nombre: "Parcial", peso: 0, nota: 6 },
+          { id: "final", nombre: "Final", peso: 0, nota: final },
+        ],
+      },
+    ],
+    evaluacion: {
+      modo,
+      opciones: [
+        {
+          id: "continua",
+          nombre: "Continua",
+          pesos: { lab: 20, examenes: 80, parcial: 40, final: 60 },
+          minimos: { final: 3.5 },
+        },
+        {
+          id: "solo_final",
+          nombre: "Solo final",
+          pesos: { lab: 20, examenes: 80, final: 100 },
+        },
+      ],
+    },
+  });
+  const continua = [{ bloqueId: null, opcionId: "continua" }];
+
+  it("con una condición aún sin nota, la dice", () => {
+    expect(formaAplicada(fisica("en_orden", null), continua)).toEqual({
+      nombre: "Continua",
+      pendientes: [{ componenteId: "final", minimo: 3.5 }],
+    });
+  });
+
+  it("con la condición ya sabida, solo el nombre", () => {
+    expect(formaAplicada(fisica("en_orden", 5), continua)).toEqual({
+      nombre: "Continua",
+      pendientes: [],
+    });
+  });
+
+  it("con «la que dé más nota», solo el nombre", () => {
+    expect(formaAplicada(fisica("mejor", null), continua)).toEqual({
+      nombre: "Continua",
+      pendientes: [],
+    });
+  });
+
+  it("con «la que yo elija» o sin formas, nada", () => {
+    expect(formaAplicada(fisica("elegida", null), continua)).toBeNull();
+    expect(formaAplicada(calculo, [])).toBeNull();
   });
 });

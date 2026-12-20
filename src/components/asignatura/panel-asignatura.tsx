@@ -17,6 +17,7 @@ import {
 import {
   conElegida,
   conNota,
+  formaAplicada,
   heredadosBajo,
   hojasConPeso,
   nombresPorId,
@@ -97,6 +98,26 @@ export function PanelAsignatura({
     }));
 
   const motivo = explicar(resultado, calculado, nombres, fmt, t);
+
+  // Con «la que dé más nota» o «depende de una condición», qué forma cuenta.
+  const forma = formaAplicada(asignatura, aplicadas);
+  const textoForma =
+    forma &&
+    (forma.pendientes.length === 0
+      ? forma.nombre
+      : t("formaSi", {
+          forma: forma.nombre,
+          condiciones: new Intl.ListFormat("es", {
+            type: "conjunction",
+          }).format(
+            forma.pendientes.map((p) =>
+              t("condicion", {
+                elemento: nombres.get(p.componenteId) ?? "",
+                nota: fmt(p.minimo),
+              }),
+            ),
+          ),
+        }));
   const suspensa = calculado?.estado === "suspensa";
 
   const cambiarNota = (hojaId: string, nota: number | null) => {
@@ -144,6 +165,9 @@ export function PanelAsignatura({
               <span className="text-sm font-medium text-texto-suave">
                 {codigo}
               </span>
+            )}
+            {textoForma && (
+              <span className="text-sm text-texto-suave">{textoForma}</span>
             )}
           </span>
           <span

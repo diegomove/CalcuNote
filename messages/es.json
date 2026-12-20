@@ -28,7 +28,9 @@
     "editarEvaluacion": "Editar evaluación",
     "errorGuardar": "No se ha podido guardar la nota. Reintentando…",
     "formaElegida": "Forma de evaluar",
-    "formaElegidaDe": "Forma de evaluar de {bloque}"
+    "formaElegidaDe": "Forma de evaluar de {bloque}",
+    "formaSi": "{forma}, si {condiciones}",
+    "condicion": "{elemento} ≥ {nota}"
   },
   "Semestres": {
     "titulo": "Tus semestres",
