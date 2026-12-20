@@ -160,3 +160,73 @@ test("un error en una forma abre su pestaña y marca el campo", async ({
   );
   await expect(editor.getByLabel("Nombre de la forma")).toBeFocused();
 });
+
+test("formas dentro de un bloque: «si Final ≥ 3,5, Parcial 40 y Final 60; si no, Final 100»", async ({
+  page,
+}) => {
+  await entrarEnSemestreNuevo(page);
+  await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
+  await editor.getByLabel("Nombre de la asignatura").fill("Física II");
+  const fila = (grupo: string) =>
+    editor.getByRole("group", { name: grupo, exact: true });
+  await fila("Elemento 1")
+    .getByLabel(/Nombre/)
+    .fill("Laboratorio");
+  await fila("Elemento 1").getByLabel("Peso (%)").fill("20");
+  await editor.getByRole("button", { name: "Añadir bloque" }).click();
+  await fila("Bloque 2")
+    .getByLabel(/Nombre/)
+    .fill("Exámenes");
+  await fila("Bloque 2").getByLabel("Peso (%)").fill("80");
+  await fila("Elemento 1 del bloque 2")
+    .getByLabel(/Nombre/)
+    .fill("Parcial");
+  await fila("Elemento 1 del bloque 2").getByLabel("Peso (%)").fill("40");
+  await editor
+    .getByRole("button", { name: "Añadir elemento a Exámenes" })
+    .click();
+  await fila("Elemento 2 del bloque 2")
+    .getByLabel(/Nombre/)
+    .fill("Final");
+  await fila("Elemento 2 del bloque 2").getByLabel("Peso (%)").fill("60");
+
+  await editor
+    .getByRole("button", { name: "Mostrar opciones avanzadas" })
+    .click();
+  const examenes = editor.getByRole("region", {
+    name: "Formas de evaluar de Exámenes",
+  });
+  await examenes
+    .getByRole("button", { name: "Usar varias formas de evaluar" })
+    .click();
+  // Los elementos del bloque ya no tienen peso propio; el bloque sí.
+  await expect(
+    fila("Elemento 1 del bloque 2").getByLabel("Peso (%)"),
+  ).toHaveCount(0);
+  await expect(fila("Bloque 2").getByLabel("Peso (%)")).toHaveValue("80");
+
+  await examenes.getByLabel("Depende de una condición (si… si no…)").check();
+  await rellenarForma(examenes, "Con parcial", {});
+  await examenes.getByRole("button", { name: "Añadir condición" }).click();
+  const condicion = examenes.getByRole("group", { name: "Condición 1" });
+  await condicion.getByLabel("Elemento").selectOption({ label: "Final" });
+  await condicion.getByLabel("Nota mínima").fill("3,5");
+  await examenes.getByRole("tab", { name: /^2 ·/ }).click();
+  await rellenarForma(examenes, "Solo final", { Final: "100" });
+
+  await editor.getByRole("button", { name: "Guardar" }).click();
+  await expect(editor).toBeHidden();
+
+  const fisica = panel(page, "Física II");
+  await fisica.getByRole("button", { name: /Física II/ }).click();
+  await fisica.getByLabel("Laboratorio").fill("7");
+  await fisica.getByLabel("Parcial").fill("6");
+  await fisica.getByLabel("Final").fill("5");
+  // 0,2·7 + 0,8·(0,4·6 + 0,6·5) = 5,72
+  const nota = fisica.getByRole("heading", { level: 2 });
+  await expect(nota).toContainText("5,72");
+  // Con un 3 en el final no se cumple: 0,2·7 + 0,8·3 = 3,80.
+  await fisica.getByLabel("Final").fill("3");
+  await expect(nota).toContainText("3,80");
+});

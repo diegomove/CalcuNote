@@ -84,3 +84,28 @@ export function conNota(
     });
   return { ...asignatura, componentes: cambiar(asignatura.componentes) };
 }
+
+/**
+ * Cambia la forma elegida («la que yo elija») de la asignatura entera
+ * (bloqueId null) o de un bloque.
+ */
+export function conElegida(
+  asignatura: Asignatura,
+  bloqueId: string | null,
+  opcionId: string,
+): Asignatura {
+  const elegir = (e: OpcionesEvaluacion | undefined) =>
+    e && { ...e, elegida: opcionId };
+  if (bloqueId === null) {
+    const evaluacion = elegir(asignatura.evaluacion);
+    return evaluacion ? { ...asignatura, evaluacion } : asignatura;
+  }
+  const cambiar = (componentes: Componente[]): Componente[] =>
+    componentes.map((c) => {
+      if (!esBloque(c)) return c;
+      if (c.id !== bloqueId) return { ...c, hijos: cambiar(c.hijos) };
+      const evaluacion = elegir(c.evaluacion);
+      return evaluacion ? { ...c, evaluacion } : c;
+    });
+  return { ...asignatura, componentes: cambiar(asignatura.componentes) };
+}

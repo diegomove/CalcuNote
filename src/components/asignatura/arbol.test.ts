@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { Asignatura } from "@/domain";
+import type { Asignatura, OpcionesEvaluacion } from "@/domain";
 
-import { conNota, hojasConPeso, nombresPorId } from "./arbol";
+import { conElegida, conNota, hojasConPeso, nombresPorId } from "./arbol";
 
 const escala = {
   tipo: "numerica_lineal",
@@ -81,6 +81,38 @@ describe("conNota", () => {
   it("con null vuelve a dejar el hueco", () => {
     const nueva = conNota(calculo, "p1", null);
     expect(hojasConPeso(nueva, []).find((h) => h.id === "p1")?.nota).toBeNull();
+  });
+});
+
+describe("conElegida", () => {
+  const opciones: OpcionesEvaluacion = {
+    modo: "elegida",
+    opciones: [
+      { id: "a", nombre: "A", pesos: { p1: 100 } },
+      { id: "b", nombre: "B", pesos: { final: 100 } },
+    ],
+  };
+
+  it("cambia la forma elegida de un bloque, sin tocar la original", () => {
+    const [teoria, practicas] = calculo.componentes;
+    if (!teoria || !practicas || !("hijos" in teoria)) throw new Error();
+    const conFormas: Asignatura = {
+      ...calculo,
+      componentes: [{ ...teoria, evaluacion: opciones }, practicas],
+    };
+    const nueva = conElegida(conFormas, "teoria", "b");
+    expect(nueva.componentes[0]).toMatchObject({
+      evaluacion: { elegida: "b" },
+    });
+    expect(conFormas.componentes[0]).not.toHaveProperty("evaluacion.elegida");
+    // Un bloque sin formas se queda igual.
+    expect(conElegida(calculo, "teoria", "b")).toEqual(calculo);
+  });
+
+  it("con null cambia la de la asignatura entera", () => {
+    const conFormas: Asignatura = { ...calculo, evaluacion: opciones };
+    expect(conElegida(conFormas, null, "b").evaluacion?.elegida).toBe("b");
+    expect(conElegida(calculo, null, "b")).toEqual(calculo);
   });
 });
 

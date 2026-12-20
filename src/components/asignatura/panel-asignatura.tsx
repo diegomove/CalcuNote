@@ -14,7 +14,13 @@ import {
   type ResultadoAsignatura,
 } from "@/domain";
 
-import { conNota, hojasConPeso, nombresPorId, pesoEnNivel } from "./arbol";
+import {
+  conElegida,
+  conNota,
+  hojasConPeso,
+  nombresPorId,
+  pesoEnNivel,
+} from "./arbol";
 import { Tira, type TrozoTira } from "./tira";
 
 type Props = {
@@ -98,18 +104,21 @@ export function PanelAsignatura({
   };
 
   // «La que yo elija»: el alumno cambia de forma aquí y la nota se recalcula.
-  const { evaluacion } = asignatura;
-  const elegirForma = (opcionId: string) => {
-    if (!evaluacion) return;
-    const nueva = {
-      ...asignatura,
-      evaluacion: { ...evaluacion, elegida: opcionId },
-    };
+  const elegirForma = (bloqueId: string | null, opcionId: string) => {
+    const nueva = conElegida(asignatura, bloqueId, opcionId);
     setAsignatura(nueva);
     alCambiar?.(nueva);
   };
 
-  const props = { aplicadas, escala, textoHueco, imposible, cambiarNota, t };
+  const props = {
+    aplicadas,
+    escala,
+    textoHueco,
+    imposible,
+    cambiarNota,
+    elegirForma,
+    t,
+  };
 
   return (
     <article className="flex flex-col overflow-hidden rounded-panel border border-linea bg-panel">
@@ -167,25 +176,12 @@ export function PanelAsignatura({
             bloqueId={null}
             {...props}
           />
-          {evaluacion?.modo === "elegida" && (
-            <div className="flex flex-col gap-1.5 border-t border-linea py-3">
-              <label htmlFor={`${id}-forma`} className="text-md font-semibold">
-                {t("formaElegida")}
-              </label>
-              <select
-                id={`${id}-forma`}
-                value={evaluacion.elegida ?? evaluacion.opciones[0]?.id}
-                onChange={(e) => elegirForma(e.target.value)}
-                className="min-h-11 rounded-control border border-borde-control bg-panel px-3 text-base text-texto transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto"
-              >
-                {evaluacion.opciones.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.nombre}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <SelectorForma
+            evaluacion={asignatura.evaluacion}
+            alElegir={(opcionId) => elegirForma(null, opcionId)}
+            etiqueta={t("formaElegida")}
+            className="border-t border-linea py-3"
+          />
           {pie && <div className="border-t border-linea py-3">{pie}</div>}
         </div>
       </div>
@@ -213,6 +209,7 @@ type PropsNivel = {
   textoHueco: (id: string) => string | null;
   imposible: boolean;
   cambiarNota: (id: string, nota: number | null) => void;
+  elegirForma: (bloqueId: string | null, opcionId: string) => void;
   t: Traducir;
   profundidad?: number;
 };
@@ -243,6 +240,12 @@ function Nivel({
             bloqueId={c.id}
             profundidad={profundidad + 1}
             {...comun}
+          />
+          <SelectorForma
+            evaluacion={c.evaluacion}
+            alElegir={(opcionId) => comun.elegirForma(c.id, opcionId)}
+            etiqueta={comun.t("formaElegidaDe", { bloque: c.nombre })}
+            className="pt-2 pl-4"
           />
         </div>
       );
@@ -446,4 +449,39 @@ function explicar(
     case "objetivo_inalcanzable":
       return t("objetivoInalcanzable", { objetivo: fmt(motivo.objetivo) });
   }
+}
+
+/** Desplegable de «la que yo elija»: solo aparece en ese modo. */
+function SelectorForma({
+  evaluacion,
+  alElegir,
+  etiqueta,
+  className,
+}: {
+  evaluacion: OpcionesEvaluacion | undefined;
+  alElegir: (opcionId: string) => void;
+  etiqueta: string;
+  className: string;
+}) {
+  const id = useId();
+  if (evaluacion?.modo !== "elegida") return null;
+  return (
+    <div className={unir("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-md font-semibold">
+        {etiqueta}
+      </label>
+      <select
+        id={id}
+        value={evaluacion.elegida ?? evaluacion.opciones[0]?.id}
+        onChange={(e) => alElegir(e.target.value)}
+        className="min-h-11 rounded-control border border-borde-control bg-panel px-3 text-base text-texto transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto"
+      >
+        {evaluacion.opciones.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.nombre}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }

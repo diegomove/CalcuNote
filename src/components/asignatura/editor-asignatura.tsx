@@ -20,6 +20,7 @@ import {
   type CodigoError,
   type ErroresBorrador,
   type FilaBorrador,
+  type FormasBorrador,
 } from "./borrador";
 import { FormasEditor } from "./formas-editor";
 
@@ -142,9 +143,22 @@ function Formulario({
   const [guardando, empezar] = useTransition();
   // Mínimos y formas de evaluar: ocultos salvo que ya se usen.
   const [avanzadas, setAvanzadas] = useState(
-    () => tieneMinimos(borrador.componentes) || borrador.formas !== undefined,
+    () => tieneMinimos(borrador.componentes) || tieneFormas(borrador),
   );
-  const [formaActiva, setFormaActiva] = useState<string>();
+  // Pestaña abierta en cada nivel con formas (la raíz es "raiz").
+  const [formaActiva, setFormaActiva] = useState<Record<string, string>>({});
+  const activar = (nivel: string | null) => (formaId: string) =>
+    setFormaActiva((a) => ({ ...a, [nivel ?? "raiz"]: formaId }));
+  const formasProps = (nivel: string | null) => ({
+    nivel,
+    cambiar: setBorrador,
+    activa: formaActiva[nivel ?? "raiz"],
+    alActivar: activar(nivel),
+    errores,
+    limpiar,
+    mensaje,
+    nuevoId,
+  });
   const cuerpo = useRef<HTMLDivElement>(null);
   const escala = original?.asignatura.escala ?? escalasPredefinidas.espana;
 
@@ -182,14 +196,17 @@ function Formulario({
         )
       )
         setAvanzadas(true);
-      const conError = borrador.formas?.lista.find((f) =>
-        claves.some(
-          (k) =>
-            k.startsWith(`forma.${f.id}.`) ||
-            f.condiciones.some((c) => k === `condicion.${c.id}.nota`),
-        ),
-      );
-      if (conError) setFormaActiva(conError.id);
+      // En cada nivel, se abre la primera forma con algún error.
+      for (const { nivel, formas } of nivelesConFormas(borrador)) {
+        const conError = formas.lista.find((f) =>
+          claves.some(
+            (k) =>
+              k.startsWith(`forma.${f.id}.`) ||
+              f.condiciones.some((c) => k === `condicion.${c.id}.nota`),
+          ),
+        );
+        if (conError) activar(nivel)(conError.id);
+      }
       setIntentos((n) => n + 1);
       return;
     }
@@ -207,14 +224,19 @@ function Formulario({
     });
   };
 
-  const fila = (f: FilaBorrador, posicion: string, enBloque: boolean) => (
+  const fila = (
+    f: FilaBorrador,
+    posicion: string,
+    enBloque: boolean,
+    // Si su nivel tiene formas de evaluar, el peso lo pone cada forma.
+    conPeso: boolean,
+  ) => (
     <Fila
       key={f.id}
       fila={f}
       posicion={posicion}
       enBloque={enBloque}
-      // Con formas de evaluar, el peso de la raíz lo pone cada forma.
-      conPeso={enBloque || borrador.formas === undefined}
+      conPeso={conPeso}
       avanzadas={avanzadas}
       errores={errores}
       mensaje={mensaje}
@@ -296,7 +318,9 @@ function Formulario({
 
         <h3 className="mt-8 text-md font-bold">{t("evaluacion")}</h3>
         <p className="mt-1 text-sm text-texto-suave">
-          {borrador.formas ? t("evaluacionAyudaFormas") : t("evaluacionAyuda")}
+          {tieneFormas(borrador)
+            ? t("evaluacionAyudaFormas")
+            : t("evaluacionAyuda")}
         </p>
 
         <div className="mt-4 flex flex-col gap-3">
@@ -306,10 +330,15 @@ function Formulario({
                 key={c.id}
                 className="flex flex-col gap-3 border-l-2 border-linea pl-3"
               >
-                {fila(c, t("bloque", { n: i + 1 }), false)}
+                {fila(c, t("bloque", { n: i + 1 }), false, !borrador.formas)}
                 <div className="flex flex-col gap-3 pl-3">
                   {c.hijos.map((h, j) =>
-                    fila(h, t("elementoDe", { n: j + 1, bloque: i + 1 }), true),
+                    fila(
+                      h,
+                      t("elementoDe", { n: j + 1, bloque: i + 1 }),
+                      true,
+                      !c.formas,
+                    ),
                   )}
                 </div>
                 {errores[`${c.id}.hijos`] && (
@@ -329,9 +358,19 @@ function Formulario({
                     ? t("anadirElementoA", { bloque: c.nombre.trim() })
                     : t("anadirElementoABloque")}
                 </Boton>
+                {avanzadas && (
+                  <div className="pl-3">
+                    <FormasEditor
+                      {...formasProps(c.id)}
+                      nombreBloque={c.nombre}
+                      formas={c.formas}
+                      elementos={c.hijos}
+                    />
+                  </div>
+                )}
               </div>
             ) : (
-              fila(c, t("elemento", { n: i + 1 }), false)
+              fila(c, t("elemento", { n: i + 1 }), false, !borrador.formas)
             ),
           )}
         </div>
@@ -382,14 +421,9 @@ function Formulario({
               {t("avanzadasAyuda")}
             </p>
             <FormasEditor
-              borrador={borrador}
-              cambiar={setBorrador}
-              activa={formaActiva}
-              alActivar={setFormaActiva}
-              errores={errores}
-              limpiar={limpiar}
-              mensaje={mensaje}
-              nuevoId={nuevoId}
+              {...formasProps(null)}
+              formas={borrador.formas}
+              elementos={borrador.componentes}
             />
           </>
         )}
@@ -571,4 +605,25 @@ function tieneMinimos(filas: FilaBorrador[]): boolean {
   return filas.some(
     (f) => f.minimo.trim() !== "" || tieneMinimos(f.hijos ?? []),
   );
+}
+
+/** La raíz y cada bloque que tienen formas de evaluar. */
+function nivelesConFormas(
+  b: Borrador,
+): { nivel: string | null; formas: FormasBorrador }[] {
+  const deFilas = (
+    filas: FilaBorrador[],
+  ): ReturnType<typeof nivelesConFormas> =>
+    filas.flatMap((f) => [
+      ...(f.formas ? [{ nivel: f.id, formas: f.formas }] : []),
+      ...deFilas(f.hijos ?? []),
+    ]);
+  return [
+    ...(b.formas ? [{ nivel: null, formas: b.formas }] : []),
+    ...deFilas(b.componentes),
+  ];
+}
+
+function tieneFormas(b: Borrador): boolean {
+  return nivelesConFormas(b).length > 0;
 }

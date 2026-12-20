@@ -9,7 +9,9 @@ import type {
   Borrador,
   CodigoError,
   ErroresBorrador,
+  FilaBorrador,
   FormaBorrador,
+  FormasBorrador,
   ModoFormas,
 } from "./borrador";
 import {
@@ -29,7 +31,13 @@ import {
 const MODOS: ModoFormas[] = ["mejor", "elegida", "en_orden"];
 
 type Props = {
-  borrador: Borrador;
+  /** null: la asignatura entera; si no, el id del bloque. */
+  nivel: string | null;
+  /** Nombre del bloque, para el título (sin él, es la asignatura entera). */
+  nombreBloque?: string;
+  formas: FormasBorrador | undefined;
+  /** Elementos del nivel: los que pesan en cada forma. */
+  elementos: FilaBorrador[];
   cambiar: (f: (b: Borrador) => Borrador) => void;
   /** Forma cuya pestaña está abierta (si no existe, la primera). */
   activa: string | undefined;
@@ -45,10 +53,14 @@ type Props = {
 
 /**
  * "Formas de evaluar" del editor (issue #35): varias fórmulas para la misma
- * asignatura, una pestaña por forma, y cómo se decide cuál cuenta.
+ * asignatura o para un bloque, una pestaña por forma, y cómo se decide cuál
+ * cuenta.
  */
 export function FormasEditor({
-  borrador,
+  nivel,
+  nombreBloque,
+  formas,
+  elementos,
   cambiar,
   activa,
   alActivar,
@@ -59,21 +71,29 @@ export function FormasEditor({
 }: Props) {
   const t = useTranslations("Editor.formas");
   const pestanas = useRef(new Map<string, HTMLButtonElement>());
-  const { formas } = borrador;
+  // Ids del DOM únicos aunque haya varias secciones (la raíz y cada bloque).
+  const sufijo = nivel ?? "raiz";
+  const titulo =
+    nombreBloque === undefined
+      ? t("titulo")
+      : t("tituloBloque", { bloque: nombreBloque.trim() || t("elBloque") });
+  const ayuda = nombreBloque === undefined ? t("ayuda") : t("ayudaBloque");
 
   if (!formas) {
     return (
-      <section aria-labelledby="formas-titulo" className="mt-6">
-        <h4 id="formas-titulo" className="text-md font-bold">
-          {t("titulo")}
+      <section aria-labelledby={`formas-titulo-${sufijo}`} className="mt-6">
+        <h4 id={`formas-titulo-${sufijo}`} className="text-md font-bold">
+          {titulo}
         </h4>
-        <p className="mt-1 text-sm text-texto-suave">{t("ayuda")}</p>
+        <p className="mt-1 text-sm text-texto-suave">{ayuda}</p>
         <Boton
           variante="anadir"
           className="mt-3"
           onClick={() => {
             const ids = [nuevoId(), nuevoId()];
-            cambiar((b) => activarFormas(b, () => ids.shift() ?? nuevoId()));
+            cambiar((b) =>
+              activarFormas(b, nivel, () => ids.shift() ?? nuevoId()),
+            );
           }}
         >
           {t("usar")}
@@ -122,14 +142,14 @@ export function FormasEditor({
 
   return (
     <section
-      aria-labelledby="formas-titulo"
+      aria-labelledby={`formas-titulo-${sufijo}`}
       className="mt-6 flex flex-col gap-5"
     >
       <div>
-        <h4 id="formas-titulo" className="text-md font-bold">
-          {t("titulo")}
+        <h4 id={`formas-titulo-${sufijo}`} className="text-md font-bold">
+          {titulo}
         </h4>
-        <p className="mt-1 text-sm text-texto-suave">{t("ayuda")}</p>
+        <p className="mt-1 text-sm text-texto-suave">{ayuda}</p>
       </div>
 
       <fieldset className="flex flex-col">
@@ -138,9 +158,9 @@ export function FormasEditor({
           <label key={modo} className="flex min-h-11 items-center gap-3">
             <input
               type="radio"
-              name="modo-formas"
+              name={`modo-formas-${sufijo}`}
               checked={formas.modo === modo}
-              onChange={() => cambiar((b) => cambiarModo(b, modo))}
+              onChange={() => cambiar((b) => cambiarModo(b, nivel, modo))}
               className="size-4.5 accent-accion"
             />
             {t(`modos.${modo}`)}
@@ -150,7 +170,7 @@ export function FormasEditor({
 
       <div className="flex flex-col gap-4">
         <div className="flex items-end gap-1 overflow-x-auto border-b border-linea">
-          <div role="tablist" aria-label={t("titulo")} className="flex gap-1">
+          <div role="tablist" aria-label={titulo} className="flex gap-1">
             {lista.map((f, i) => {
               const seleccionada = f === forma;
               return (
@@ -164,7 +184,7 @@ export function FormasEditor({
                   role="tab"
                   id={`forma-pestana-${f.id}`}
                   aria-selected={seleccionada}
-                  aria-controls="forma-panel"
+                  aria-controls={`forma-panel-${sufijo}`}
                   tabIndex={seleccionada ? 0 : -1}
                   onClick={() => alActivar(f.id)}
                   onKeyDown={alTeclear}
@@ -189,7 +209,7 @@ export function FormasEditor({
             aria-label={t("anadir")}
             onClick={() => {
               const id = nuevoId();
-              cambiar((b) => anadirForma(b, () => id));
+              cambiar((b) => anadirForma(b, nivel, () => id));
               alActivar(id);
             }}
             className="flex size-11 shrink-0 items-center justify-center rounded-control text-texto-suave hover:bg-hover hover:text-texto"
@@ -207,7 +227,7 @@ export function FormasEditor({
 
         <div
           role="tabpanel"
-          id="forma-panel"
+          id={`forma-panel-${sufijo}`}
           aria-labelledby={`forma-pestana-${forma.id}`}
           className="flex flex-col gap-5"
         >
@@ -254,7 +274,7 @@ export function FormasEditor({
                             }}
                             className={entrada(false)}
                           >
-                            {borrador.componentes.map((el, j) => (
+                            {elementos.map((el, j) => (
                               <option key={el.id} value={el.id}>
                                 {el.nombre.trim() ||
                                   t("elementoSinNombre", { n: j + 1 })}
@@ -327,7 +347,7 @@ export function FormasEditor({
 
           <div className="flex flex-col gap-2">
             <h5 className="text-sm font-semibold">{t("pesos")}</h5>
-            {borrador.componentes.map((el, j) => {
+            {elementos.map((el, j) => {
               const id = `forma-${forma.id}-peso-${el.id}`;
               const error = mensaje(
                 errores[`forma.${forma.id}.${el.id}`],
@@ -407,7 +427,7 @@ export function FormasEditor({
       <Boton
         variante="anadir"
         className="self-start"
-        onClick={() => cambiar(desactivarFormas)}
+        onClick={() => cambiar((b) => desactivarFormas(b, nivel))}
       >
         {t("dejarDeUsar")}
       </Boton>

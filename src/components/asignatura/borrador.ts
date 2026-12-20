@@ -24,6 +24,8 @@ export type FilaBorrador = {
   nota?: number | null;
   /** Solo en bloques. */
   hijos?: FilaBorrador[];
+  /** Solo en bloques: sus formas de evaluar, si las tiene. */
+  formas?: FormasBorrador;
 };
 
 export type Borrador = {
@@ -114,6 +116,7 @@ export function borradorDesde(
           peso: aTexto(c.peso),
           minimo: aTexto(c.minimo),
           hijos: c.hijos.map(fila),
+          ...(c.evaluacion && { formas: formasDesde(c.evaluacion) }),
         }
       : {
           id: c.id,
@@ -235,8 +238,7 @@ function leerNumero(texto: string): number | null {
 
 /**
  * Convierte el borrador en una asignatura. Con `original` (al editar) conserva
- * lo que el editor no toca: créditos, objetivo, tope y las opciones de
- * evaluación de los bloques.
+ * lo que el editor no toca: créditos, objetivo y tope.
  */
 export function aAsignatura(
   b: Borrador,
@@ -251,60 +253,50 @@ export function aAsignatura(
   const codigo = b.codigo.trim();
   if (codigo.length > 20) errores.codigo = "largo";
 
-  // Opciones de evaluación de cada bloque en el original, para conservarlas.
-  const evaluacionDe = new Map<string, Componente>();
-  const indexar = (cs: Componente[]) =>
-    cs.forEach((c) => {
-      evaluacionDe.set(c.id, c);
-      if ("hijos" in c) indexar(c.hijos);
-    });
-  indexar(original?.componentes ?? []);
+  // Si su nivel tiene formas, el peso de una fila lo pone cada forma.
+  const convertir =
+    (pesoEnFormas: boolean) =>
+    (fila: FilaBorrador): Componente => {
+      const nombreFila = fila.nombre.trim();
+      if (nombreFila === "") errores[`${fila.id}.nombre`] = "vacio";
+      else if (nombreFila.length > 120) errores[`${fila.id}.nombre`] = "largo";
 
-  // Con formas, el peso de los elementos de la raíz lo pone cada forma.
-  const raiz = new Set(b.componentes.map((c) => c.id));
-  const conFormas = b.formas !== undefined;
+      const peso = pesoEnFormas ? 0 : leerNumero(fila.peso);
+      if (peso == null || peso < 0) errores[`${fila.id}.peso`] = "numero";
 
-  const convertir = (fila: FilaBorrador): Componente => {
-    const nombreFila = fila.nombre.trim();
-    if (nombreFila === "") errores[`${fila.id}.nombre`] = "vacio";
-    else if (nombreFila.length > 120) errores[`${fila.id}.nombre`] = "largo";
+      let minimo: number | undefined;
+      if (fila.minimo.trim() !== "") {
+        const m = leerNumero(fila.minimo);
+        if (m == null) errores[`${fila.id}.minimo`] = "numero";
+        else if (m < escala.min || m > escala.max)
+          errores[`${fila.id}.minimo`] = "fueraDeEscala";
+        else minimo = m;
+      }
 
-    const pesoEnFormas = conFormas && raiz.has(fila.id);
-    const peso = pesoEnFormas ? 0 : leerNumero(fila.peso);
-    if (peso == null || peso < 0) errores[`${fila.id}.peso`] = "numero";
-
-    let minimo: number | undefined;
-    if (fila.minimo.trim() !== "") {
-      const m = leerNumero(fila.minimo);
-      if (m == null) errores[`${fila.id}.minimo`] = "numero";
-      else if (m < escala.min || m > escala.max)
-        errores[`${fila.id}.minimo`] = "fueraDeEscala";
-      else minimo = m;
-    }
-
-    const comun = {
-      id: fila.id,
-      nombre: nombreFila,
-      peso: peso ?? 0,
-      ...(minimo != null && { minimo }),
-    };
-    if (fila.hijos) {
-      if (fila.hijos.length === 0) errores[`${fila.id}.hijos`] = "bloqueVacio";
-      const anterior = evaluacionDe.get(fila.id);
-      return {
-        ...comun,
-        hijos: fila.hijos.map(convertir),
-        ...(anterior &&
-          "hijos" in anterior &&
-          anterior.evaluacion && { evaluacion: anterior.evaluacion }),
+      const comun = {
+        id: fila.id,
+        nombre: nombreFila,
+        peso: peso ?? 0,
+        ...(minimo != null && { minimo }),
       };
-    }
-    return { ...comun, nota: fila.nota ?? null };
-  };
+      if (fila.hijos) {
+        if (fila.hijos.length === 0)
+          errores[`${fila.id}.hijos`] = "bloqueVacio";
+        const evaluacion =
+          fila.formas && aEvaluacion(fila.formas, fila.hijos, escala, errores);
+        return {
+          ...comun,
+          hijos: fila.hijos.map(convertir(fila.formas !== undefined)),
+          ...(evaluacion && { evaluacion }),
+        };
+      }
+      return { ...comun, nota: fila.nota ?? null };
+    };
 
-  const componentes = b.componentes.map(convertir);
+  const componentes = b.componentes.map(convertir(b.formas !== undefined));
   if (componentes.length === 0) errores.componentes = "sinComponentes";
-  const evaluacion = b.formas && aEvaluacion(b.formas, raiz, escala, errores);
+  const evaluacion =
+    b.formas && aEvaluacion(b.formas, b.componentes, escala, errores);
   if (Object.keys(errores).length > 0) return { ok: false, errores };
 
   // Las opciones de la raíz salen de las formas: sin formas, no hay.
@@ -323,13 +315,14 @@ export function aAsignatura(
   return { ok: true, nombre, codigo: codigo || null, asignatura };
 }
 
-/** Las formas como opciones de evaluación de la raíz; los errores, por campo. */
+/** Las formas de un nivel como sus opciones de evaluación; los errores, por campo. */
 function aEvaluacion(
   formas: FormasBorrador,
-  elementos: ReadonlySet<string>,
+  filas: FilaBorrador[],
   escala: Escala,
   errores: ErroresBorrador,
 ): OpcionesEvaluacion {
+  const elementos = filas.map((f) => f.id);
   const ultima = formas.lista.at(-1);
   const opciones = formas.lista.map((forma) => {
     const nombre = forma.nombre.trim();

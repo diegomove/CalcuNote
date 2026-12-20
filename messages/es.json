@@ -27,7 +27,8 @@
     "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %.",
     "editarEvaluacion": "Editar evaluación",
     "errorGuardar": "No se ha podido guardar la nota. Reintentando…",
-    "formaElegida": "Forma de evaluar"
+    "formaElegida": "Forma de evaluar",
+    "formaElegidaDe": "Forma de evaluar de {bloque}"
   },
   "Semestres": {
     "titulo": "Tus semestres",
@@ -98,7 +99,7 @@
     "mostrarAvanzadas": "Mostrar opciones avanzadas",
     "ocultarAvanzadas": "Ocultar opciones avanzadas",
     "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura.",
-    "evaluacionAyudaFormas": "Los elementos de la asignatura. Lo que pesa cada uno lo pone cada forma de evaluar, más abajo.",
+    "evaluacionAyudaFormas": "Donde no hay campo de peso, lo pone cada forma de evaluar, en las opciones avanzadas.",
     "formas": {
       "titulo": "Formas de evaluar",
       "ayuda": "Si la guía da varias fórmulas para la misma asignatura, como evaluación continua o examen final.",
@@ -128,7 +129,10 @@
       "elementoSinNombre": "Elemento {n}",
       "moverAntes": "Mover antes",
       "moverDespues": "Mover después",
-      "quitar": "Quitar esta forma"
+      "quitar": "Quitar esta forma",
+      "tituloBloque": "Formas de evaluar de {bloque}",
+      "elBloque": "este bloque",
+      "ayudaBloque": "Si dentro de este bloque los pesos cambian según el caso, como «si el final pasa del 3,5…»."
     }
   }
 }
