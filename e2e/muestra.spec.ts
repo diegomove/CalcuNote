@@ -72,10 +72,11 @@ test.describe("página de muestra", () => {
       name: /Programación/,
     });
     await expect(programacion).toContainText("PRO");
-    // Química no tiene código: su encabezado no muestra ninguno.
-    await expect(
-      page.getByRole("heading", { level: 2, name: /Química/ }),
-    ).not.toContainText(/[A-Z]{2,}/);
+    // Química no tiene código: su encabezado no muestra ninguno, solo
+    // sus ECTS.
+    const quimica = page.getByRole("heading", { level: 2, name: /Química/ });
+    await expect(quimica).toContainText("6 ECTS");
+    await expect(quimica).not.toContainText(/\b(?!ECTS\b)[A-Z]{2,}\b/);
   });
 
   test("todo lo que se toca mide al menos 44 px y no hay scroll horizontal", async ({

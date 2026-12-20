@@ -166,9 +166,18 @@ export function PanelAsignatura({
               {nombre}
               <Flecha abierta={abierta} />
             </span>
-            {codigo && (
-              <span className="text-sm font-medium text-texto-suave">
-                {codigo}
+            {(codigo || asignatura.creditos !== undefined) && (
+              <span className="flex gap-3 text-sm text-texto-suave">
+                {codigo && <span className="font-medium">{codigo}</span>}
+                {asignatura.creditos !== undefined && (
+                  <span>
+                    {t("ects", {
+                      ects: new Intl.NumberFormat("es-ES").format(
+                        asignatura.creditos,
+                      ),
+                    })}
+                  </span>
+                )}
               </span>
             )}
             {textoForma && (

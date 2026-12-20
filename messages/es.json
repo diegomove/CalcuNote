@@ -31,7 +31,8 @@
     "formaElegidaDe": "Forma de evaluar de {bloque}",
     "formaSi": "{forma}, si {condiciones}",
     "condicion": "{elemento} ≥ {nota}",
-    "bonusHasta": "bonus +{porcentaje} %"
+    "bonusHasta": "bonus +{porcentaje} %",
+    "ects": "{ects} ECTS"
   },
   "Semestres": {
     "titulo": "Tus semestres",
