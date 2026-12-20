@@ -9,6 +9,7 @@ export {
 } from "./esquemas";
 export { escalasPredefinidas } from "./escalas-predefinidas";
 export { formatearNota } from "./formato";
+export { aOtraEscala, convertirNota } from "./cambio-escala";
 export { conNotasDe } from "./notas";
 export { creditosConseguidos, mediaSemestre, normalizar } from "./semestre";
 export type {

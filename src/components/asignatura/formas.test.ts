@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { ajustesDesde } from "./ajustes-borrador";
+
 import { calcularAsignatura } from "@/domain";
 
 import { aAsignatura, borradorDesde, quitar, type Borrador } from "./borrador";
@@ -35,6 +37,7 @@ function fisica(): Borrador {
   return {
     nombre: "Física II",
     codigo: "",
+    ajustes: ajustesDesde(),
     componentes: [
       { id: "lab", nombre: "Lab", peso: "20", minimo: "", nota: 7 },
       {

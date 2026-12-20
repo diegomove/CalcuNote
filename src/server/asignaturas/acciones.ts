@@ -3,7 +3,13 @@
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 
-import { conNotasDe, esquemaAsignatura, type Asignatura } from "@/domain";
+import {
+  aOtraEscala,
+  conNotasDe,
+  esquemaAsignatura,
+  type Asignatura,
+  type Escala,
+} from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
 import type { Json } from "../tipos-bd";
@@ -18,9 +24,12 @@ const esquemaGuardar = z.object({
   nombre: z.string().trim().min(1).max(120),
   codigo: z.string().trim().min(1).max(20).nullable(),
   estructura: esquemaAsignatura,
+  /** El usuario ya ha confirmado que cambia la escala con notas puestas. */
+  confirmarEscala: z.boolean().optional(),
 });
 
-export type ResultadoGuardar = { ok: true; id: string } | { ok: false };
+export type ResultadoGuardar =
+  { ok: true; id: string } | { ok: false; confirmarEscala?: { de: Escala } };
 
 /** Crea o edita una asignatura (nombre, código y estructura) desde el editor. */
 export async function guardarAsignatura(
@@ -28,7 +37,14 @@ export async function guardarAsignatura(
 ): Promise<ResultadoGuardar> {
   const validos = esquemaGuardar.safeParse(datos);
   if (!validos.success) return { ok: false };
-  const { semestreId, asignaturaId, nombre, codigo, estructura } = validos.data;
+  const {
+    semestreId,
+    asignaturaId,
+    nombre,
+    codigo,
+    estructura,
+    confirmarEscala,
+  } = validos.data;
 
   const supabase = await crearClienteSupabase();
   const { data: sesion } = await supabase.auth.getClaims();
@@ -40,8 +56,18 @@ export async function guardarAsignatura(
   if (asignaturaId) {
     const guardada = await leerEstructura(supabase, asignaturaId);
     if (guardada === null) return { ok: false };
+    // Si cambia la escala, las notas guardadas pasan a la nueva (ADR-0008),
+    // pero si hay alguna, solo tras confirmarlo: se decide aquí, con las
+    // notas de verdad, no con la copia que tenía el editor.
+    const cambia = !mismaEscala(guardada.escala, estructura.escala);
+    if (cambia && tieneNotas(guardada) && !confirmarEscala) {
+      return { ok: false, confirmarEscala: { de: guardada.escala } };
+    }
+    const enSuEscala = cambia
+      ? aOtraEscala(guardada, estructura.escala)
+      : guardada;
     const combinada = esquemaAsignatura.safeParse(
-      conNotasDe(estructura, guardada),
+      conNotasDe(estructura, enSuEscala),
     );
     if (!combinada.success) return { ok: false };
     conNotas = combinada.data;
@@ -110,4 +136,27 @@ async function leerEstructura(
   if (error || !data) return null;
   const guardada = esquemaAsignatura.safeParse(data.estructura);
   return guardada.success ? guardada.data : null;
+}
+
+function mismaEscala(a: Escala, b: Escala): boolean {
+  return (
+    a.min === b.min &&
+    a.max === b.max &&
+    a.aprobado === b.aprobado &&
+    a.decimales === b.decimales
+  );
+}
+
+/** true si alguna hoja o algún bonus ya tiene nota. */
+function tieneNotas(asignatura: Asignatura): boolean {
+  const en = (cs: Asignatura["componentes"]): boolean =>
+    cs.some(
+      (c) =>
+        (c.bonus?.elemento.nota ?? null) !== null ||
+        ("hijos" in c ? en(c.hijos) : c.nota !== null),
+    );
+  return (
+    (asignatura.bonus?.elemento.nota ?? null) !== null ||
+    en(asignatura.componentes)
+  );
 }

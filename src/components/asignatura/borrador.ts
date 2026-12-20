@@ -8,6 +8,12 @@ import {
 } from "@/domain";
 
 import {
+  aAjustes,
+  ajustesDesde,
+  leerEscala,
+  type AjustesBorrador,
+} from "./ajustes-borrador";
+import {
   aBonus,
   bonusDesde,
   conBonus,
@@ -45,6 +51,8 @@ export type Borrador = {
   formas?: FormasBorrador;
   /** El bonus (ADR-0017), si lo hay. */
   bonus?: BonusBorrador;
+  /** Escala, ECTS, objetivo y tope (issue #8). */
+  ajustes: AjustesBorrador;
 };
 
 /** mejor: la que más nota da; elegida: la que marca el alumno; en_orden: según condiciones. */
@@ -92,6 +100,14 @@ export type CodigoError =
   | "invalida"
   /** Un porcentaje de bonus que no está entre 0 (sin incluir) y 100. */
   | "porcentaje"
+  /** Escala personalizada: máximo no mayor que el mínimo. */
+  | "escalaMax"
+  /** Escala personalizada: aprobado fuera de (mínimo, máximo]. */
+  | "escalaAprobado"
+  /** Escala personalizada: decimales que no son 0, 1, 2 o 3. */
+  | "decimales"
+  /** ECTS que no son un número mayor que 0. */
+  | "ects"
   /** El servidor no ha podido guardar (no lo produce el borrador). */
   | "guardar";
 
@@ -113,7 +129,12 @@ const elementoVacio = (id: string): FilaBorrador => ({
 });
 
 export function borradorVacio(nuevoId: () => string): Borrador {
-  return { nombre: "", codigo: "", componentes: [elementoVacio(nuevoId())] };
+  return {
+    nombre: "",
+    codigo: "",
+    componentes: [elementoVacio(nuevoId())],
+    ajustes: ajustesDesde(),
+  };
 }
 
 /** Números con coma decimal, como se escriben en España. */
@@ -144,6 +165,7 @@ export function borradorDesde(
   const { evaluacion, componentes } = asignatura;
   const filas = componentes.map(fila);
   const bonus = bonusDesde(asignatura);
+  const ajustes = ajustesDesde(asignatura);
   const [unica, ...otras] = evaluacion?.opciones ?? [];
   // Con una sola opción no hay pestañas: sus pesos pasan a las filas.
   if (unica && otras.length === 0) {
@@ -153,6 +175,7 @@ export function borradorDesde(
       codigo: codigo ?? "",
       componentes: conPesos(filas, (id) => pesos[id] ?? ""),
       ...(bonus && { bonus }),
+      ajustes,
     };
   }
   return {
@@ -161,6 +184,7 @@ export function borradorDesde(
     componentes: filas,
     ...(evaluacion && { formas: formasDesde(evaluacion, componentes) }),
     ...(bonus && { bonus }),
+    ajustes,
   };
 }
 
@@ -307,10 +331,17 @@ function leerNumero(texto: string): number | null {
  */
 export function aAsignatura(
   b: Borrador,
-  escala: Escala,
+  escalaPorDefecto: Escala,
   original?: Asignatura,
 ): ResultadoBorrador {
   const errores: ErroresBorrador = {};
+  // La escala escrita; si no es válida, sus errores y, para revisar lo
+  // demás, la de antes.
+  const escala =
+    leerEscala(b.ajustes.escala, errores) ??
+    original?.escala ??
+    escalaPorDefecto;
+  const ajustes = aAjustes(b.ajustes, escala, errores);
 
   const nombre = b.nombre.trim();
   if (nombre === "") errores.nombre = "vacio";
@@ -372,14 +403,19 @@ export function aAsignatura(
   const bonus = b.bonus && aBonus(b.bonus, escala, errores);
   if (Object.keys(errores).length > 0) return { ok: false, errores };
 
-  // Las opciones de la raíz salen de las formas: sin formas, no hay.
+  // Las opciones de la raíz salen de las formas: sin formas, no hay. Los
+  // ajustes salen del borrador: vacíos, no están.
   const sinEvaluacion: Partial<Asignatura> = { ...original };
   delete sinEvaluacion.evaluacion;
+  delete sinEvaluacion.creditos;
+  delete sinEvaluacion.objetivo;
+  delete sinEvaluacion.tope;
   // El bonus sale del borrador: se quita el del original y se pone el nuevo.
   const asignatura = conBonus(
     {
       ...sinEvaluacion,
-      escala: original?.escala ?? escala,
+      escala,
+      ...ajustes,
       componentes,
       ...(evaluacion && { evaluacion }),
     },

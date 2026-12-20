@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { ajustesDesde } from "./ajustes-borrador";
+
 import type { Borrador } from "./borrador";
 import { anadirForma } from "./formas";
 import { repartir, sumaDelNivel } from "./pesos";
@@ -9,6 +11,7 @@ function base(): Borrador {
   return {
     nombre: "Cálculo I",
     codigo: "",
+    ajustes: ajustesDesde(),
     componentes: [
       { id: "a", nombre: "A", peso: "50", minimo: "", nota: null },
       { id: "b", nombre: "B", peso: "", minimo: "", nota: null },
