@@ -34,6 +34,45 @@ export type Database = {
   };
   public: {
     Tables: {
+      asignaturas: {
+        Row: {
+          codigo: string | null;
+          creado_en: string;
+          estructura: NonNullable<Json>;
+          id: string;
+          nombre: string;
+          semestre_id: string;
+          usuario_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          codigo?: string | null;
+          creado_en?: string;
+          estructura: NonNullable<Json>;
+          id?: string;
+          nombre: string;
+          semestre_id: string;
+          usuario_id?: string;
+        };
+        Update: {
+          codigo?: string | null;
+          creado_en?: string;
+          estructura?: NonNullable<Json>;
+          id?: string;
+          nombre?: string;
+          semestre_id?: string;
+          usuario_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asignaturas_semestre_id_fkey";
+            columns: ["semestre_id"];
+            isOneToOne: false;
+            referencedRelation: "semestres";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       semestres: {
         Row: {
           creado_en: string;
@@ -64,7 +103,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
     };
     Enums: {
       [_ in never]: never;
