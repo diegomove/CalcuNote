@@ -47,4 +47,20 @@ test.describe("página de muestra", () => {
       page.getByText("No llegas al mínimo de 3,50 en Parcial."),
     ).toBeVisible();
   });
+
+  test("al entrar en un campo no se ve la nota anterior", async ({ page }) => {
+    // En un hueco, la nota necesaria de ejemplo desaparece al enfocarlo.
+    const final = page.getByLabel("Examen final mín. 4").first();
+    await final.click();
+    const colorEjemplo = await final.evaluate(
+      (el) => getComputedStyle(el, "::placeholder").color,
+    );
+    expect(colorEjemplo).toBe("rgba(0, 0, 0, 0)");
+
+    // En un campo con nota, lo que escribes la sustituye.
+    const parcial = page.getByLabel("Parcial 1").first();
+    await parcial.click();
+    await page.keyboard.type("9");
+    await expect(parcial).toHaveValue("9");
+  });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 
 import { Nota, unir } from "@/components/ui";
 import {
@@ -227,6 +227,7 @@ function FilaNota({
     nota == null ? "" : formatearNota(nota, escala),
   );
   const [invalida, setInvalida] = useState(false);
+  const recienEnfocado = useRef(false);
   const hueco = nota == null;
   const necesaria = hueco ? textoHueco(id) : null;
   const fmtLimite = (n: number) => new Intl.NumberFormat("es-ES").format(n);
@@ -274,11 +275,24 @@ function FilaNota({
                 : undefined
           }
           onChange={(e) => alEscribir(e.target.value)}
+          // Al entrar se selecciona la nota: lo que escribas la sustituye. El clic,
+          // al soltarse, colocaría el cursor y quitaría la selección; por eso se
+          // ignora el primer mouseup tras enfocar.
+          onFocus={(e) => {
+            e.currentTarget.select();
+            recienEnfocado.current = true;
+          }}
+          onMouseUp={(e) => {
+            if (recienEnfocado.current) e.preventDefault();
+            recienEnfocado.current = false;
+          }}
+          onKeyDown={() => (recienEnfocado.current = false)}
+          onBlur={() => (recienEnfocado.current = false)}
           className={unir(
             "h-10 w-18 rounded-control px-2.5 text-right text-base font-semibold tabular-nums",
             "transition-colors duration-(--duracion-rapida) ease-salida",
             hueco
-              ? "border-[1.5px] border-dashed border-borde-pendiente bg-pendiente rayado-pendiente placeholder:font-normal placeholder:text-pendiente-texto placeholder:opacity-100"
+              ? "border-[1.5px] border-dashed border-borde-pendiente bg-pendiente rayado-pendiente placeholder:font-normal placeholder:text-pendiente-texto placeholder:opacity-100 focus:placeholder:text-transparent"
               : "border border-borde-control bg-panel hover:border-texto",
             hueco && imposible && "border-alerta placeholder:text-alerta",
             invalida && "border-alerta",
