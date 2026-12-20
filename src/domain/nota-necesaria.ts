@@ -1,5 +1,5 @@
-import { evaluarAsignatura, notaFinal } from "./evaluacion";
-import { combinaciones, resolver, type Elecciones } from "./opciones";
+import { evaluarAsignatura, notaFinal, posiblesDe } from "./evaluacion";
+import { escenarios, resolver, type Elecciones } from "./opciones";
 import { EPSILON } from "./precision";
 import { objetivoDe, topeDe } from "./reglas";
 import type {
@@ -29,22 +29,40 @@ type Nivel = {
 
 /**
  * Nota que necesita cada hueco para llegar al objetivo, respetando las notas
- * mínimas. Con opciones en modo «mejor», se prueba cada combinación y se
- * devuelve la que pide menos.
+ * mínimas. Con opciones, se prueba cada combinación:
+ * - en modo «mejor» cuenta la que pide menos, porque el motor se quedará con
+ *   la que más nota dé;
+ * - en modo «en orden», si aún no se sabe qué rama se aplicará, cuenta la más
+ *   exigente de las que todavía son posibles, para no prometer nunca de más
+ *   (ADR-0013). Solo es imposible si lo son todas.
  */
 export function calcularNotaNecesaria(asignatura: Asignatura): NotaNecesaria {
-  const intentos = combinaciones(
+  const intentos = escenarios(
     asignatura.componentes,
     asignatura.evaluacion,
-  ).map((elecciones) => conElecciones(asignatura, elecciones));
+    posiblesDe(asignatura),
+  ).map((e) => ({ rama: e.rama, ...conElecciones(asignatura, e.elecciones) }));
   // Sin ningún hueco que cuente (con ninguna opción), no hay nada que pedir.
   if (intentos.every((i) => !i.hayHuecos)) return { tipo: "sin_huecos" };
-  // La que pide menos: asegurado < la nota más alta que pide < imposible.
-  return intentos
-    .map((i) => i.resultado)
-    .reduce((mejor, r) =>
-      dificultad(r) < dificultad(mejor) - EPSILON ? r : mejor,
-    );
+
+  const porRama = new Map<string, NotaNecesaria>();
+  for (const { rama, resultado } of intentos) {
+    const actual = porRama.get(rama);
+    // Dentro de una rama: la que pide menos (asegurado < por hueco < imposible).
+    if (!actual || dificultad(resultado) < dificultad(actual) - EPSILON) {
+      porRama.set(rama, resultado);
+    }
+  }
+  // Entre ramas: la que pide más, pero una imposible solo si lo son todas.
+  // Orden: imposible < asegurado < por hueco (la nota más alta que pide).
+  const exigencia = (r: NotaNecesaria) => {
+    if (r.tipo === "imposible") return -Infinity;
+    if (r.tipo === "asegurado") return -Number.MAX_VALUE;
+    return dificultad(r);
+  };
+  return [...porRama.values()].reduce((exigente, r) =>
+    exigencia(r) > exigencia(exigente) + EPSILON ? r : exigente,
+  );
 }
 
 function dificultad(resultado: NotaNecesaria): number {
@@ -99,7 +117,14 @@ function conElecciones(
   }
 
   const x = nivelUniforme(nivel.huecos, objetivo - nivel.asegurada);
-  const notas = nivel.huecos.map((h) => [h.id, Math.max(x, h.suelo)] as const);
+  // Un hueco que no pesa (solo es condición de la rama) pide solo su suelo.
+  const notas = nivel.huecos.map(
+    (h) =>
+      [
+        h.id,
+        h.pesoEfectivo < EPSILON ? h.suelo : Math.max(x, h.suelo),
+      ] as const,
+  );
   if (notas.some(([, nota]) => nota > escala.max + EPSILON)) {
     return hayHuecos({
       tipo: "imposible",

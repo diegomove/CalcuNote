@@ -15,17 +15,54 @@ export type Regla = {
 export function reglasDelNivel(
   componentes: Componente[],
   opcion: Opcion | undefined,
+  condiciones: Condiciones = new Map(),
 ): Regla[] {
   return componentes.flatMap((c) => {
     const peso = opcion ? (opcion.pesos[c.id] ?? 0) : c.peso;
     if (peso === 0) return [];
-    const minimo = opcion ? minimoEnOpcion(c, opcion) : c.minimo;
+    // Un número que es condición no sobrescribe el mínimo del hijo.
+    const minimo =
+      opcion && !condiciones.has(c.id) ? minimoEnOpcion(c, opcion) : c.minimo;
     return [{ componente: c, peso, minimo }];
   });
 }
 
-/** Para cada nivel con opciones en modo «mejor», la opción que se fuerza. */
+/** Por id de hijo, la nota que exige la condición de una opción «en orden». */
+export type Condiciones = ReadonlyMap<string, number>;
+
+/**
+ * Condiciones (el WHEN) de una opción en modo «en orden»: los mínimos con
+ * número que pone la propia opción, sobre cualquier hijo de su nivel, pese o
+ * no en ella. La última opción es el ELSE: no tiene condiciones, y sus mínimos
+ * son mínimos normales. En los otros modos tampoco hay condiciones.
+ */
+export function condicionesDe(
+  evaluacion: OpcionesEvaluacion | undefined,
+  opcion: Opcion | undefined,
+): Condiciones {
+  if (
+    evaluacion?.modo !== "en_orden" ||
+    !opcion ||
+    opcion === evaluacion.opciones.at(-1)
+  ) {
+    return new Map();
+  }
+  return new Map(
+    Object.entries(opcion.minimos ?? {}).filter(
+      (e): e is [string, number] => e[1] !== null,
+    ),
+  );
+}
+
+/** Para cada nivel con varias opciones candidatas, la opción que se fuerza. */
 export type Elecciones = ReadonlyMap<string | null, string>;
+
+/** En modo «en orden», las opciones que aún se pueden aplicar, por `clavePosible`. */
+export type Posibles = ReadonlySet<string>;
+
+export function clavePosible(bloqueId: string | null, opcionId: string) {
+  return JSON.stringify([bloqueId, opcionId]);
+}
 
 /**
  * Opciones entre las que se escoge en un nivel (undefined = sin opciones).
@@ -38,9 +75,7 @@ export function candidatas(
   if (!evaluacion) return [undefined];
   const opcionForzada = evaluacion.opciones.find((o) => o.id === forzada);
   if (opcionForzada) return [opcionForzada];
-  if (evaluacion.modo === "mejor" && evaluacion.opciones.length > 0) {
-    return evaluacion.opciones;
-  }
+  if (evaluacion.modo !== "elegida") return evaluacion.opciones;
   const elegida = evaluacion.opciones.find((o) => o.id === evaluacion.elegida);
   return [elegida ?? evaluacion.opciones[0]];
 }
@@ -55,40 +90,64 @@ function minimoEnOpcion(
   return propios[componente.id] ?? undefined;
 }
 
+/** Unas opciones concretas para cada nivel, y la rama «en orden» a la que pertenecen. */
+export type Escenario = {
+  elecciones: Elecciones;
+  /** Las opciones forzadas en los niveles «en orden»: dos escenarios con la misma rama solo difieren en niveles «mejor». */
+  rama: string;
+};
+
 /**
- * Todas las combinaciones de opciones de los niveles en modo «mejor» (producto
- * cartesiano). En la práctica son pocas: 2–4 opciones en 1–2 niveles.
+ * Todas las combinaciones de opciones de los niveles con varias candidatas
+ * (producto cartesiano): en modo «mejor», todas sus opciones; en modo «en
+ * orden», solo las que aún se pueden aplicar. En la práctica son pocas.
  */
-export function combinaciones(
+export function escenarios(
   componentes: Componente[],
   evaluacion: OpcionesEvaluacion | undefined,
-): Elecciones[] {
-  let resultado: Map<string | null, string>[] = [new Map()];
-  for (const { bloqueId, opciones } of nivelesMejor(
+  posibles: Posibles,
+  { soloEnOrden = false } = {},
+): Escenario[] {
+  let resultado: { elecciones: Map<string | null, string>; rama: string[] }[] =
+    [{ elecciones: new Map(), rama: [] }];
+  for (const { bloqueId, modo, opciones } of nivelesConVarias(
     componentes,
     evaluacion,
     null,
   )) {
-    resultado = resultado.flatMap((parcial) =>
-      opciones.map((o) => new Map(parcial).set(bloqueId, o.id)),
+    if (soloEnOrden && modo !== "en_orden") continue;
+    const ids = opciones
+      .filter(
+        (o) =>
+          modo !== "en_orden" || posibles.has(clavePosible(bloqueId, o.id)),
+      )
+      .map((o) => o.id);
+    resultado = resultado.flatMap(({ elecciones, rama }) =>
+      ids.map((id) => ({
+        elecciones: new Map(elecciones).set(bloqueId, id),
+        rama: modo === "en_orden" ? [...rama, `${bloqueId}:${id}`] : rama,
+      })),
     );
   }
-  return resultado;
+  return resultado.map(({ elecciones, rama }) => ({
+    elecciones,
+    rama: rama.join("|"),
+  }));
 }
 
-function nivelesMejor(
+function nivelesConVarias(
   componentes: Componente[],
   evaluacion: OpcionesEvaluacion | undefined,
   bloqueId: string | null,
-): { bloqueId: string | null; opciones: Opcion[] }[] {
+): { bloqueId: string | null; modo: string; opciones: Opcion[] }[] {
   const propios =
-    evaluacion?.modo === "mejor" && evaluacion.opciones.length > 0
-      ? [{ bloqueId, opciones: evaluacion.opciones }]
+    evaluacion && evaluacion.modo !== "elegida"
+      ? [{ bloqueId, modo: evaluacion.modo, opciones: evaluacion.opciones }]
       : [];
   return [
     ...propios,
     ...componentes.flatMap((c) =>
-      "hijos" in c ? nivelesMejor(c.hijos, c.evaluacion, c.id) : [],
+      "hijos" in c ? nivelesConVarias(c.hijos, c.evaluacion, c.id) : [],
     ),
   ];
 }
@@ -104,8 +163,24 @@ export function resolver(
   elecciones: Elecciones,
 ): Componente[] {
   const [opcion] = candidatas(evaluacion, elecciones.get(bloqueId));
-  return reglasDelNivel(componentes, opcion).map(
-    ({ componente, peso, minimo }) =>
+  const condiciones = condicionesDe(evaluacion, opcion);
+  const reglas = reglasDelNivel(componentes, opcion, condiciones);
+  // Para ir por esta rama hay que cumplir sus condiciones: cuentan como un
+  // mínimo más, también en los hijos que no pesan en ella (con peso 0).
+  return componentes
+    .flatMap((componente): Regla[] => {
+      const regla = reglas.find((r) => r.componente === componente);
+      const condicion = condiciones.get(componente.id);
+      if (condicion === undefined) return regla ? [regla] : [];
+      return [
+        {
+          componente,
+          peso: regla?.peso ?? 0,
+          minimo: Math.max(regla?.minimo ?? -Infinity, condicion),
+        },
+      ];
+    })
+    .map(({ componente, peso, minimo }) =>
       "hijos" in componente
         ? {
             id: componente.id,
@@ -120,5 +195,5 @@ export function resolver(
             ),
           }
         : { ...componente, peso, minimo },
-  );
+    );
 }

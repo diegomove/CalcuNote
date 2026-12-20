@@ -1,4 +1,12 @@
-import { candidatas, reglasDelNivel, type Elecciones } from "./opciones";
+import {
+  candidatas,
+  clavePosible,
+  condicionesDe,
+  reglasDelNivel,
+  type Condiciones,
+  type Elecciones,
+  type Posibles,
+} from "./opciones";
 import { EPSILON } from "./precision";
 import { topeDe } from "./reglas";
 import type {
@@ -22,6 +30,8 @@ export type Resumen = {
   motivos: Motivo[];
   /** Opción aplicada en cada nivel con opciones del subárbol. */
   aplicadas: OpcionAplicada[];
+  /** Niveles «en orden» del subárbol y las opciones que aún se pueden aplicar en cada uno. */
+  ramas: { bloqueId: string | null; posibles: string[] }[];
 };
 
 type Contexto = {
@@ -39,6 +49,15 @@ export function evaluarAsignatura(
     relleno,
     elecciones,
   });
+}
+
+/** Opciones «en orden» que aún se pueden aplicar, con las notas que ya hay. */
+export function posiblesDe(asignatura: Asignatura): Posibles {
+  return new Set(
+    evaluarAsignatura(asignatura).ramas.flatMap((r) =>
+      r.posibles.map((id) => clavePosible(r.bloqueId, id)),
+    ),
+  );
 }
 
 /** Aplica el tope si hay mínimos incumplidos y, si no, el máximo de la escala. */
@@ -64,12 +83,70 @@ function evaluarNivel(
   );
   const forzada = contexto.elecciones.get(bloqueId);
   const intentos = candidatas(evaluacion, forzada).map((opcion) =>
-    evaluarConOpcion(componentes, hijos, opcion, bloqueId),
+    evaluarConOpcion(
+      componentes,
+      hijos,
+      opcion,
+      bloqueId,
+      condicionesDe(evaluacion, opcion),
+    ),
   );
-  // En modo «mejor» se descartan las opciones con algún mínimo incumplido (de
-  // un hijo o de más abajo, porque también llevaría al tope), salvo que lo
-  // incumplan todas. De las que quedan, la de más nota (si empatan, la primera).
-  const incumplidos = (i: Resumen) =>
+  const enOrden = evaluacion?.modo === "en_orden";
+  const { elegido, descartados } = enOrden
+    ? elegirEnOrden(intentos)
+    : elegirMejor(intentos);
+  const descartes = descartados.flatMap(({ intento, incumplidos }) =>
+    incumplidos.map((m): OpcionDescartada => ({
+      tipo: "opcion_descartada",
+      bloqueId,
+      opcionId: intento.opcionId,
+      componenteId: m.componenteId,
+      minimo: m.minimo,
+      nota: m.nota,
+    })),
+  );
+  // Las ramas de los hijos no dependen de la opción: se recogen de todos.
+  const ramas = [...hijos.values()].flatMap((h) => h.ramas);
+  if (enOrden && forzada === undefined) {
+    ramas.unshift({ bloqueId, posibles: posiblesEnOrden(intentos) });
+  }
+  const { nota, evaluado, motivos, aplicadas } = elegido;
+  return {
+    nota,
+    evaluado,
+    motivos: [...motivos, ...descartes],
+    aplicadas,
+    ramas,
+  };
+}
+
+type Intento = Omit<Resumen, "ramas"> & {
+  /** "" si el nivel no tiene opciones. */
+  opcionId: string;
+  /** Condiciones «en orden» de esta opción que ya no se cumplen. */
+  incumplidas: MinimoIncumplido[];
+  /**
+   * true si cada condición se cumple seguro, pase lo que pase en los huecos:
+   * el hijo ya llega con los huecos a 0. Con un «en orden» anidado en el hijo
+   * es una aproximación.
+   */
+  segura: boolean;
+};
+
+type Eleccion = {
+  elegido: Intento;
+  descartados: { intento: Intento; incumplidos: MinimoIncumplido[] }[];
+};
+
+/**
+ * Modo «mejor» (y «elegida», con una sola candidata): se descartan las opciones
+ * con algún mínimo incumplido (de un hijo o de más abajo, porque también
+ * llevaría al tope), salvo que lo incumplan todas. De las que quedan, la de
+ * más nota (si empatan, la primera). Se explican las descartadas que habrían
+ * dado más nota.
+ */
+function elegirMejor(intentos: Intento[]): Eleccion {
+  const incumplidos = (i: Intento) =>
     i.motivos.filter(
       (m): m is MinimoIncumplido => m.tipo === "minimo_incumplido",
     );
@@ -78,32 +155,56 @@ function evaluarNivel(
   const elegido = elegibles.reduce((elegido, intento) =>
     intento.nota > elegido.nota + EPSILON ? intento : elegido,
   );
-  const descartes = intentos
+  const descartados = intentos
     .filter((i) => incumplidos(i).length > 0 && i.nota > elegido.nota + EPSILON)
-    .flatMap((i) =>
-      incumplidos(i).map((m): OpcionDescartada => ({
-        tipo: "opcion_descartada",
-        bloqueId,
-        opcionId: i.opcionId ?? "",
-        componenteId: m.componenteId,
-        minimo: m.minimo,
-        nota: m.nota,
-      })),
-    );
-  const { nota, evaluado, motivos, aplicadas } = elegido;
-  return { nota, evaluado, motivos: [...motivos, ...descartes], aplicadas };
+    .map((intento) => ({ intento, incumplidos: incumplidos(intento) }));
+  return { elegido, descartados };
 }
 
-type Intento = Resumen & { opcionId: string | undefined };
+/**
+ * Modo «en orden» (CASE WHEN … ELSE): la primera opción sin condiciones
+ * incumplidas. Una condición aún sin nota no está incumplida, así que
+ * mientras no se sepa, se aplica la primera. La última no tiene condiciones:
+ * es el ELSE. Se explican todas las opciones saltadas.
+ */
+function elegirEnOrden(intentos: Intento[]): Eleccion {
+  // Con una opción forzada (escenarios) puede no cumplirse: se aplica igual.
+  const elegido =
+    intentos.find((i) => i.incumplidas.length === 0) ??
+    intentos.reduce((_, ultima) => ultima);
+  const descartados = intentos
+    .slice(0, intentos.indexOf(elegido))
+    .map((intento) => ({ intento, incumplidos: intento.incumplidas }));
+  return { elegido, descartados };
+}
+
+/**
+ * Opciones «en orden» que todavía se pueden aplicar: se recorren en orden,
+ * saltando las que ya incumplen alguna condición, hasta la primera cuyas
+ * condiciones se cumplen seguro. Si no se llega a ninguna así, el ELSE (la
+ * última) también es posible.
+ */
+function posiblesEnOrden(intentos: Intento[]): string[] {
+  const posibles: string[] = [];
+  for (const [k, intento] of intentos.entries()) {
+    const esElse = k === intentos.length - 1;
+    if (!esElse && intento.incumplidas.length > 0) continue;
+    posibles.push(intento.opcionId);
+    if (esElse || intento.segura) break;
+  }
+  return posibles;
+}
 
 function evaluarConOpcion(
   componentes: Componente[],
   hijos: Map<Componente, Resumen>,
   opcion: Opcion | undefined,
   bloqueId: string | null,
+  condiciones: Condiciones,
 ): Intento {
   let suma = 0;
   let evaluado = true;
+  let segura = true;
   const motivos: Motivo[] = [];
   const propios: MinimoIncumplido[] = [];
   const aplicadas: OpcionAplicada[] = [];
@@ -111,6 +212,7 @@ function evaluarConOpcion(
   for (const { componente, peso, minimo } of reglasDelNivel(
     componentes,
     opcion,
+    condiciones,
   )) {
     const hijo = hijos.get(componente);
     if (!hijo) continue;
@@ -131,12 +233,29 @@ function evaluarConOpcion(
       });
     }
   }
+  // Las condiciones se miran en todos los hijos, pesen o no en la opción.
+  const incumplidas: MinimoIncumplido[] = [];
+  for (const [componente, hijo] of hijos) {
+    const condicion = condiciones.get(componente.id);
+    if (condicion === undefined) continue;
+    segura &&= hijo.nota >= condicion - EPSILON;
+    if (hijo.evaluado && hijo.nota < condicion - EPSILON) {
+      incumplidas.push({
+        tipo: "minimo_incumplido",
+        componenteId: componente.id,
+        minimo: condicion,
+        nota: hijo.nota,
+      });
+    }
+  }
   return {
     nota: suma / 100,
     evaluado,
     motivos: [...motivos, ...propios],
     aplicadas,
-    opcionId: opcion?.id,
+    opcionId: opcion?.id ?? "",
+    incumplidas,
+    segura,
   };
 }
 
@@ -158,5 +277,6 @@ function evaluarComponente(
     evaluado: nota !== null,
     motivos: [],
     aplicadas: [],
+    ramas: [],
   };
 }

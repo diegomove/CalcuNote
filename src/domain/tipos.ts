@@ -27,7 +27,10 @@ export type MinimoIncumplido = {
   nota: number;
 };
 
-/** En modo «mejor», una opción que habría dado más nota pero incumple un mínimo. */
+/**
+ * Una opción que no se aplica por un mínimo incumplido: en modo «mejor», si
+ * habría dado más nota; en modo «en orden», siempre que se salte.
+ */
 export type OpcionDescartada = {
   tipo: "opcion_descartada";
   bloqueId: string | null;
@@ -57,7 +60,7 @@ export type NotaNecesaria =
       tipo: "por_hueco";
       /** Nota que necesita cada hueco, por id (nunca por debajo del mínimo de la escala). */
       notas: Record<string, number>;
-      /** Opciones con las que se ha calculado (la que pide menos, en modo «mejor»). */
+      /** Opciones con las que se ha calculado: la que pide menos en modo «mejor», la rama más exigente aún posible en modo «en orden». */
       opciones: OpcionAplicada[];
     };
 

@@ -37,8 +37,12 @@ export const esquemaOpcion = z.object({
 
 export const esquemaOpcionesEvaluacion = z
   .object({
-    /** mejor: cuenta la que más nota da. elegida: la que escogió el alumno. */
-    modo: z.enum(["mejor", "elegida"]),
+    /**
+     * mejor: cuenta la que más nota da. elegida: la que escogió el alumno.
+     * en_orden: la primera cuyos mínimos se cumplen, como un CASE WHEN; la
+     * última es el ELSE y sus mínimos son mínimos normales (ADR-0013).
+     */
+    modo: z.enum(["mejor", "elegida", "en_orden"]),
     elegida: id.optional(),
     opciones: z.array(esquemaOpcion).min(1),
   })
