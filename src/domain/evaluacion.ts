@@ -360,12 +360,16 @@ function evaluarComponente(
     );
   }
   const nota = componente.nota ?? contexto.relleno ?? null;
-  return {
-    nota: nota ?? 0,
-    evaluado: nota !== null,
-    motivos: [],
-    aplicadas: [],
-    ramas: [],
-    notas: new Map(),
-  };
+  return conBonus(
+    {
+      nota: nota ?? 0,
+      evaluado: nota !== null,
+      motivos: [],
+      aplicadas: [],
+      ramas: [],
+      notas: new Map(),
+    },
+    componente.bonus,
+    contexto,
+  );
 }

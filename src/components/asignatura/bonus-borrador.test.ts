@@ -62,7 +62,7 @@ describe("bonus en el borrador", () => {
     b = cambiarBonus(b, {
       nombre: "Laboratorio",
       porcentaje: "15,5",
-      bloqueId: "examenes",
+      destinoId: "examenes",
     });
     b = anadirCondicionBonus(b, nuevoId);
     b = anadirCondicionBonus(b, nuevoId);
@@ -83,8 +83,32 @@ describe("bonus en el borrador", () => {
     });
     // Abrirla de nuevo da el mismo bonus, y guardarla otra vez no lo cambia.
     const otraVez = borradorDesde("Física", null, guardada);
-    expect(otraVez.bonus?.bloqueId).toBe("examenes");
+    expect(otraVez.bonus?.destinoId).toBe("examenes");
     expect(guardar(otraVez, guardada)).toEqual(guardada);
+  });
+
+  it("sobre una hoja: solo puede mirar la propia hoja sin bonus", () => {
+    siguiente = 0;
+    let b = anadirBonus(borradorDesde("Física", null, fisica), nuevoId);
+    b = cambiarBonus(b, { nombre: "Lab" });
+    b = anadirCondicionBonus(b, nuevoId);
+    b = anadirCondicionBonus(b, nuevoId);
+    b = cambiarCondicionBonus(b, "n2", { nota: "4" });
+    b = cambiarCondicionBonus(b, "n3", { componenteId: "parcial", nota: "5" });
+    b = cambiarBonus(b, { destinoId: "final" });
+    expect(b.bonus?.condiciones.map((c) => c.id)).toEqual(["n2"]);
+    const guardada = guardar(b);
+    const examenes = guardada.componentes[1];
+    const final =
+      examenes && "hijos" in examenes ? examenes.hijos[1] : undefined;
+    expect(final?.bonus).toEqual({
+      elemento: { id: "n1", nombre: "Lab", nota: null },
+      porcentaje: 10,
+      condicion: { todas: [{ componenteId: null, minimo: 4 }] },
+    });
+    expect(borradorDesde("Física", null, guardada).bonus?.destinoId).toBe(
+      "final",
+    );
   });
 
   it("conserva la nota del bonus al editar", () => {
@@ -104,18 +128,18 @@ describe("bonus en el borrador", () => {
     b = anadirCondicionBonus(b, nuevoId);
     b = anadirCondicionBonus(b, nuevoId);
     b = cambiarCondicionBonus(b, "n3", { componenteId: "lab" });
-    b = cambiarBonus(b, { bloqueId: "examenes" });
+    b = cambiarBonus(b, { destinoId: "examenes" });
     expect(b.bonus?.condiciones.map((c) => c.id)).toEqual(["n2"]);
   });
 
   it("al quitar su bloque vuelve a la nota final, y olvida condiciones de lo quitado", () => {
     siguiente = 0;
     let b = anadirBonus(borradorDesde("Física", null, fisica), nuevoId);
-    b = cambiarBonus(b, { bloqueId: "examenes" });
+    b = cambiarBonus(b, { destinoId: "examenes" });
     b = anadirCondicionBonus(b, nuevoId);
     b = cambiarCondicionBonus(b, "n2", { componenteId: "final" });
     b = quitar(b, "examenes");
-    expect(b.bonus?.bloqueId).toBeNull();
+    expect(b.bonus?.destinoId).toBeNull();
     expect(b.bonus?.condiciones).toEqual([]);
   });
 

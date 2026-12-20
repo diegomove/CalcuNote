@@ -223,10 +223,10 @@ function nivelDe(componente: Componente, maximo: number): Nivel {
 }
 
 function tieneBonus(asignatura: Asignatura): boolean {
-  const enBloque = (c: Componente): boolean =>
-    "hijos" in c && (c.bonus !== undefined || c.hijos.some(enBloque));
+  const conBonus = (c: Componente): boolean =>
+    c.bonus !== undefined || ("hijos" in c && c.hijos.some(conBonus));
   return (
-    asignatura.bonus !== undefined || asignatura.componentes.some(enBloque)
+    asignatura.bonus !== undefined || asignatura.componentes.some(conBonus)
   );
 }
 
@@ -240,15 +240,14 @@ type Pendiente = {
 
 /**
  * Huecos del árbol ya resuelto con unas opciones, y las notas de bonus aún sin
- * poner de los bloques que siguen en él (y de la asignatura).
+ * poner de los componentes que siguen en él (y de la asignatura).
  */
 function pendientes(asignatura: Asignatura, arbol: Componente[]): Pendiente[] {
   const bonusDe = new Map<string | null, Bonus>();
   const anotar = (cs: Componente[]) =>
     cs.forEach((c) => {
-      if (!("hijos" in c)) return;
       if (c.bonus) bonusDe.set(c.id, c.bonus);
-      anotar(c.hijos);
+      if ("hijos" in c) anotar(c.hijos);
     });
   anotar(asignatura.componentes);
   if (asignatura.bonus) bonusDe.set(null, asignatura.bonus);
@@ -266,8 +265,15 @@ function pendientes(asignatura: Asignatura, arbol: Componente[]): Pendiente[] {
       if ("hijos" in c) {
         recorrerArbol(c.hijos, pesaAqui);
         delBonus(c.id, pesaAqui);
-      } else if (c.nota === null) {
-        lista.push({ id: c.id, suelo: c.minimo ?? -Infinity, pesa: pesaAqui });
+      } else {
+        if (c.nota === null) {
+          lista.push({
+            id: c.id,
+            suelo: c.minimo ?? -Infinity,
+            pesa: pesaAqui,
+          });
+        }
+        delBonus(c.id, pesaAqui);
       }
     }
   };
@@ -291,7 +297,7 @@ function rellenar(
     cs.map((c) =>
       "hijos" in c
         ? conBonus({ ...c, hijos: componentes(c.hijos) })
-        : { ...c, nota: notas.get(c.id) ?? c.nota },
+        : conBonus({ ...c, nota: notas.get(c.id) ?? c.nota }),
     );
   return conBonus({
     ...asignatura,

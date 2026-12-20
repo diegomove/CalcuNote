@@ -384,7 +384,7 @@ export function aAsignatura(
       ...(evaluacion && { evaluacion }),
     },
     bonus,
-    b.bonus?.bloqueId ?? null,
+    b.bonus?.destinoId ?? null,
   );
   // Última barrera: el mismo esquema que usará el servidor.
   if (!esquemaAsignatura.safeParse(asignatura).success) {

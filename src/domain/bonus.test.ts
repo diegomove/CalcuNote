@@ -122,6 +122,34 @@ describe("bonus multiplicativo (ADR-0017)", () => {
     expect(notaActual(conTeoria(3.7))).toBeCloseTo(3 + 2.035);
   });
 
+  it("sobre una hoja, multiplica solo su nota", () => {
+    const conFinal = (final: number | null, condicion?: number) =>
+      asignatura([
+        { id: "practicas", nombre: "Prácticas", peso: 50, nota: 6 },
+        {
+          id: "final",
+          nombre: "Final",
+          peso: 50,
+          nota: final,
+          bonus: {
+            elemento: lab(10),
+            porcentaje: 10,
+            ...(condicion !== undefined && {
+              condicion: { todas: [{ componenteId: null, minimo: condicion }] },
+            }),
+          },
+        },
+      ]);
+    // 3 + 0,5·9,5·1,1 → el Final no pasa de 10: 3 + 5 = 8.
+    expect(notaActual(conFinal(9.5))).toBeCloseTo(8);
+    expect(notaActual(conFinal(6))).toBeCloseTo(3 + 3.3);
+    // Solo si el Final ya llega a 7 sin el bonus.
+    expect(notaActual(conFinal(6, 7))).toBeCloseTo(6);
+    // Nota necesaria: 3 + 0,5·1,1x ≥ 5.
+    const n = necesaria(conFinal(null));
+    expect(n.tipo === "por_hueco" && n.notas.final).toBeCloseTo(2 / 0.55, 6);
+  });
+
   it("no salva un mínimo incumplido: el tope se aplica después", () => {
     const a = asignatura(
       [
@@ -373,6 +401,29 @@ describe("esquema del bonus", () => {
       "componentes.1.bonus.elemento.id: Id repetido",
       "componentes.1.bonus.elemento.nota: Fuera de la escala",
       "componentes.1.bonus.condicion.todas.0.minimo: Fuera de la escala",
+    ]);
+  });
+
+  it("en una hoja, la condición solo puede ser sobre ella misma", () => {
+    const conCondicion = (componenteId: string | null) =>
+      errores(
+        asignatura([
+          {
+            id: "final",
+            nombre: "Final",
+            peso: 100,
+            nota: null,
+            bonus: {
+              elemento: lab(null),
+              porcentaje: 10,
+              condicion: { todas: [{ componenteId, minimo: 5 }] },
+            },
+          },
+        ]),
+      );
+    expect(conCondicion(null)).toEqual([]);
+    expect(conCondicion("final")).toEqual([
+      "componentes.0.bonus.condicion.todas.0.componenteId: No está en este bloque ni por debajo",
     ]);
   });
 

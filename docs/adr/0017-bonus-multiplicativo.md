@@ -1,4 +1,4 @@
-# ADR-0017 · Bonus multiplicativo sobre la nota de un bloque
+# ADR-0017 · Bonus multiplicativo sobre la nota de un componente
 
 - **Estado:** Aceptado
 - **Fecha:** 2026-12-20
@@ -14,7 +14,9 @@ A veces solo se aplica si se cumple una condición: que ya apruebes sin él, o q
 
 ## Decisión
 
-1. **El bonus multiplica la nota de un bloque.** Por defecto, la nota final: la asignatura entera es el bloque raíz (decisión del usuario). Cada bloque, y la asignatura, puede tener como mucho un bonus, en el campo opcional `bonus`, igual que `evaluacion`.
+1. **El bonus multiplica la nota de un componente: un bloque o una hoja** (decisiones del usuario). Por defecto, la nota final: la asignatura entera es el bloque raíz.
+   - Cada componente, y la asignatura, puede tener como mucho un bonus, en el campo opcional `bonus`.
+   - El editor permite uno por asignatura.
 2. **La nota que da el bonus es un elemento propio**, fuera de `hijos`/`componentes` (decisión del usuario):
    - No pesa, así que no descuadra la suma del 100 % ni sale en la tira del panel.
    - Tiene `id`, `nombre` y `nota` (null = aún sin nota), como una hoja. Su id es único en todo el árbol.
@@ -25,13 +27,13 @@ A veces solo se aplica si se cumple una condición: que ya apruebes sin él, o q
    - Sin nota, el factor es 1, como cualquier hueco, que cuenta como 0 en la nota actual.
 4. **La nota con bonus nunca pasa del máximo de la escala**: `min(nota × factor, max)`. Esa es la nota del bloque para todo lo de más arriba: pesos, mínimos, condiciones de opciones y media del semestre.
 5. **Condiciones**: `condicion: { todas: [{ componenteId, minimo }] }`, combinadas con Y.
-   - `componenteId: null` es el propio bloque del bonus, **sin el bonus** (si no, dependería de sí mismo). En la raíz es "ya apruebas sin el bonus".
-   - Si no, es cualquier componente **dentro** del bloque. Restringirlo al subárbol evita ciclos, porque nada de dentro depende del bonus.
+   - `componenteId: null` es el propio componente del bonus, **sin el bonus** (si no, dependería de sí mismo). En la raíz es "ya apruebas sin el bonus".
+   - Si no, es cualquier componente **dentro** del bloque. Restringirlo al subárbol evita ciclos, porque nada de dentro depende del bonus. En una hoja solo vale `null`.
    - La forma `{ todas: [...] }` deja sitio para un `{ alguna: [...] }` (O) sin migrar documentos. El O no se implementa ahora.
    - Se comprueban con la nota actual (huecos a 0), que es lo mínimo que ya está asegurado. Si alguna no llega, el factor es 1: no hay bonus, pero tampoco se suspende.
 6. **El bonus no salva un mínimo incumplido**:
    - El tope por mínimos incumplidos se aplica después del bonus.
-   - El mínimo de un bloque con bonus se compara con su nota con bonus.
+   - El mínimo de un componente con bonus se compara con su nota con bonus.
    - Con opciones, el bonus se aplica a la nota de la opción que cuenta.
 7. **Nota necesaria con bonus en la asignatura**: búsqueda binaria sobre la nota uniforme `x`.
    - Se pone `max(x, mínimo propio)` en cada hueco, también en el del bonus, y se evalúa el árbol entero.

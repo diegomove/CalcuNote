@@ -307,16 +307,26 @@ function Nivel({
       );
     }
     return (
-      <FilaNota
+      <div
         key={c.id}
-        id={c.id}
-        nombre={c.nombre}
-        minimo={c.minimo}
-        nota={c.nota}
-        peso={`${peso} %`}
-        className={profundidad > 0 ? "pl-4" : "border-t border-linea"}
-        {...comun}
-      />
+        className={profundidad > 0 ? "" : "border-t border-linea"}
+      >
+        <FilaNota
+          id={c.id}
+          nombre={c.nombre}
+          minimo={c.minimo}
+          nota={c.nota}
+          peso={`${peso} %`}
+          className={profundidad > 0 ? "pl-4" : ""}
+          {...comun}
+        />
+        {/* El bonus de una hoja, justo debajo y un poco más adentro. */}
+        <FilaBonus
+          bonus={c.bonus}
+          className={profundidad > 0 ? "pl-8" : "pl-4"}
+          {...comun}
+        />
+      </div>
     );
   });
 }
@@ -333,7 +343,7 @@ type PropsFila = {
 
 /**
  * La nota del bonus (ADR-0017): una fila más al final del bloque al que
- * multiplica, sin peso. Si no se cumple su condición no se avisa: la nota
+ * multiplica (o bajo su hoja), sin peso. Si no se cumple su condición no se avisa: la nota
  * ya lo muestra.
  */
 function FilaBonus({

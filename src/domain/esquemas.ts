@@ -65,7 +65,8 @@ export const esquemaOpcionesEvaluacion = z
   });
 
 /**
- * Bonus que multiplica la nota de un bloque (o de la asignatura), ADR-0017.
+ * Bonus que multiplica la nota de un componente (bloque u hoja) o de la
+ * asignatura, ADR-0017.
  * Su nota es un elemento propio, fuera de los hijos: no pesa.
  */
 export const esquemaBonus = z.object({
@@ -74,7 +75,7 @@ export const esquemaBonus = z.object({
   porcentaje: z.number().finite().positive().max(100),
   /**
    * Se aplica solo si se cumplen todas (Y). componenteId null = el propio
-   * bloque sin el bonus; si no, algo dentro de él.
+   * componente sin el bonus; si no, algo dentro de él (en una hoja, nada).
    */
   condicion: z
     .object({
@@ -92,6 +93,7 @@ export const esquemaHoja = z.object({
   minimo: nota.optional(),
   /** null = hueco (todavía sin nota). */
   nota: nota.nullable(),
+  bonus: esquemaBonus.optional(),
 });
 
 export const esquemaBloque = z.object({
@@ -210,12 +212,22 @@ export const esquemaAsignatura = z
             componente.bonus,
             [...rutaComponente, "bonus"],
           );
-        } else if (fueraDeEscala(componente.nota)) {
-          ctx.addIssue({
-            code: "custom",
-            message: "Fuera de la escala",
-            path: [...rutaComponente, "nota"],
-          });
+        } else {
+          if (fueraDeEscala(componente.nota)) {
+            ctx.addIssue({
+              code: "custom",
+              message: "Fuera de la escala",
+              path: [...rutaComponente, "nota"],
+            });
+          }
+          // En una hoja no hay nada dentro: solo la propia hoja (null).
+          if (componente.bonus) {
+            revisarBonus(
+              componente.bonus,
+              [...rutaComponente, "bonus"],
+              new Set(),
+            );
+          }
         }
       });
       if (bonus) revisarBonus(bonus, rutaBonus, idsDelNivel);

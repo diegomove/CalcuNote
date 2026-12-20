@@ -127,7 +127,7 @@ export function conNota(
   const cambiar = (componentes: Componente[]): Componente[] =>
     componentes.map((c) => {
       if (esBloque(c)) return enBonus({ ...c, hijos: cambiar(c.hijos) });
-      return c.id === id ? { ...c, nota } : c;
+      return enBonus(c.id === id ? { ...c, nota } : c);
     });
   return enBonus({
     ...asignatura,

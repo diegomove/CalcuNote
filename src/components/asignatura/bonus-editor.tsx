@@ -16,7 +16,7 @@ type Props = {
   alAnadir: () => void;
   alQuitar: () => void;
   alCambiar: (
-    campos: Partial<Pick<BonusBorrador, "nombre" | "porcentaje" | "bloqueId">>,
+    campos: Partial<Pick<BonusBorrador, "nombre" | "porcentaje" | "destinoId">>,
   ) => void;
   alAnadirCondicion: () => void;
   alCambiarCondicion: (
@@ -55,14 +55,24 @@ export function EditorBonus({
   const nombreDe = (f: FilaBorrador, i: number) =>
     f.nombre.trim() ||
     t(f.hijos ? "bloqueSinNombre" : "elementoSinNombre", { n: i + 1 });
-  const bloques = filas.flatMap((f, i) =>
-    f.hijos ? [{ id: f.id, nombre: nombreDe(f, i) }] : [],
-  );
-  // Las condiciones miran el bloque sin bonus o algo de dentro.
+  // Lo que puede multiplicar: cualquier bloque u hoja.
+  const destinos = filas.flatMap((f, i) => [
+    { id: f.id, nombre: nombreDe(f, i) },
+    ...(f.hijos ?? []).map((h, j) => ({
+      id: h.id,
+      nombre: t("enBloque", {
+        elemento: nombreDe(h, j),
+        bloque: nombreDe(f, i),
+      }),
+    })),
+  ]);
+  // Las condiciones miran el destino sin bonus o algo de dentro (en una
+  // hoja, nada más).
+  const buscar = (fs: FilaBorrador[]): FilaBorrador | undefined =>
+    fs.find((f) => f.id === bonus.destinoId) ??
+    fs.flatMap((f) => f.hijos ?? []).find((f) => f.id === bonus.destinoId);
   const dentro =
-    bonus.bloqueId === null
-      ? filas
-      : (filas.find((f) => f.id === bonus.bloqueId)?.hijos ?? []);
+    bonus.destinoId === null ? filas : (buscar(filas)?.hijos ?? []);
   const opciones = [
     { id: "", nombre: t("sinBonus") },
     ...dentro.flatMap((f, i) => [
@@ -104,12 +114,12 @@ export function EditorBonus({
           </label>
           <select
             id="bonus-bloque"
-            value={bonus.bloqueId ?? ""}
-            onChange={(e) => alCambiar({ bloqueId: e.target.value || null })}
+            value={bonus.destinoId ?? ""}
+            onChange={(e) => alCambiar({ destinoId: e.target.value || null })}
             className={entrada(false)}
           >
             <option value="">{t("notaFinal")}</option>
-            {bloques.map((b) => (
+            {destinos.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.nombre}
               </option>

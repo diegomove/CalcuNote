@@ -3,8 +3,8 @@ import type { Asignatura, Bonus, Componente, Escala } from "@/domain";
 import type { Borrador, ErroresBorrador, FilaBorrador } from "./borrador";
 
 /*
- * El bonus en el editor (ADR-0017): uno por asignatura, sobre la nota final o
- * sobre un bloque. Los números van como texto hasta guardar, como en el resto
+ * El bonus en el editor (ADR-0017): uno por asignatura, sobre la nota final,
+ * un bloque o una hoja. Los números van como texto hasta guardar, como en el resto
  * del borrador. Funciones puras.
  */
 
@@ -14,8 +14,8 @@ export type BonusBorrador = {
   nombre: string;
   nota: number | null;
   porcentaje: string;
-  /** null = la nota final. */
-  bloqueId: string | null;
+  /** Lo que multiplica: un bloque o una hoja; null = la nota final. */
+  destinoId: string | null;
   condiciones: CondicionBonusBorrador[];
 };
 
@@ -28,14 +28,14 @@ export type CondicionBonusBorrador = {
 
 const aTexto = (n: number) => String(n).replace(".", ",");
 
-/** El bonus de la asignatura o, si no, el del primer bloque que tenga. */
+/** El bonus de la asignatura o, si no, el del primer componente que tenga. */
 export function bonusDesde(asignatura: Asignatura): BonusBorrador | undefined {
-  const desde = (bonus: Bonus, bloqueId: string | null): BonusBorrador => ({
+  const desde = (bonus: Bonus, destinoId: string | null): BonusBorrador => ({
     elementoId: bonus.elemento.id,
     nombre: bonus.elemento.nombre,
     nota: bonus.elemento.nota,
     porcentaje: aTexto(bonus.porcentaje),
-    bloqueId,
+    destinoId,
     condiciones: (bonus.condicion?.todas ?? []).map((c, i) => ({
       id: `${bonus.elemento.id}-${i}`,
       componenteId: c.componenteId,
@@ -45,9 +45,8 @@ export function bonusDesde(asignatura: Asignatura): BonusBorrador | undefined {
   if (asignatura.bonus) return desde(asignatura.bonus, null);
   const buscar = (cs: Componente[]): BonusBorrador | undefined => {
     for (const c of cs) {
-      if (!("hijos" in c)) continue;
       if (c.bonus) return desde(c.bonus, c.id);
-      const dentro = buscar(c.hijos);
+      const dentro = "hijos" in c ? buscar(c.hijos) : undefined;
       if (dentro) return dentro;
     }
     return undefined;
@@ -63,7 +62,7 @@ export function anadirBonus(b: Borrador, nuevoId: () => string): Borrador {
       nombre: "",
       nota: null,
       porcentaje: "10",
-      bloqueId: null,
+      destinoId: null,
       condiciones: [],
     },
   };
@@ -75,22 +74,22 @@ export function quitarBonus(b: Borrador): Borrador {
   return sinBonus;
 }
 
-/** Ids de las filas dentro del bloque (o de todas, con null). */
-function idsDentro(filas: FilaBorrador[], bloqueId: string | null): string[] {
+/** Ids de las filas dentro del destino (de todas, con null; ninguna en una hoja). */
+function idsDentro(filas: FilaBorrador[], destinoId: string | null): string[] {
   const todos = (fs: FilaBorrador[]): string[] =>
     fs.flatMap((f) => [f.id, ...todos(f.hijos ?? [])]);
-  if (bloqueId === null) return todos(filas);
+  if (destinoId === null) return todos(filas);
   for (const f of filas) {
-    if (f.id === bloqueId) return todos(f.hijos ?? []);
-    const dentro = idsDentro(f.hijos ?? [], bloqueId);
+    if (f.id === destinoId) return todos(f.hijos ?? []);
+    const dentro = idsDentro(f.hijos ?? [], destinoId);
     if (dentro.length > 0) return dentro;
   }
   return [];
 }
 
-/** Las condiciones solo pueden mirar dentro del bloque: el resto se olvida. */
+/** Las condiciones solo pueden mirar dentro del destino: el resto se olvida. */
 function sinCondicionesFuera(b: Borrador, bonus: BonusBorrador): Borrador {
-  const dentro = new Set(idsDentro(b.componentes, bonus.bloqueId));
+  const dentro = new Set(idsDentro(b.componentes, bonus.destinoId));
   return {
     ...b,
     bonus: {
@@ -104,7 +103,7 @@ function sinCondicionesFuera(b: Borrador, bonus: BonusBorrador): Borrador {
 
 export function cambiarBonus(
   b: Borrador,
-  campos: Partial<Pick<BonusBorrador, "nombre" | "porcentaje" | "bloqueId">>,
+  campos: Partial<Pick<BonusBorrador, "nombre" | "porcentaje" | "destinoId">>,
 ): Borrador {
   if (!b.bonus) return b;
   return sinCondicionesFuera(b, { ...b.bonus, ...campos });
@@ -150,15 +149,15 @@ export function quitarCondicionBonus(b: Borrador, id: string): Borrador {
   };
 }
 
-/** Tras quitar filas: si era su bloque, a la nota final; y fuera lo de dentro. */
+/** Tras quitar filas: si era su destino, a la nota final; y fuera lo de dentro. */
 export function olvidarEnBonus(b: Borrador): Borrador {
   if (!b.bonus) return b;
   const existe = (id: string) => idsDentro(b.componentes, null).includes(id);
-  const bloqueId =
-    b.bonus.bloqueId !== null && existe(b.bonus.bloqueId)
-      ? b.bonus.bloqueId
+  const destinoId =
+    b.bonus.destinoId !== null && existe(b.bonus.destinoId)
+      ? b.bonus.destinoId
       : null;
-  return sinCondicionesFuera(b, { ...b.bonus, bloqueId });
+  return sinCondicionesFuera(b, { ...b.bonus, destinoId });
 }
 
 const leer = (texto: string): number | null => {
@@ -198,23 +197,23 @@ export function aBonus(
   };
 }
 
-/** Pone el bonus en la asignatura o en su bloque (quitando cualquier otro). */
+/** Pone el bonus en la asignatura o en su destino (quitando cualquier otro). */
 export function conBonus(
   asignatura: Asignatura,
   bonus: Bonus | undefined,
-  bloqueId: string | null,
+  destinoId: string | null,
 ): Asignatura {
   const poner = (cs: Componente[]): Componente[] =>
     cs.map((c) => {
-      if (!("hijos" in c)) return c;
-      const sinBonus = { ...c, hijos: poner(c.hijos) };
+      const sinBonus: Componente =
+        "hijos" in c ? { ...c, hijos: poner(c.hijos) } : { ...c };
       delete sinBonus.bonus;
-      return bonus && c.id === bloqueId ? { ...sinBonus, bonus } : sinBonus;
+      return bonus && c.id === destinoId ? { ...sinBonus, bonus } : sinBonus;
     });
   const resultado = {
     ...asignatura,
     componentes: poner(asignatura.componentes),
   };
   delete resultado.bonus;
-  return bonus && bloqueId === null ? { ...resultado, bonus } : resultado;
+  return bonus && destinoId === null ? { ...resultado, bonus } : resultado;
 }
