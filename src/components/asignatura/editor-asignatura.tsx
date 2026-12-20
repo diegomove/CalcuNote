@@ -233,7 +233,10 @@ function Formulario({
       mensaje={mensaje}
       alCambiar={({ peso, ...campos }) => {
         setBorrador((b) => {
-          let nuevo = cambiar(b, f.id, activa ? campos : { ...campos, peso });
+          // Sin formas, el peso es de la fila; con formas, de la pestaña.
+          const propios =
+            !activa && peso !== undefined ? { ...campos, peso } : campos;
+          let nuevo = cambiar(b, f.id, propios);
           if (activa && peso !== undefined)
             nuevo = cambiarPeso(nuevo, activa.id, f.id, peso);
           return nuevo;
