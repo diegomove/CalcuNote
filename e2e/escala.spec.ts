@@ -43,6 +43,7 @@ test("cambiar la escala con notas pide confirmación y las pasa en proporción",
   await crear(page, "Termodinámica");
   const asignatura = panel(page, "Termodinámica");
   const nota = asignatura.getByRole("heading", { level: 2 });
+  await expect(asignatura.getByText("4,5 ECTS")).toBeVisible();
   await asignatura.getByRole("button", { name: /Termodinámica/ }).click();
   await asignatura.getByLabel("Examen").fill("6");
   await expect(nota).toContainText("6,00");
