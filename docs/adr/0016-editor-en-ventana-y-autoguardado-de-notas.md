@@ -18,6 +18,7 @@ Una asignatura tiene dos tipos de cambios con frecuencias muy distintas:
    - En móvil ocupa la pantalla completa; en escritorio es un panel centrado.
    - Se abre con el parámetro `?editar=` de la dirección, así que el botón "atrás" del móvil la cierra.
    - Tiene botón **Guardar**: un árbol a medias (pesos que aún no suman 100) no debe guardarse solo.
+   - **El mínimo es una opción avanzada** (decisión del usuario): está oculto tras "Mostrar opciones avanzadas", al final de la lista. Así cada fila queda en nombre y peso, en una línea también en el móvil. Empieza desplegado si la asignatura ya tiene mínimos, y se despliega solo si un mínimo tiene un error. Ocultarlo no borra los mínimos escritos. Ahí irán también las opciones de evaluación y el tope.
 2. **Las notas se guardan solas**, medio segundo después del último cambio:
    - **No hay indicador de "guardado"**: si todo va bien, no se muestra nada (decisión del usuario, en la línea de no mostrar información que no aporta).
    - **Si falla, se avisa con texto** junto al panel y se reintenta. Sin ese aviso, una nota perdida pasaría desapercibida.

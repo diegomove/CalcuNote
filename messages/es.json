@@ -93,6 +93,9 @@
       "guardar": "No se ha podido guardar. Inténtalo de nuevo.",
       "resumen": "Revisa los campos marcados en rojo."
     },
-    "anadirElementoABloque": "Añadir elemento al bloque"
+    "anadirElementoABloque": "Añadir elemento al bloque",
+    "mostrarAvanzadas": "Mostrar opciones avanzadas",
+    "ocultarAvanzadas": "Ocultar opciones avanzadas",
+    "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura."
   }
 }

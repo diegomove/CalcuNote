@@ -22,7 +22,14 @@ async function rellenar(
   const fila = page.getByRole("group", { name: grupo, exact: true });
   await fila.getByLabel(/Nombre/).fill(nombre);
   await fila.getByLabel("Peso (%)").fill(peso);
-  if (minimo) await fila.getByLabel("Mínimo").fill(minimo);
+  if (minimo) {
+    // El mínimo es una opción avanzada: hay que desplegarla.
+    const avanzadas = page.getByRole("button", {
+      name: "Mostrar opciones avanzadas",
+    });
+    if (await avanzadas.isVisible()) await avanzadas.click();
+    await fila.getByLabel("Mínimo").fill(minimo);
+  }
 }
 
 /** Crea Cálculo I, el ejemplo del PRD. */
@@ -32,6 +39,8 @@ async function crearCalculo(page: Page) {
   await expect(editor).toBeVisible();
   await editor.getByLabel("Nombre de la asignatura").fill("Cálculo I");
   await editor.getByLabel("Código").fill("CAL1");
+  // Por defecto, sin la columna de mínimos.
+  await expect(editor.getByLabel("Mínimo")).toHaveCount(0);
 
   await rellenar(page, "Elemento 1", "Prácticas", "30");
   await editor.getByRole("button", { name: "Añadir bloque" }).click();
@@ -106,6 +115,10 @@ test("editar la evaluación conserva las notas", async ({ page }) => {
 
   await calculo.getByRole("button", { name: "Editar evaluación" }).click();
   const editor = page.getByRole("dialog", { name: "Editar asignatura" });
+  // Cálculo I tiene un mínimo: las opciones avanzadas empiezan desplegadas.
+  await expect(
+    editor.getByRole("button", { name: "Ocultar opciones avanzadas" }),
+  ).toHaveAttribute("aria-expanded", "true");
   await rellenar(page, "Elemento 1", "Laboratorio", "30");
   await editor.getByRole("button", { name: "Guardar" }).click();
   await expect(editor).toBeHidden();

@@ -139,6 +139,10 @@ function Formulario({
       return quedan;
     });
   const [guardando, empezar] = useTransition();
+  // Mínimos y lo que venga después: ocultos salvo que ya se usen.
+  const [avanzadas, setAvanzadas] = useState(() =>
+    tieneMinimos(borrador.componentes),
+  );
   const cuerpo = useRef<HTMLDivElement>(null);
   const escala = original?.asignatura.escala ?? escalasPredefinidas.espana;
 
@@ -164,6 +168,9 @@ function Formulario({
     const r = aAsignatura(borrador, escala, original?.asignatura);
     if (!r.ok) {
       setErrores(r.errores);
+      // Un mínimo con error tiene que verse para poder corregirlo.
+      if (Object.keys(r.errores).some((k) => k.endsWith(".minimo")))
+        setAvanzadas(true);
       setIntentos((n) => n + 1);
       return;
     }
@@ -187,6 +194,7 @@ function Formulario({
       fila={f}
       posicion={posicion}
       enBloque={enBloque}
+      avanzadas={avanzadas}
       errores={errores}
       mensaje={mensaje}
       alCambiar={(campos) => {
@@ -319,6 +327,35 @@ function Formulario({
             {t("anadirBloque")}
           </Boton>
         </div>
+
+        <button
+          type="button"
+          aria-expanded={avanzadas}
+          onClick={() => setAvanzadas((a) => !a)}
+          className="mt-6 inline-flex min-h-11 items-center gap-2 text-md font-semibold text-enlace underline-offset-4 hover:underline"
+        >
+          {avanzadas ? t("ocultarAvanzadas") : t("mostrarAvanzadas")}
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            className={unir(
+              "size-4 transition-transform duration-(--duracion-media) ease-salida",
+              avanzadas && "rotate-180",
+            )}
+          >
+            <path
+              d="m4 6 4 4 4-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+        {avanzadas && (
+          <p className="mt-1 text-sm text-texto-suave">{t("avanzadasAyuda")}</p>
+        )}
       </div>
 
       <footer className="flex flex-col gap-3 border-t border-linea px-4 py-3 sm:px-6">
@@ -349,6 +386,8 @@ type PropsFila = {
   /** "Elemento 2", "Bloque 1"…: nombre del grupo para los lectores de pantalla. */
   posicion: string;
   enBloque: boolean;
+  /** Con las opciones avanzadas se muestra la columna de mínimos. */
+  avanzadas: boolean;
   errores: ErroresBorrador;
   mensaje: (
     codigo: CodigoError | undefined,
@@ -360,10 +399,11 @@ type PropsFila = {
   alQuitar: () => void;
 };
 
-/** Una fila del editor: nombre, peso, mínimo y quitar. */
+/** Una fila del editor: nombre, peso, mínimo (si hay avanzadas) y quitar. */
 function Fila({
   fila,
   posicion,
+  avanzadas,
   errores,
   mensaje,
   alCambiar,
@@ -388,8 +428,21 @@ function Fila({
 
   return (
     <div role="group" aria-label={posicion} className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_2.75rem] items-end gap-x-2 gap-y-2 max-sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]">
-        <div className="flex flex-col gap-1 max-sm:col-span-3">
+      <div
+        className={unir(
+          "grid items-end gap-x-2 gap-y-2",
+          // Sin mínimos cabe en una línea también en el móvil.
+          avanzadas
+            ? "grid-cols-[minmax(0,1fr)_5.5rem_5.5rem_2.75rem] max-sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem]"
+            : "grid-cols-[minmax(0,1fr)_5.5rem_2.75rem]",
+        )}
+      >
+        <div
+          className={unir(
+            "flex flex-col gap-1",
+            avanzadas && "max-sm:col-span-3",
+          )}
+        >
           <label htmlFor={id("nombre")} className="text-xs text-texto-suave">
             {esBloque ? t("nombreBloque") : t("nombreElemento")}
           </label>
@@ -422,21 +475,26 @@ function Fila({
             className={unir(entrada(!!errorPeso), "text-right tabular-nums")}
           />
         </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={id("minimo")} className="text-xs text-texto-suave">
-            {t("minimo")}
-          </label>
-          <input
-            id={id("minimo")}
-            value={fila.minimo}
-            onChange={(e) => alCambiar({ minimo: e.target.value })}
-            inputMode="decimal"
-            aria-invalid={errorMinimo ? true : undefined}
-            aria-describedby={errorMinimo ? id("errores") : undefined}
-            autoComplete="off"
-            className={unir(entrada(!!errorMinimo), "text-right tabular-nums")}
-          />
-        </div>
+        {avanzadas && (
+          <div className="flex flex-col gap-1">
+            <label htmlFor={id("minimo")} className="text-xs text-texto-suave">
+              {t("minimo")}
+            </label>
+            <input
+              id={id("minimo")}
+              value={fila.minimo}
+              onChange={(e) => alCambiar({ minimo: e.target.value })}
+              inputMode="decimal"
+              aria-invalid={errorMinimo ? true : undefined}
+              aria-describedby={errorMinimo ? id("errores") : undefined}
+              autoComplete="off"
+              className={unir(
+                entrada(!!errorMinimo),
+                "text-right tabular-nums",
+              )}
+            />
+          </div>
+        )}
         <button
           type="button"
           onClick={alQuitar}
@@ -461,5 +519,12 @@ function Fila({
         </p>
       )}
     </div>
+  );
+}
+
+/** ¿Algún componente del borrador tiene mínimo escrito? */
+function tieneMinimos(filas: FilaBorrador[]): boolean {
+  return filas.some(
+    (f) => f.minimo.trim() !== "" || tieneMinimos(f.hijos ?? []),
   );
 }
