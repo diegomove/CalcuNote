@@ -40,6 +40,8 @@ Si el suelo de un bloque supera el máximo de la escala, la nota necesaria es _i
 
 Se evalúan dos escenarios: el **peor caso** (todos los huecos con el mínimo de la escala, con lo que los mínimos pendientes se incumplen) y el **mejor caso** (todos con el máximo).
 
+Con niveles en modo `en_orden`, la nota ya no crece siempre con los huecos: el relleno decide la rama. Por eso los dos escenarios se calculan **en cada rama aún posible**. Es aprobada solo si aprueba el peor caso de todas, y suspensa solo si no aprueba el mejor caso de ninguna. Forzar una rama ignora su condición, así que la duda siempre se resuelve hacia "en curso", nunca prometiendo de más.
+
 | Estado       | Cuándo                                            |
 | ------------ | ------------------------------------------------- |
 | **Aprobada** | El peor caso llega al aprobado: ya no puede bajar |
@@ -57,6 +59,23 @@ Los **créditos conseguidos** solo cuentan las asignaturas aprobadas. Los crédi
 - **Mínimos con herencia**: el mínimo del hijo vale en todas las opciones, salvo que una opción lo **sobrescriba** (con un número) o lo **quite** (con `null`). Si la clave no aparece, se hereda. Un hijo que pesa 0 en una opción no tiene mínimo en ella.
 - **Modo `mejor` con un mínimo incumplido**: esa opción se **descarta**, tanto si el mínimo es de un hijo directo como de algo más abajo (los dos casos llevarían al tope). Si habría dado más nota, se explica ("Se aplica Solo final porque no llegas al mínimo de 5 en el Parcial"). Si todas incumplen algún mínimo, se aplica la de mayor media y entra el tope.
 - **Nota necesaria con opciones**: se prueba cada combinación de opciones de los niveles en modo `mejor` (en la práctica son 2–4) y se devuelve la que **pide menos**. Una combinación sin huecos que cuenten se decide por la nota que ya hay (asegurada o imposible). El orden de preferencia es: primero una que ya esté asegurada; si no, la que tenga la nota necesaria más alta más baja. El resultado dice con qué opciones se ha calculado.
+
+- **Modo `en_orden`** (añadido el 2026-12-20, issue #30). Sirve para las guías que aplican una fórmula u otra **según una condición**, no según cuál da más nota. Por ejemplo: "si Parcial ≥ 4, (Final·0,5 + Parcial·0,5)·0,8 + Lab·0,2; si no, Final·0,8 + Lab·0,2". Funciona como un `CASE WHEN … ELSE … END` de SQL:
+  - **Condiciones.** Las opciones se revisan de arriba abajo y se aplica la **primera cuyas condiciones se cumplen**. Una condición sin nota todavía no está incumplida, así que mientras no se sepa se aplica la primera.
+  - **Qué es condición y qué es mínimo** (decisión del usuario):
+    - **Condiciones**: solo los mínimos con número que pone **la propia opción**. Pueden ir sobre cualquier hijo de su nivel, pese o no en esa opción. Por ejemplo, "si Parcial ≥ 4, el Final vale el 100 %".
+    - **Mínimos normales**: los del **propio elemento**, en todas las ramas. Si no se cumplen, suspendes con el tope.
+    - Un `null` en la opción sigue quitando el mínimo del elemento en esa opción.
+  - **La última opción es el `ELSE`**: se aplica si no se cumple ninguna de las anteriores. No tiene condiciones: los mínimos que pone son mínimos normales, como en los otros modos.
+  - **Opciones saltadas.** Cada opción que se salta se explica con un motivo `opcion_descartada`, igual que en `mejor`.
+  - **Nota necesaria.** Se calcula para cada rama que aún se puede aplicar. Una opción deja de ser posible cuando ya incumple una condición, y las siguientes, cuando una anterior las cumple seguro (el hijo ya llega con lo pendiente a 0).
+    - **Para ir por una rama hay que cumplir sus condiciones**, así que cuentan como un mínimo más. A un hijo que solo es condición, porque no pesa en esa rama, se le pide exactamente la nota de la condición.
+    - **Si queda más de una rama posible**, se muestra la **más exigente**, para no prometer nunca de más (decisión del usuario).
+    - **Las ramas imposibles no cuentan** mientras quede alguna posible: decir "ya no es posible" cuando sí lo es sería igual de grave.
+    - **Solo es imposible si lo son todas.** El orden entre ramas es: imposible < asegurado < nota por hueco (la más alta que pide).
+    - **Limitación conocida.** Con una rama imposible y otra asegurada, el resultado es "asegurado". Pero en ese caso significa "asegurado si no entras en la rama imposible": sacar más nota en la condición te haría suspender. Solo pasa con guías en las que la rama de la condición puede dar mucha menos nota que el `ELSE`. Se revisará si aparece un caso real.
+    - **Si hay niveles en modo `mejor`**, dentro de cada rama se toma la combinación que pide menos.
+  - **Alternativa descartada: suponer la misma nota `x` también en la condición**, de modo que `x` decida la rama. La nota final deja de crecer siempre con `x`: puede bajar al cruzar la condición si la primera rama da menos. Entonces buscar el `x` mínimo deja de ser sencillo, y el resultado sería difícil de explicar.
 
 ### 7. Forma de los datos y motivos
 
