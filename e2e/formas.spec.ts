@@ -231,3 +231,33 @@ test("un error en otra pestaña la abre y lleva al campo; quitar formas vuelve a
   );
   await expect(pestana(editor, "Continua")).toBeVisible();
 });
+
+test("cambiar a «la que yo elija» al editar muestra el desplegable sin recargar", async ({
+  page,
+}) => {
+  await entrarEnSemestreNuevo(page);
+  const editor = await crearConTres(page, "Programación");
+  await anadirForma(editor);
+  await fila(editor, "Elemento 3").getByLabel("Peso (%)").fill("80");
+  await fila(editor, "Elemento 2").getByLabel("Peso (%)").fill("0");
+  await editor.getByRole("button", { name: "Guardar" }).click();
+  await expect(editor).toBeHidden();
+
+  const programacion = panel(page, "Programación");
+  await programacion.getByRole("button", { name: /Programación/ }).click();
+  await expect(programacion.getByLabel("Forma de evaluar")).toHaveCount(0);
+
+  // Solo cambia el modo: los elementos son los mismos.
+  await programacion.getByRole("button", { name: "Editar evaluación" }).click();
+  const edicion = page.getByRole("dialog", { name: "Editar asignatura" });
+  await edicion.getByLabel("La que yo elija").check();
+  await edicion.getByRole("button", { name: "Guardar" }).click();
+  await expect(edicion).toBeHidden();
+
+  await panel(page, "Programación")
+    .getByRole("button", { name: /Programación/ })
+    .click();
+  await expect(
+    panel(page, "Programación").getByLabel("Forma de evaluar"),
+  ).toBeVisible();
+});
