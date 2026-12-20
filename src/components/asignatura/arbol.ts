@@ -149,12 +149,18 @@ export function conElegida(
   return { ...asignatura, componentes: cambiar(asignatura.componentes) };
 }
 
-/** La forma de evaluar que se aplica y sus condiciones aún sin nota. */
+/** La forma de evaluar que se aplica y sus condiciones aún sin decidir. */
 export type FormaAplicada = {
   nombre: string;
-  /** En «depende de una condición»: las que aún no se saben (sin nota). */
+  /**
+   * En «depende de una condición», mientras la rama no esté decidida: sus
+   * condiciones que aún no tienen todas las notas.
+   */
   pendientes: { componenteId: string; minimo: number }[];
 };
+
+/** Formas que aún pueden aplicarse en cada nivel «en orden» (del motor). */
+type Posibles = { bloqueId: string | null; opcionIds: string[] }[];
 
 /**
  * La forma de evaluar de la asignatura entera que se está aplicando, para
@@ -163,15 +169,22 @@ export type FormaAplicada = {
 export function formaAplicada(
   asignatura: Asignatura,
   aplicadas: OpcionAplicada[],
+  posibles: Posibles,
 ): FormaAplicada | null {
   const { evaluacion } = asignatura;
   if (!evaluacion || evaluacion.modo === "elegida") return null;
   const aplicada = aplicadas.find((o) => o.bloqueId === null);
   const opcion = evaluacion.opciones.find((o) => o.id === aplicada?.opcionId);
   if (!opcion) return null;
-  // Solo las opciones «en orden» que no son la última tienen condiciones.
+  // Solo las opciones «en orden» que no son la última tienen condiciones, y
+  // solo importan mientras otra forma siga siendo posible: si la condición
+  // ya se cumple seguro (aunque falten notas), la rama está decidida.
+  const decidida =
+    (posibles.find((p) => p.bloqueId === null)?.opcionIds.length ?? 1) <= 1;
   const conCondiciones =
-    evaluacion.modo === "en_orden" && opcion !== evaluacion.opciones.at(-1);
+    evaluacion.modo === "en_orden" &&
+    opcion !== evaluacion.opciones.at(-1) &&
+    !decidida;
   const pendientes = conCondiciones
     ? Object.entries(opcion.minimos ?? {}).flatMap(([componenteId, minimo]) =>
         minimo !== null && !evaluado(asignatura.componentes, componenteId)

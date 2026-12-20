@@ -215,30 +215,38 @@ describe("formaAplicada", () => {
     },
   });
   const continua = [{ bloqueId: null, opcionId: "continua" }];
+  const dudosa = [{ bloqueId: null, opcionIds: ["continua", "solo_final"] }];
+  const decidida = [{ bloqueId: null, opcionIds: ["continua"] }];
 
   it("con una condición aún sin nota, la dice", () => {
-    expect(formaAplicada(fisica("en_orden", null), continua)).toEqual({
+    expect(formaAplicada(fisica("en_orden", null), continua, dudosa)).toEqual({
       nombre: "Continua",
       pendientes: [{ componenteId: "final", minimo: 3.5 }],
     });
   });
 
+  it("sin nota en la condición pero con la rama ya decidida por el motor, solo el nombre", () => {
+    expect(formaAplicada(fisica("en_orden", null), continua, decidida)).toEqual(
+      { nombre: "Continua", pendientes: [] },
+    );
+  });
+
   it("con la condición ya sabida, solo el nombre", () => {
-    expect(formaAplicada(fisica("en_orden", 5), continua)).toEqual({
+    expect(formaAplicada(fisica("en_orden", 5), continua, decidida)).toEqual({
       nombre: "Continua",
       pendientes: [],
     });
   });
 
   it("con «la que dé más nota», solo el nombre", () => {
-    expect(formaAplicada(fisica("mejor", null), continua)).toEqual({
+    expect(formaAplicada(fisica("mejor", null), continua, [])).toEqual({
       nombre: "Continua",
       pendientes: [],
     });
   });
 
   it("con «la que yo elija» o sin formas, nada", () => {
-    expect(formaAplicada(fisica("elegida", null), continua)).toBeNull();
-    expect(formaAplicada(calculo, [])).toBeNull();
+    expect(formaAplicada(fisica("elegida", null), continua, [])).toBeNull();
+    expect(formaAplicada(calculo, [], [])).toBeNull();
   });
 });

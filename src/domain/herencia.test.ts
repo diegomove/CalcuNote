@@ -207,4 +207,40 @@ describe("pesos de una forma dentro de un bloque", () => {
       throw new Error("sin nota necesaria por hueco");
     expect(resultado.notaNecesaria.notas.final).toBeCloseTo(2.2 / 0.6);
   });
+
+  it("una condición sobre un bloque se da por cumplida en cuanto llega, aunque falten notas", () => {
+    // Exámenes ≥ 3,5 con el Final al 50 % del bloque: un 7 ya da 3,5.
+    const a = fisica({ lab: null, parcial: null, final: 7 });
+    a.evaluacion = {
+      modo: "en_orden",
+      opciones: [
+        {
+          id: "continua",
+          nombre: "Continua",
+          pesos: { lab: 20, examenes: 80, parcial: 50, final: 50 },
+          minimos: { examenes: 3.5 },
+        },
+        {
+          id: "solo_final",
+          nombre: "Solo final",
+          pesos: { lab: 20, examenes: 80, final: 100 },
+        },
+      ],
+    };
+    expect(calcularAsignatura(a)).toMatchObject({
+      opcionesPosibles: [{ bloqueId: null, opcionIds: ["continua"] }],
+    });
+
+    // Con un 6 no llega aún (3 < 3,5): las dos siguen siendo posibles.
+    const exam = a.componentes[1];
+    if (!exam || !("hijos" in exam)) throw new Error();
+    exam.hijos = exam.hijos.map((h) =>
+      h.id === "final" ? { ...h, nota: 6 } : h,
+    );
+    expect(calcularAsignatura(a)).toMatchObject({
+      opcionesPosibles: [
+        { bloqueId: null, opcionIds: ["continua", "solo_final"] },
+      ],
+    });
+  });
 });

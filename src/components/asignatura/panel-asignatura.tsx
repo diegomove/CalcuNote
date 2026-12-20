@@ -100,7 +100,11 @@ export function PanelAsignatura({
   const motivo = explicar(resultado, calculado, nombres, fmt, t);
 
   // Con «la que dé más nota» o «depende de una condición», qué forma cuenta.
-  const forma = formaAplicada(asignatura, aplicadas);
+  const forma = formaAplicada(
+    asignatura,
+    aplicadas,
+    calculado?.opcionesPosibles ?? [],
+  );
   const textoForma =
     forma &&
     (forma.pendientes.length === 0

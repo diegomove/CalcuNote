@@ -267,3 +267,54 @@ test("cambiar a «la que yo elija» al editar muestra el desplegable sin recarga
     panel(page, "Programación").getByLabel("Forma de evaluar"),
   ).toBeVisible();
 });
+
+test("la condición se da por cumplida en cuanto es segura, aunque falten notas", async ({
+  page,
+}) => {
+  await entrarEnSemestreNuevo(page);
+  await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
+  await editor.getByLabel("Nombre de la asignatura").fill("Física III");
+  await fila(editor, "Elemento 1")
+    .getByLabel(/Nombre/)
+    .fill("Laboratorio");
+  await fila(editor, "Elemento 1").getByLabel("Peso (%)").fill("20");
+  await editor.getByRole("button", { name: "Añadir bloque" }).click();
+  await fila(editor, "Bloque 2")
+    .getByLabel(/Nombre/)
+    .fill("Exámenes");
+  await fila(editor, "Bloque 2").getByLabel("Peso (%)").fill("80");
+  const parcial = fila(editor, "Elemento 1 del bloque 2");
+  await parcial.getByLabel(/Nombre/).fill("Parcial");
+  await parcial.getByLabel("Peso (%)").fill("50");
+  await editor
+    .getByRole("button", { name: "Añadir elemento a Exámenes" })
+    .click();
+  const final = fila(editor, "Elemento 2 del bloque 2");
+  await final.getByLabel(/Nombre/).fill("Final");
+  await final.getByLabel("Peso (%)").fill("50");
+
+  await anadirForma(editor);
+  await parcial.getByLabel("Peso (%)").fill("0");
+  await final.getByLabel("Peso (%)").fill("100");
+  await editor.getByLabel("Depende de una condición (si… si no…)").check();
+  await pestana(editor, "Continua").click();
+  await editor.getByRole("button", { name: "Añadir condición" }).click();
+  const condicion = editor.getByRole("group", { name: "Condición 1" });
+  await condicion.getByLabel("Elemento").selectOption({ label: "Exámenes" });
+  await condicion.getByLabel("Nota mínima").fill("3,5");
+  await editor.getByRole("button", { name: "Guardar" }).click();
+  await expect(editor).toBeHidden();
+
+  const fisica = panel(page, "Física III");
+  const cabecera = fisica.getByRole("heading", { level: 2 });
+  await expect(cabecera).toContainText("Continua, si Exámenes ≥ 3,50");
+  await fisica.getByRole("button", { name: /Física III/ }).click();
+  // Un 6 en el Final da 3 en Exámenes: aún no llega.
+  await fisica.getByLabel("Final").fill("6");
+  await expect(cabecera).toContainText("Continua, si Exámenes ≥ 3,50");
+  // Un 7 da 3,5 aunque el Parcial sea un 0: ya es seguro.
+  await fisica.getByLabel("Final").fill("7");
+  await expect(cabecera).toContainText("Continua");
+  await expect(cabecera).not.toContainText("si Exámenes");
+});
