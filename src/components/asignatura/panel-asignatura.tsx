@@ -303,7 +303,7 @@ function FilaNota({
           onKeyDown={() => (recienEnfocado.current = false)}
           onBlur={() => (recienEnfocado.current = false)}
           className={unir(
-            "h-10 w-18 rounded-control px-2.5 text-right text-base font-semibold tabular-nums",
+            "h-11 w-18 rounded-control px-2.5 text-right text-base font-semibold tabular-nums",
             "transition-colors duration-(--duracion-rapida) ease-salida",
             hueco
               ? "border-[1.5px] border-dashed border-borde-pendiente bg-pendiente placeholder:font-normal placeholder:text-pendiente-texto placeholder:opacity-100 focus:placeholder:text-transparent"

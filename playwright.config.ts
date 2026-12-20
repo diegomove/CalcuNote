@@ -15,7 +15,12 @@ export default defineConfig({
     baseURL: `http://localhost:${puerto}`,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // Mobile first: cada test corre también en un móvil (Pixel 7: 412 px de ancho,
+  // táctil). Usa Chromium, así que no hace falta instalar otro navegador.
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "movil", use: { ...devices["Pixel 7"] } },
+  ],
   // Playwright arranca la app antes de los tests.
   // En la CI se prueba la versión compilada; en local, el servidor de desarrollo.
   webServer: {

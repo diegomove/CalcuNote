@@ -77,4 +77,29 @@ test.describe("página de muestra", () => {
       page.getByRole("heading", { level: 2, name: /Química/ }),
     ).not.toContainText(/[A-Z]{2,}/);
   });
+
+  test("todo lo que se toca mide al menos 44 px y no hay scroll horizontal", async ({
+    page,
+  }) => {
+    // Solo el contenido de la página: en desarrollo, Next.js añade su propio botón.
+    const pequenos = await page
+      .locator("main")
+      .locator("button, input")
+      .evaluateAll((els) =>
+        els
+          .filter(
+            (el) => el.getClientRects().length > 0 && !el.closest("[inert]"),
+          )
+          .filter((el) => el.getBoundingClientRect().height < 44)
+          .map(
+            (el) => el.getAttribute("aria-label") ?? el.id ?? el.textContent,
+          ),
+      );
+    expect(pequenos).toEqual([]);
+
+    const sobra = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth,
+    );
+    expect(sobra).toBeLessThanOrEqual(0);
+  });
 });
