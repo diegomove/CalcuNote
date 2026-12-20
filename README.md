@@ -31,6 +31,7 @@ npm run dev        # http://localhost:3000
 | ------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `npm run lint` · `npm run format:check` · `npm run typecheck` | Lo mismo que comprueba la CI                                       |
 | `npm test` · `npm run test:e2e`                               | Tests unitarios (Vitest) y E2E (Playwright)                        |
+| `npm run test:coverage`                                       | Tests unitarios con cobertura (mínimo 95 % en `src/domain/`)       |
 | `npm run db:reset`                                            | Reconstruye la base de datos local aplicando todas las migraciones |
 | `npm run db:stop`                                             | Para Supabase y libera memoria                                     |
 

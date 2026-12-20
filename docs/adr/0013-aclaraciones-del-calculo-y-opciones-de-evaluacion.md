@@ -1,0 +1,71 @@
+# ADR-0013 · Aclaraciones del cálculo y opciones de evaluación
+
+- **Estado:** Aceptado
+- **Fecha:** 2026-12-20
+- **Complementa:** [ADR-0007](0007-modelo-de-calculo.md) (modelo de cálculo) y [ADR-0005](0005-arbol-de-componentes-en-jsonb.md) (forma del árbol). No los sustituye.
+
+## Contexto
+
+Al implementar el motor de cálculo con TDD (issue #3) aparecieron casos que el ADR-0007 no resolvía: cuándo se incumple un mínimo, mínimos de bloque en la nota necesaria, pesos que no suman 100, cuándo está aprobada una asignatura y cómo se redondea lo que se muestra.
+
+Además, muchas guías docentes tienen **varias formas de evaluar** la misma asignatura (continua o final). En unas cuenta la que más le conviene al alumno, por ejemplo `Exámenes = max(0,3·Parcial + 0,7·Final, Final)`. En otras cuenta la que el alumno escogió al principio del semestre.
+
+## Decisión
+
+### 1. Un mínimo solo se incumple con el componente totalmente evaluado
+
+Una hoja está evaluada si tiene nota. Un bloque lo está si no queda ningún hueco por debajo. Mientras quede algún hueco, el mínimo no penaliza: de él se encarga la nota necesaria.
+
+### 2. La nota necesaria también respeta los mínimos de los bloques
+
+El árbol se recorre **de abajo arriba**. En cada bloque con un mínimo pendiente, sus huecos reciben como **suelo** la nota uniforme que deja el bloque justo en su mínimo, respetando los suelos que ya vienen de más abajo. Después se calcula la nota uniforme `x` de toda la asignatura, con el algoritmo iterativo del ADR-0007, y cada hueco pide `max(x, su suelo)`.
+
+Si el suelo de un bloque supera el máximo de la escala, la nota necesaria es _imposible_, con el motivo "no puedes llegar al mínimo de N en X".
+
+### 3. Pesos
+
+- Si los pesos de algún nivel suman **menos de 100 %**, la asignatura es **inválida**: no se calcula y se muestra qué nivel falla y cuánto suma. Se puede guardar igualmente. **Esto cambia el PRD**, que decía "avisa, pero calcula".
+- Si suman **más de 100 %**, se permite (sirve para trabajos que suben nota), y la nota final de la asignatura se acota al máximo de la escala. **Los bloques no se acotan**: solo la nota final.
+- Un componente que **pesa 0** no cuenta: no aporta, no tiene mínimo, no deja su bloque pendiente y no pide nota. Si los únicos huecos que quedan pesan 0, no hay nota necesaria.
+- La suma se compara con una tolerancia de `1e-9`. Así, 33,4 + 33,3 + 33,3 (que en coma flotante da 99,99999999999999) es válido, y 33,3 × 3 = 99,9 no lo es.
+
+### 4. Precisión y visualización
+
+- **Sin redondeo**: el ADR-0007 no cambia en esto. Todas las comparaciones (aprobado, mínimos, pesos) usan la nota exacta con una tolerancia de `1e-9`. Esa tolerancia es mucho mayor que el error de coma flotante (~1e-14) y mucho menor que cualquier diferencia real (0,01).
+- Una nota se **muestra truncada** a los decimales de la escala: `⌊n·10^d + 1e-9⌋ / 10^d`, con coma decimal y siempre con `d` decimales.
+- Una **nota necesaria se muestra redondeada hacia arriba**: `⌈n·10^d − 1e-9⌉ / 10^d`. Si hace falta un 4,91, se muestra 5,0, porque mostrar 4,9 diría que basta con algo que no basta. Es el mismo principio del ADR-0007 (lo mostrado nunca contradice el estado), aplicado en la otra dirección.
+- Una nota necesaria nunca se muestra por debajo del mínimo de la escala.
+
+### 5. Estado de la asignatura
+
+Se evalúan dos escenarios: el **peor caso** (todos los huecos con el mínimo de la escala, con lo que los mínimos pendientes se incumplen) y el **mejor caso** (todos con el máximo).
+
+| Estado       | Cuándo                                            |
+| ------------ | ------------------------------------------------- |
+| **Aprobada** | El peor caso llega al aprobado: ya no puede bajar |
+| **Suspensa** | Ni el mejor caso llega al aprobado                |
+| **En curso** | Todo lo demás                                     |
+
+Los **créditos conseguidos** solo cuentan las asignaturas aprobadas. Los créditos son opcionales.
+
+### 6. Opciones de evaluación
+
+- Un bloque, o la asignatura entera, puede tener **varias opciones de pesos sobre los mismos hijos**. Cada nota se guarda una sola vez y cada opción es una fila de pesos que apunta a ellas. Un hijo que no aparece en una opción pesa 0 y **no cuenta** en ella.
+- Con opciones, el peso propio de cada hijo no se usa. Los pesos de **cada opción** deben sumar al menos 100 %.
+- **Modo `elegida`**: cuenta la opción que el alumno escogió.
+- **Modo `mejor`**: cuenta la que más nota da. Si empatan, la primera. El resultado indica qué opción se está aplicando en cada nivel.
+- **Mínimos con herencia**: el mínimo del hijo vale en todas las opciones, salvo que una opción lo **sobrescriba** (con un número) o lo **quite** (con `null`). Si la clave no aparece, se hereda. Un hijo que pesa 0 en una opción no tiene mínimo en ella.
+- **Modo `mejor` con un mínimo incumplido**: esa opción se **descarta**, tanto si el mínimo es de un hijo directo como de algo más abajo (los dos casos llevarían al tope). Si habría dado más nota, se explica ("Se aplica Solo final porque no llegas al mínimo de 5 en el Parcial"). Si todas incumplen algún mínimo, se aplica la de mayor media y entra el tope.
+- **Nota necesaria con opciones**: se prueba cada combinación de opciones de los niveles en modo `mejor` (en la práctica son 2–4) y se devuelve la que **pide menos**. Una combinación sin huecos que cuenten se decide por la nota que ya hay (asegurada o imposible). El orden de preferencia es: primero una que ya esté asegurada; si no, la que tenga la nota necesaria más alta más baja. El resultado dice con qué opciones se ha calculado.
+
+### 7. Forma de los datos y motivos
+
+- Los esquemas **Zod** de `src/domain/esquemas.ts` son la fuente de verdad del árbol (amplían el ADR-0005 con `evaluacion`), y los tipos de TypeScript se derivan de ellos. Además de la forma, validan: notas, mínimos, objetivo y tope dentro de la escala; ids únicos en todo el árbol; que la opción elegida exista; que las opciones solo hablen de hijos de su nivel; y que cada bloque tenga algún hijo.
+- El motor devuelve **motivos y errores como datos** (`{ tipo: "minimo_incumplido", componenteId, minimo, nota }`), no como frases. El texto lo pone la interfaz con next-intl.
+
+## Consecuencias
+
+- El PRD se actualiza: los pesos por debajo del 100 % invalidan el cálculo, y se añaden las opciones de evaluación.
+- La interfaz tendrá que permitir crear opciones, escoger una (modo `elegida`), mostrar la opción aplicada y los mínimos heredados (en gris, con "restablecer").
+- Probar todas las combinaciones de opciones es exponencial en el número de niveles con modo `mejor`. Con los árboles reales (1–2 niveles con opciones, 2–4 opciones en cada uno) son muy pocas, pero si algún día crecen habría que revisarlo.
+- La migración de la tabla de asignaturas aún no existe, así que el formato ampliado del árbol no obliga a migrar datos.

@@ -54,7 +54,8 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
   - El modelo de datos admite profundidad arbitraria; la **interfaz del MVP muestra 2 niveles** (bloque → elementos).
   - Cada componente tiene **nombre**, **peso** (% dentro de su nivel) y **nota mínima** opcional.
   - Las notas se introducen en las **hojas** del árbol.
-  - Los pesos de cada nivel **deberían sumar 100 %**: si no, la app avisa, pero permite guardar.
+  - Los pesos de cada nivel deben sumar **al menos 100 %**. Si suman menos, la app no calcula y muestra qué nivel falla, aunque permite guardar. Pueden pasar de 100 % (trabajos para subir nota); la nota final nunca pasa del máximo de la escala ([ADR-0013](./adr/0013-aclaraciones-del-calculo-y-opciones-de-evaluacion.md)).
+  - **Opciones de evaluación**: un bloque, o la asignatura entera, puede tener varias opciones de pesos sobre los mismos componentes (p. ej. continua o final). Cuenta **la mejor** para el alumno o **la que escogió**, según la asignatura. Cada opción hereda las notas mínimas, y puede cambiarlas o quitarlas.
   - Acción **"repartir a partes iguales"** entre los hijos de un bloque.
 - Una asignatura copiada de la librería es una **copia independiente y editable** que recuerda su **plantilla y versión de origen**.
 
@@ -67,16 +68,17 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
 
 ### 4.5 Cálculo de notas
 
-Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) para el detalle.
+Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) y [ADR-0013](./adr/0013-aclaraciones-del-calculo-y-opciones-de-evaluacion.md) para el detalle.
 
 - **Nota actual**: media ponderada recursiva del árbol, contando **0 en los huecos sin nota**.
 - **Nota necesaria**: en cada hueco vacío se muestra la nota que hace falta para llegar al objetivo (por defecto, aprobar), suponiendo una nota uniforme en lo pendiente y **respetando las notas mínimas** (algoritmo iterativo).
-- **Notas mínimas**: si alguna no se cumple, la nota final es `min(media, tope)` y la app explica el motivo ("Suspenso: no alcanzas el mínimo de 4 en el Examen final").
+- **Notas mínimas**: si alguna no se cumple (con el componente ya evaluado del todo), la nota final es `min(media, tope)` y la app explica el motivo ("Suspenso: no alcanzas el mínimo de 4 en el Examen final").
+- **Estado**: _aprobada_ (ya no puede bajar del aprobado), _suspensa_ (ya no puede llegar) o _en curso_.
 - **Casos límite**:
   - Todo evaluado → no se muestra nota necesaria.
   - Objetivo inalcanzable → "Ya no es posible llegar a un 7".
   - Objetivo garantizado → "Aprobado asegurado".
-- **Sin redondeo**: el aprobado se compara con la nota exacta. Las notas se **muestran truncadas** a los decimales de la escala (4,96 → 4,9), para que lo mostrado nunca contradiga el estado de aprobado o suspenso.
+- **Sin redondeo**: el aprobado se compara con la nota exacta. Las notas se **muestran truncadas** a los decimales de la escala (4,96 → 4,9), para que lo mostrado nunca contradiga el estado de aprobado o suspenso. Las notas necesarias se muestran **redondeadas hacia arriba** (4,91 → 5,0), para que sacar lo mostrado siempre baste.
 - El cálculo se ejecuta en el **navegador** (respuesta instantánea) con un módulo de dominio puro.
 
 ### 4.6 Librería comunitaria

@@ -8,7 +8,14 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Va al final: desactiva las reglas de ESLint que chocarían con Prettier.
   prettier,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    // Informe HTML generado por npm run test:coverage.
+    "coverage/**",
+  ]),
 ]);
 
 export default eslintConfig;

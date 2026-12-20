@@ -45,8 +45,8 @@ jobs:
       - name: Tipos
         run: npm run typecheck
 
-      - name: Tests unitarios
-        run: npm test
+      - name: Tests unitarios (con cobertura mínima del 95 % en el dominio)
+        run: npm run test:coverage
 
       - name: Build
         run: npm run build
