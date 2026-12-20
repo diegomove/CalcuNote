@@ -339,14 +339,14 @@ export function AccionesForma({
   );
 }
 
-const entrada = (invalido: boolean) =>
+export const entrada = (invalido: boolean) =>
   unir(
     "h-11 w-full rounded-control border bg-panel px-3 text-base text-texto",
     "transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto",
     invalido ? "border-alerta" : "border-borde-control",
   );
 
-function BotonQuitar({
+export function BotonQuitar({
   etiqueta,
   alPulsar,
 }: {

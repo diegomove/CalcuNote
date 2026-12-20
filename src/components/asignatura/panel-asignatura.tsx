@@ -8,6 +8,7 @@ import {
   calcularAsignatura,
   formatearNota,
   type Asignatura,
+  type Bonus,
   type Componente,
   type OpcionAplicada,
   type OpcionesEvaluacion,
@@ -206,6 +207,11 @@ export function PanelAsignatura({
             bloqueId={null}
             {...props}
           />
+          <FilaBonus
+            bonus={asignatura.bonus}
+            className="border-t border-linea"
+            {...props}
+          />
           <SelectorForma
             evaluacion={asignatura.evaluacion}
             alElegir={(opcionId) => elegirForma(null, opcionId)}
@@ -286,6 +292,11 @@ function Nivel({
             heredados={abajo}
             {...comun}
           />
+          <FilaBonus
+            bonus={c.bonus}
+            className="ml-4 border-t border-linea"
+            {...comun}
+          />
           <SelectorForma
             evaluacion={c.evaluacion}
             alElegir={(opcionId) => comun.elegirForma(c.id, opcionId)}
@@ -302,7 +313,7 @@ function Nivel({
         nombre={c.nombre}
         minimo={c.minimo}
         nota={c.nota}
-        peso={peso}
+        peso={`${peso} %`}
         className={profundidad > 0 ? "pl-4" : "border-t border-linea"}
         {...comun}
       />
@@ -315,9 +326,39 @@ type PropsFila = {
   nombre: string;
   minimo?: number;
   nota: number | null;
-  peso: number;
+  /** Lo que se muestra entre el nombre y la nota: "20 %" o "bonus +10 %". */
+  peso: string;
   className?: string;
 } & Omit<PropsNivel, "componentes" | "evaluacion" | "bloqueId" | "aplicadas">;
+
+/**
+ * La nota del bonus (ADR-0017): una fila más al final del bloque al que
+ * multiplica, sin peso. Si no se cumple su condición no se avisa: la nota
+ * ya lo muestra.
+ */
+function FilaBonus({
+  bonus,
+  className,
+  ...comun
+}: { bonus: Bonus | undefined; className: string } & Omit<
+  PropsFila,
+  "id" | "nombre" | "nota" | "peso" | "className"
+>) {
+  if (!bonus) return null;
+  const { elemento, porcentaje } = bonus;
+  return (
+    <FilaNota
+      id={elemento.id}
+      nombre={elemento.nombre}
+      nota={elemento.nota}
+      peso={comun.t("bonusHasta", {
+        porcentaje: new Intl.NumberFormat("es-ES").format(porcentaje),
+      })}
+      className={className}
+      {...comun}
+    />
+  );
+}
 
 function FilaNota({
   id,
@@ -370,7 +411,7 @@ function FilaNota({
             </small>
           )}
         </label>
-        <span className="text-sm text-texto-suave tabular-nums">{peso} %</span>
+        <span className="text-sm text-texto-suave tabular-nums">{peso}</span>
         <input
           id={idCampo}
           inputMode="decimal"

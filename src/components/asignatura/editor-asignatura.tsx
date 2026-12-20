@@ -34,6 +34,15 @@ import {
 } from "./formas";
 import { repartir, sumaDelNivel } from "./pesos";
 import {
+  anadirBonus,
+  anadirCondicionBonus,
+  cambiarBonus,
+  cambiarCondicionBonus,
+  quitarBonus,
+  quitarCondicionBonus,
+} from "./bonus-borrador";
+import { EditorBonus } from "./bonus-editor";
+import {
   AccionesForma,
   CabeceraForma,
   ID_PANEL,
@@ -160,8 +169,8 @@ function Formulario({
     });
   const [guardando, empezar] = useTransition();
   // Mínimos: ocultos salvo que ya se usen.
-  const [avanzadas, setAvanzadas] = useState(() =>
-    tieneMinimos(borrador.componentes),
+  const [avanzadas, setAvanzadas] = useState(
+    () => tieneMinimos(borrador.componentes) || borrador.bonus !== undefined,
   );
   // Forma de evaluar cuya pestaña está abierta (si no existe, la primera).
   const [formaActiva, setFormaActiva] = useState<string>();
@@ -196,7 +205,11 @@ function Formulario({
       // Un campo con error tiene que verse para poder corregirlo: se
       // despliegan los mínimos y, si la abierta no tiene errores, se abre la
       // primera pestaña que los tenga.
-      if (Object.keys(r.errores).some((k) => k.endsWith(".minimo")))
+      if (
+        Object.keys(r.errores).some(
+          (k) => k.endsWith(".minimo") || k.startsWith("bonus."),
+        )
+      )
         setAvanzadas(true);
       if (!activa || !tieneErrores(activa, r.errores)) {
         const conError = formas?.lista.find((f) => tieneErrores(f, r.errores));
@@ -512,7 +525,35 @@ function Formulario({
           </svg>
         </button>
         {avanzadas && (
-          <p className="mt-1 text-sm text-texto-suave">{t("avanzadasAyuda")}</p>
+          <>
+            <p className="mt-1 text-sm text-texto-suave">
+              {t("avanzadasAyuda")}
+            </p>
+            <EditorBonus
+              bonus={borrador.bonus}
+              filas={borrador.componentes}
+              errores={errores}
+              mensaje={mensaje}
+              alAnadir={() => setBorrador((b) => anadirBonus(b, nuevoId))}
+              alQuitar={() => setBorrador(quitarBonus)}
+              alCambiar={(campos) => {
+                setBorrador((b) => cambiarBonus(b, campos));
+                limpiar(
+                  ...Object.keys(campos).map((campo) => `bonus.${campo}`),
+                );
+              }}
+              alAnadirCondicion={() =>
+                setBorrador((b) => anadirCondicionBonus(b, nuevoId))
+              }
+              alCambiarCondicion={(id, campos) => {
+                setBorrador((b) => cambiarCondicionBonus(b, id, campos));
+                limpiar(`bonus.condicion.${id}`);
+              }}
+              alQuitarCondicion={(id) =>
+                setBorrador((b) => quitarCondicionBonus(b, id))
+              }
+            />
+          </>
         )}
         {formas && activa && (
           <AccionesForma
