@@ -1,0 +1,113 @@
+/*
+ * Tokens del design system de CalcuNote (ADR-0015, ADR-0014), en tres capas:
+ *
+ * 1. Primitivos: valores en bruto (`--grafito-800`). No dicen para qué sirven.
+ *    Ningún componente los usa directamente.
+ * 2. Semánticos: para qué sirve cada valor (`--evaluado`, `--pendiente-texto`).
+ *    El tema oscuro solo redefine esta capa.
+ * 3. De componente: se declaran junto a cada componente y leen la capa 2.
+ *
+ * Paleta Grafito: base neutra, lo evaluado en grafito y lo pendiente en azul,
+ * que es el único color. El rojo solo aparece cuando ya no se puede aprobar.
+ *
+ * El contraste de las parejas texto/fondo se comprueba en tokens.test.ts.
+ * Los comentarios "primitivos", "tema claro" y "tema oscuro" los usa ese test
+ * para encontrar cada bloque: no los cambies sin cambiar el test.
+ */
+
+/* primitivos */
+:root {
+  --blanco: #ffffff;
+
+  --grafito-50: #f4f4f6;
+  --grafito-100: #f1f1f3;
+  --grafito-200: #dcdde1;
+  --grafito-400: #8b8f99;
+  --grafito-500: #646872;
+  --grafito-700: #33363f;
+  --grafito-900: #1b1d22;
+  --grafito-noche-100: #ebecef;
+  --grafito-noche-300: #d9dbe0;
+  --grafito-noche-400: #9da1ab;
+  --grafito-noche-500: #6e727c;
+  --grafito-noche-700: #2c2e35;
+  --grafito-noche-750: #24262d;
+  --grafito-noche-800: #1e2026;
+  --grafito-noche-850: #17181d;
+  --grafito-noche-900: #111216;
+
+  --azul-500: #4f66c8;
+  --azul-700: #2b44b8;
+  --azul-noche-300: #9fb0ff;
+  --azul-noche-400: #8c9be0;
+
+  --rojo-700: #b42318;
+  --rojo-noche-300: #ff8b7e;
+
+  /* Movimiento: rápido al empezar, suave al acabar. */
+  --duracion-rapida: 120ms;
+  --duracion-media: 220ms;
+  --curva-salida: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Con "reducir movimiento" en el sistema, nada se anima. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion-rapida: 0ms;
+    --duracion-media: 0ms;
+  }
+}
+
+/* tema claro */
+:root {
+  color-scheme: light;
+
+  --fondo: var(--blanco);
+  --panel: var(--blanco);
+  --hover: var(--grafito-50);
+  --texto: var(--grafito-900);
+  --texto-suave: var(--grafito-500);
+  --linea: var(--grafito-200);
+  --borde-control: var(--grafito-400);
+
+  --evaluado: var(--grafito-700);
+  --sobre-evaluado: var(--blanco);
+  --pendiente: var(--grafito-100);
+  --pendiente-texto: var(--azul-500);
+  --borde-pendiente: var(--azul-500);
+
+  --accion: var(--grafito-700);
+  --accion-activa: var(--grafito-900);
+  --sobre-accion: var(--blanco);
+  --enlace: var(--azul-700);
+  --foco: var(--azul-700);
+  --alerta: var(--rojo-700);
+}
+
+/* tema oscuro */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --fondo: var(--grafito-noche-900);
+    --panel: var(--grafito-noche-850);
+    --hover: var(--grafito-noche-800);
+    --texto: var(--grafito-noche-100);
+    --texto-suave: var(--grafito-noche-400);
+    --linea: var(--grafito-noche-700);
+    --borde-control: var(--grafito-noche-500);
+
+    --evaluado: var(--grafito-noche-300);
+    --sobre-evaluado: var(--grafito-noche-900);
+    --pendiente: var(--grafito-noche-750);
+    --pendiente-texto: var(--azul-noche-400);
+    --borde-pendiente: var(--azul-noche-400);
+
+    --accion: var(--grafito-noche-300);
+    --accion-activa: var(--grafito-noche-100);
+    --sobre-accion: var(--grafito-noche-900);
+    --enlace: var(--azul-noche-300);
+    --foco: var(--azul-noche-300);
+    --alerta: var(--rojo-noche-300);
+  }
+}

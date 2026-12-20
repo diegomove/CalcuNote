@@ -7,5 +7,28 @@
     "titulo": "CalcuNote",
     "subtitulo": "Calcula tu nota de cada asignatura y lo que te falta para aprobar.",
     "enConstruccion": "En construcción."
+  },
+  "Muestra": {
+    "titulo": "Primer cuatrimestre",
+    "anadir": "Añadir asignatura",
+    "controles": "Controles",
+    "botonPrimario": "Guardar",
+    "botonSecundario": "Cancelar",
+    "botonDesactivado": "Desactivado",
+    "campoNombre": "Nombre de la asignatura",
+    "campoNombreAyuda": "Como aparece en tu guía docente.",
+    "campoCreditos": "Créditos",
+    "campoCreditosError": "Escribe un número mayor que 0.",
+    "ejemplo": "Datos de ejemplo. Escribe notas en los campos para ver cómo se recalcula."
+  },
+  "Asignatura": {
+    "minimo": "mín. {minimo}",
+    "necesitas": "Necesitas al menos un {nota}",
+    "fueraDeEscala": "Escribe una nota entre {min} y {max}",
+    "minimoIncumplido": "No llegas al mínimo de {minimo} en {componente}.",
+    "minimoInalcanzable": "Ya no puedes llegar al mínimo de {minimo} en {componente}.",
+    "objetivoInalcanzable": "Ni con la nota máxima en lo que falta llegas al {objetivo}.",
+    "pesosIncompletos": "Los pesos suman {suma} %. Deben llegar al 100 %.",
+    "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %."
   }
 }

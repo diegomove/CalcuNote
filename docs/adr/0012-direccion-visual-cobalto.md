@@ -1,6 +1,6 @@
 # ADR-0012 · Dirección visual "Cobalto"
 
-- **Estado:** Aceptado
+- **Estado:** Sustituido: la tipografía por [ADR-0014](0014-tipografia-chivo-y-chivo-mono.md) y la parte visual por [ADR-0015](0015-paneles-de-asignatura-y-paleta-grafito.md).
 - **Fecha:** 2026-12-19
 
 ## Contexto
