@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 
-import { esquemaAsignatura, type Asignatura } from "@/domain";
+import { conNotasDe, esquemaAsignatura, type Asignatura } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
 import type { Json } from "../tipos-bd";
@@ -34,11 +34,24 @@ export async function guardarAsignatura(
   const { data: sesion } = await supabase.auth.getClaims();
   if (!sesion?.claims) return { ok: false };
 
+  // Al editar, las notas (y la forma elegida) son las guardadas, no las de la
+  // copia con la que se abrió el editor: el panel ha podido guardar otras.
+  let conNotas = estructura;
+  if (asignaturaId) {
+    const guardada = await leerEstructura(supabase, asignaturaId);
+    if (guardada === null) return { ok: false };
+    const combinada = esquemaAsignatura.safeParse(
+      conNotasDe(estructura, guardada),
+    );
+    if (!combinada.success) return { ok: false };
+    conNotas = combinada.data;
+  }
+
   const fila = {
     semestre_id: semestreId,
     nombre,
     codigo,
-    estructura: comoJson(estructura),
+    estructura: comoJson(conNotas),
   };
   const { data, error } = asignaturaId
     ? await supabase
@@ -55,7 +68,9 @@ export async function guardarAsignatura(
 }
 
 /**
- * Guarda las notas del panel: el árbol entero con las notas nuevas (ADR-0005).
+ * Guarda las notas del panel (ADR-0005). El panel envía su árbol entero, pero
+ * solo se copian sus notas (y la forma elegida) sobre la estructura guardada:
+ * si el panel tenía una copia vieja, no pisa lo cambiado en el editor.
  * No revalida la página: el panel ya muestra lo que el usuario ha escrito.
  */
 export async function guardarNotas(
@@ -70,10 +85,29 @@ export async function guardarNotas(
   const { data: sesion } = await supabase.auth.getClaims();
   if (!sesion?.claims) return { ok: false };
 
+  const guardada = await leerEstructura(supabase, id.data);
+  if (guardada === null) return { ok: false };
+  const nueva = esquemaAsignatura.safeParse(conNotasDe(guardada, arbol.data));
+  if (!nueva.success) return { ok: false };
+
   const { error, count } = await supabase
     .from("asignaturas")
-    .update({ estructura: comoJson(arbol.data) }, { count: "exact" })
+    .update({ estructura: comoJson(nueva.data) }, { count: "exact" })
     .eq("id", id.data);
-  // count 0: no existe o no es suya (RLS). También es un fallo.
   return { ok: !error && count === 1 };
+}
+
+/** La estructura guardada de una asignatura; null si no existe, no es suya (RLS) o no es válida. */
+async function leerEstructura(
+  supabase: Awaited<ReturnType<typeof crearClienteSupabase>>,
+  asignaturaId: string,
+): Promise<Asignatura | null> {
+  const { data, error } = await supabase
+    .from("asignaturas")
+    .select("estructura")
+    .eq("id", asignaturaId)
+    .maybeSingle();
+  if (error || !data) return null;
+  const guardada = esquemaAsignatura.safeParse(data.estructura);
+  return guardada.success ? guardada.data : null;
 }

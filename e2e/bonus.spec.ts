@@ -62,6 +62,22 @@ test("bonus sobre la nota final, solo si ya apruebas sin él", async ({
   await quimica.getByLabel("Exámenes").fill("6");
   await expect(nota).toContainText("6,60");
 
+  // Cambiar el requisito a 4 recalcula el panel sin recargar: 4,6·1,1.
+  await quimica.getByLabel("Exámenes").fill("4,6");
+  await expect(nota).toContainText("4,60");
+  await quimica.getByRole("button", { name: "Editar evaluación" }).click();
+  const edicion = page.getByRole("dialog");
+  await edicion
+    .getByRole("group", { name: "Condición 1 del bonus" })
+    .getByLabel("Nota mínima")
+    .fill("4");
+  await edicion.getByRole("button", { name: "Guardar" }).click();
+  await expect(edicion).toBeHidden();
+  await expect(nota).toContainText("5,06");
+  await quimica.getByRole("button", { name: /Química/ }).click();
+  await quimica.getByLabel("Exámenes").fill("6");
+  await expect(nota).toContainText("6,60");
+
   // Se guarda: al recargar sigue igual.
   await page.waitForTimeout(1000);
   await page.reload();

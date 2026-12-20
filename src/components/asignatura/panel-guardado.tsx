@@ -25,7 +25,7 @@ export function PanelGuardado({
   asignatura: Asignatura;
 }) {
   const t = useTranslations("Asignatura");
-  const { guardar, fallo } = useAutoguardado(id);
+  const { guardar, guardarYa, fallo } = useAutoguardado(id);
   const abrirEditor = useAbrirEditor();
 
   return (
@@ -38,7 +38,11 @@ export function PanelGuardado({
       pie={
         <button
           type="button"
-          onClick={() => abrirEditor(id)}
+          onClick={() => {
+            // Lo pendiente se guarda ya: el editor parte de lo guardado.
+            void guardarYa();
+            abrirEditor(id);
+          }}
           aria-label={t("editarEvaluacion")}
           title={t("editarEvaluacion")}
           className="-mr-2.5 flex size-11 items-center justify-center rounded-control text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover hover:text-texto"
