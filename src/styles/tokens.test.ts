@@ -72,30 +72,30 @@ function contraste(a: string, b: string): number {
   return (claroL + 0.05) / (oscuroL + 0.05);
 }
 
-const fondos = ["--fondo", "--superficie", "--superficie-suave"];
+const fondos = ["--fondo", "--panel"];
 
 /** Texto normal: 4,5:1 (criterio 1.4.3). */
 const textos: [string, string][] = [
-  ...["--texto", "--texto-suave", "--accion"].flatMap((t) =>
+  ...["--texto", "--texto-suave", "--alerta", "--enlace"].flatMap((t) =>
     fondos.map((f): [string, string] => [t, f]),
   ),
-  ["--texto-sobre-accion", "--accion"],
-  ["--texto-sobre-accion", "--accion-activa"],
-  ["--aviso-texto", "--aviso-fondo"],
-  ...["aprobado", "riesgo", "suspenso"].flatMap((e): [string, string][] => [
-    [`--${e}-texto`, `--${e}-fondo`],
-    [`--${e}-texto`, "--superficie"],
-  ]),
+  // Nota escrita por el usuario dentro de la tira y nota necesaria de un hueco.
+  ["--sobre-evaluado", "--evaluado"],
+  ["--pendiente-texto", "--pendiente"],
+  ["--pendiente-texto", "--panel"],
+  ["--alerta", "--pendiente"],
+  ["--texto", "--hover"],
+  ["--sobre-accion", "--accion"],
+  ["--sobre-accion", "--accion-activa"],
 ];
 
-/** Elementos que no son texto (bordes de campos, foco, barra): 3:1 (criterio 1.4.11). */
+/** Elementos que no son texto (bordes de campos, foco, tira): 3:1 (criterio 1.4.11). */
 const graficos: [string, string][] = [
-  ["--borde-control", "--superficie"],
+  ["--borde-control", "--panel"],
+  ["--foco", "--panel"],
   ["--foco", "--fondo"],
-  ["--foco", "--superficie"],
-  ["--barra-1", "--superficie"],
-  ["--barra-2", "--superficie"],
-  ["--barra-3", "--superficie"],
+  ["--evaluado", "--panel"],
+  ["--borde-pendiente", "--panel"],
 ];
 
 describe.each([

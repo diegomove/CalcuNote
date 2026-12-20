@@ -30,7 +30,7 @@ export function Campo({
 
   return (
     <div className={unir("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-semibold text-texto">
+      <label htmlFor={id} className="text-md font-semibold text-texto">
         {etiqueta}
       </label>
       <input
@@ -41,8 +41,9 @@ export function Campo({
           [idAyuda, idError].filter(Boolean).join(" ") || undefined
         }
         className={unir(
-          "min-h-11 rounded-control border bg-superficie px-3 text-base text-texto placeholder:text-texto-suave",
-          error ? "border-suspenso-texto" : "border-borde-control",
+          "min-h-11 rounded-control border bg-panel px-3 text-base text-texto placeholder:text-texto-suave",
+          "transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto",
+          error ? "border-alerta" : "border-borde-control",
           numerico && "font-mono",
         )}
         {...props}
@@ -53,7 +54,7 @@ export function Campo({
         </p>
       )}
       {error && (
-        <p id={idError} className="text-sm font-semibold text-suspenso-texto">
+        <p id={idError} className="text-sm font-semibold text-alerta">
           {error}
         </p>
       )}

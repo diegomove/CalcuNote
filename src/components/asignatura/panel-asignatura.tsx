@@ -1,0 +1,372 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useId, useMemo, useState } from "react";
+
+import { Nota, unir } from "@/components/ui";
+import {
+  calcularAsignatura,
+  formatearNota,
+  type Asignatura,
+  type Componente,
+  type OpcionAplicada,
+  type OpcionesEvaluacion,
+  type ResultadoAsignatura,
+} from "@/domain";
+
+import { conNota, hojasConPeso, nombresPorId, pesoEnNivel } from "./arbol";
+import { Tira, type TrozoTira } from "./tira";
+
+type Props = {
+  nombre: string;
+  asignatura: Asignatura;
+  abiertaAlEmpezar?: boolean;
+};
+
+type Calculado = Extract<ResultadoAsignatura, { valida: true }>;
+type Traducir = ReturnType<typeof useTranslations>;
+
+/**
+ * Panel de una asignatura (ADR-0015): la tira como borde superior, el nombre y
+ * la nota, y al desplegar un campo por componente. Cada cambio de nota se
+ * recalcula con el motor de src/domain.
+ *
+ * Los elementos se actualizan en el sitio (key estables), así que las
+ * transiciones de CSS se ven al cambiar una nota o al desplegar.
+ */
+export function PanelAsignatura({
+  nombre,
+  asignatura: inicial,
+  abiertaAlEmpezar = false,
+}: Props) {
+  const t = useTranslations("Asignatura");
+  const id = useId();
+  const [asignatura, setAsignatura] = useState(inicial);
+  const [abierta, setAbierta] = useState(abiertaAlEmpezar);
+
+  const resultado = useMemo(() => calcularAsignatura(asignatura), [asignatura]);
+  const { escala } = asignatura;
+  const nombres = useMemo(() => nombresPorId(asignatura), [asignatura]);
+  const fmt = (n: number, redondeo: "abajo" | "arriba" = "abajo") =>
+    formatearNota(n, escala, { redondeo });
+
+  const calculado = resultado.valida ? resultado : null;
+  const aplicadas = calculado?.opcionesAplicadas ?? [];
+  const necesaria = calculado?.notaNecesaria;
+  const imposible = necesaria?.tipo === "imposible";
+
+  /** Lo que se muestra en un hueco: la nota necesaria, o el mínimo si ya está asegurado. */
+  const textoHueco = (hojaId: string): string | null => {
+    if (necesaria?.tipo === "por_hueco") {
+      const n = necesaria.notas[hojaId];
+      return n == null ? null : fmt(n, "arriba");
+    }
+    if (necesaria?.tipo === "asegurado") return fmt(escala.min);
+    return null;
+  };
+
+  const trozos: TrozoTira[] = hojasConPeso(asignatura, aplicadas)
+    .filter((h) => h.peso > 0)
+    .map((h) => ({
+      id: h.id,
+      nombre: h.nombre,
+      peso: h.peso,
+      texto: h.nota != null ? fmt(h.nota) : (textoHueco(h.id) ?? "—"),
+      estado:
+        h.nota != null ? "evaluado" : imposible ? "imposible" : "pendiente",
+    }));
+
+  const motivo = explicar(resultado, calculado, nombres, fmt, t);
+  const suspensa = calculado?.estado === "suspensa";
+
+  const cambiarNota = (hojaId: string, nota: number | null) =>
+    setAsignatura((a) => conNota(a, hojaId, nota));
+
+  const props = { aplicadas, escala, textoHueco, imposible, cambiarNota, t };
+
+  return (
+    <article className="flex flex-col overflow-hidden rounded-panel border border-linea bg-panel">
+      <Tira trozos={trozos} />
+      <button
+        type="button"
+        aria-expanded={abierta}
+        aria-controls={`${id}-detalle`}
+        onClick={() => setAbierta((a) => !a)}
+        className="flex min-h-11 w-full cursor-pointer items-baseline justify-between gap-3 px-4.5 pt-3.5 pb-4 text-left transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover"
+      >
+        <h2 className="flex items-center gap-2 text-lg font-bold">
+          {nombre}
+          <Flecha abierta={abierta} />
+        </h2>
+        <span
+          className={unir(
+            "text-nota font-medium tracking-tight",
+            suspensa && "text-alerta",
+          )}
+        >
+          {calculado ? (
+            <Nota>{fmt(calculado.notaActual)}</Nota>
+          ) : (
+            <span className="text-texto-suave">—</span>
+          )}
+        </span>
+      </button>
+
+      {/* El desplegable anima la fila de la rejilla de 0fr a 1fr: así se anima la
+          altura real del contenido sin medirla. `inert` lo saca del foco al cerrar. */}
+      <div
+        id={`${id}-detalle`}
+        inert={!abierta}
+        className={unir(
+          "grid transition-[grid-template-rows] duration-(--duracion-media) ease-salida",
+          abierta ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+        )}
+      >
+        <div className="min-h-0 overflow-hidden px-4.5">
+          <Nivel
+            componentes={asignatura.componentes}
+            evaluacion={asignatura.evaluacion}
+            bloqueId={null}
+            {...props}
+          />
+        </div>
+      </div>
+
+      {motivo && (
+        <p className="mx-4.5 mb-4 text-md text-alerta" aria-live="polite">
+          {motivo}
+        </p>
+      )}
+    </article>
+  );
+}
+
+type PropsNivel = {
+  componentes: Componente[];
+  evaluacion: OpcionesEvaluacion | undefined;
+  bloqueId: string | null;
+  aplicadas: OpcionAplicada[];
+  escala: Asignatura["escala"];
+  textoHueco: (id: string) => string | null;
+  imposible: boolean;
+  cambiarNota: (id: string, nota: number | null) => void;
+  t: Traducir;
+  profundidad?: number;
+};
+
+/** Un nivel del árbol: cada bloque con su nombre y peso, y una fila por hoja. */
+function Nivel({
+  componentes,
+  evaluacion,
+  bloqueId,
+  profundidad = 0,
+  ...comun
+}: PropsNivel) {
+  return componentes.map((c) => {
+    const peso = pesoEnNivel(c, evaluacion, bloqueId, comun.aplicadas);
+    const sangria = profundidad > 0 ? "pl-4" : "";
+    if ("hijos" in c) {
+      return (
+        <div key={c.id} className={unir("border-t border-linea py-2", sangria)}>
+          <h3 className="mt-2 flex justify-between text-md font-bold">
+            {c.nombre}
+            <span className="text-sm font-normal text-texto-suave tabular-nums">
+              {peso} %
+            </span>
+          </h3>
+          <Nivel
+            componentes={c.hijos}
+            evaluacion={c.evaluacion}
+            bloqueId={c.id}
+            profundidad={profundidad + 1}
+            {...comun}
+          />
+        </div>
+      );
+    }
+    return (
+      <FilaNota
+        key={c.id}
+        id={c.id}
+        nombre={c.nombre}
+        minimo={c.minimo}
+        nota={c.nota}
+        peso={peso}
+        className={profundidad > 0 ? "pl-4" : "border-t border-linea"}
+        {...comun}
+      />
+    );
+  });
+}
+
+type PropsFila = {
+  id: string;
+  nombre: string;
+  minimo?: number;
+  nota: number | null;
+  peso: number;
+  className?: string;
+} & Omit<PropsNivel, "componentes" | "evaluacion" | "bloqueId" | "aplicadas">;
+
+function FilaNota({
+  id,
+  nombre,
+  minimo,
+  nota,
+  peso,
+  className,
+  escala,
+  textoHueco,
+  imposible,
+  cambiarNota,
+  t,
+}: PropsFila) {
+  const idCampo = useId();
+  // El texto del campo es del usuario: se guarda tal cual lo escribe ("6," a medias).
+  const [texto, setTexto] = useState(
+    nota == null ? "" : formatearNota(nota, escala),
+  );
+  const [invalida, setInvalida] = useState(false);
+  const hueco = nota == null;
+  const necesaria = hueco ? textoHueco(id) : null;
+  const fmtLimite = (n: number) => new Intl.NumberFormat("es-ES").format(n);
+
+  const alEscribir = (valor: string) => {
+    setTexto(valor);
+    const limpio = valor.trim().replace(",", ".");
+    if (limpio === "") {
+      setInvalida(false);
+      cambiarNota(id, null);
+      return;
+    }
+    if (/[.]$/.test(limpio)) return; // a medias: "6," todavía no es una nota
+    const n = Number(limpio);
+    const valida = Number.isFinite(n) && n >= escala.min && n <= escala.max;
+    setInvalida(!valida);
+    if (valida) cambiarNota(id, n);
+  };
+
+  return (
+    <div className={unir("py-1", className)}>
+      <div className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto_4.5rem] items-center gap-3">
+        <label htmlFor={idCampo} className="text-md">
+          {nombre}
+          {minimo != null && " "}
+          {minimo != null && (
+            <small className="ml-1 text-xs text-texto-suave">
+              {t("minimo", { minimo: fmtLimite(minimo) })}
+            </small>
+          )}
+        </label>
+        <span className="text-sm text-texto-suave tabular-nums">{peso} %</span>
+        <input
+          id={idCampo}
+          inputMode="decimal"
+          autoComplete="off"
+          value={texto}
+          placeholder={hueco ? (imposible ? "—" : (necesaria ?? "")) : ""}
+          aria-invalid={invalida || undefined}
+          aria-describedby={
+            hueco && necesaria && !imposible
+              ? `${idCampo}-necesaria`
+              : invalida
+                ? `${idCampo}-error`
+                : undefined
+          }
+          onChange={(e) => alEscribir(e.target.value)}
+          className={unir(
+            "h-10 w-18 rounded-control px-2.5 text-right text-base font-semibold tabular-nums",
+            "transition-colors duration-(--duracion-rapida) ease-salida",
+            hueco
+              ? "border-[1.5px] border-dashed border-borde-pendiente bg-pendiente rayado-pendiente placeholder:font-normal placeholder:text-pendiente-texto placeholder:opacity-100"
+              : "border border-borde-control bg-panel hover:border-texto",
+            hueco && imposible && "border-alerta placeholder:text-alerta",
+            invalida && "border-alerta",
+          )}
+        />
+      </div>
+      {hueco && necesaria && !imposible && (
+        <span id={`${idCampo}-necesaria`} className="sr-only">
+          {t("necesitas", { nota: necesaria })}
+        </span>
+      )}
+      {invalida && (
+        <p
+          id={`${idCampo}-error`}
+          className="pb-1 text-right text-sm text-alerta"
+        >
+          {t("fueraDeEscala", {
+            min: fmtLimite(escala.min),
+            max: fmtLimite(escala.max),
+          })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Flecha({ abierta }: { abierta: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      className={unir(
+        "size-4 shrink-0 text-texto-suave transition-transform duration-(--duracion-media) ease-salida",
+        abierta && "rotate-180",
+      )}
+    >
+      <path
+        d="m4 6 4 4 4-4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Solo se explica lo que no se deduce de los números (ADR-0015): un mínimo
+ * incumplido, que ya no se puede aprobar o unos pesos que no suman 100.
+ */
+function explicar(
+  resultado: ResultadoAsignatura,
+  calculado: Calculado | null,
+  nombres: Map<string, string>,
+  fmt: (n: number) => string,
+  t: Traducir,
+): string | null {
+  if (!resultado.valida) {
+    const error = resultado.errores[0];
+    if (!error) return null;
+    const suma = new Intl.NumberFormat("es-ES").format(error.suma);
+    return error.bloqueId
+      ? t("pesosIncompletosBloque", {
+          bloque: nombres.get(error.bloqueId) ?? "",
+          suma,
+        })
+      : t("pesosIncompletos", { suma });
+  }
+  const necesaria = calculado?.notaNecesaria;
+  const motivo =
+    necesaria?.tipo === "imposible"
+      ? necesaria.motivo
+      : calculado?.motivos.find((m) => m.tipo === "minimo_incumplido");
+  if (!motivo) return null;
+  switch (motivo.tipo) {
+    case "minimo_incumplido":
+      return t("minimoIncumplido", {
+        minimo: fmt(motivo.minimo),
+        componente: nombres.get(motivo.componenteId) ?? "",
+      });
+    case "minimo_inalcanzable":
+      return t("minimoInalcanzable", {
+        minimo: fmt(motivo.minimo),
+        componente: nombres.get(motivo.componenteId) ?? "",
+      });
+    case "objetivo_inalcanzable":
+      return t("objetivoInalcanzable", { objetivo: fmt(motivo.objetivo) });
+  }
+}

@@ -1,0 +1,92 @@
+import { describe, expect, it } from "vitest";
+
+import type { Asignatura } from "@/domain";
+
+import { conNota, hojasConPeso, nombresPorId } from "./arbol";
+
+const escala = {
+  tipo: "numerica_lineal",
+  min: 0,
+  max: 10,
+  aprobado: 5,
+  decimales: 2,
+} as const;
+
+const calculo: Asignatura = {
+  escala,
+  componentes: [
+    {
+      id: "teoria",
+      nombre: "Teoría",
+      peso: 60,
+      hijos: [
+        { id: "p1", nombre: "Parcial 1", peso: 40, nota: 7 },
+        { id: "final", nombre: "Examen final", peso: 60, nota: null },
+      ],
+    },
+    { id: "practicas", nombre: "Prácticas", peso: 40, nota: 8 },
+  ],
+};
+
+describe("hojasConPeso", () => {
+  it("da a cada hoja su peso en la nota final, multiplicando por el de sus bloques", () => {
+    const hojas = hojasConPeso(calculo, []);
+    expect(hojas.map((h) => [h.id, h.peso])).toEqual([
+      ["p1", 0.24],
+      ["final", 0.36],
+      ["practicas", 0.4],
+    ]);
+  });
+
+  it("con opciones de evaluación usa los pesos de la opción aplicada", () => {
+    const conOpciones: Asignatura = {
+      escala,
+      componentes: [
+        { id: "parcial", nombre: "Parcial", peso: 0, nota: 3 },
+        { id: "final", nombre: "Final", peso: 0, nota: 9 },
+      ],
+      evaluacion: {
+        modo: "mejor",
+        opciones: [
+          {
+            id: "continua",
+            nombre: "Continua",
+            pesos: { parcial: 30, final: 70 },
+          },
+          { id: "solo-final", nombre: "Solo final", pesos: { final: 100 } },
+        ],
+      },
+    };
+    const hojas = hojasConPeso(conOpciones, [
+      { bloqueId: null, opcionId: "solo-final" },
+    ]);
+    expect(hojas.map((h) => [h.id, h.peso])).toEqual([
+      ["parcial", 0],
+      ["final", 1],
+    ]);
+  });
+});
+
+describe("conNota", () => {
+  it("pone la nota en la hoja indicada sin modificar la asignatura original", () => {
+    const nueva = conNota(calculo, "final", 6.5);
+    expect(hojasConPeso(nueva, []).find((h) => h.id === "final")?.nota).toBe(
+      6.5,
+    );
+    expect(
+      hojasConPeso(calculo, []).find((h) => h.id === "final")?.nota,
+    ).toBeNull();
+  });
+
+  it("con null vuelve a dejar el hueco", () => {
+    const nueva = conNota(calculo, "p1", null);
+    expect(hojasConPeso(nueva, []).find((h) => h.id === "p1")?.nota).toBeNull();
+  });
+});
+
+describe("nombresPorId", () => {
+  it("incluye hojas y bloques, para poder nombrar cualquier componente en un mensaje", () => {
+    expect(nombresPorId(calculo).get("teoria")).toBe("Teoría");
+    expect(nombresPorId(calculo).get("final")).toBe("Examen final");
+  });
+});
