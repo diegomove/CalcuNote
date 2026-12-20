@@ -14,7 +14,16 @@ import {
   type ResultadoAsignatura,
 } from "@/domain";
 
-import { conNota, hojasConPeso, nombresPorId, pesoEnNivel } from "./arbol";
+import {
+  conElegida,
+  conNota,
+  formaAplicada,
+  heredadosBajo,
+  hojasConPeso,
+  nombresPorId,
+  pesoEnNivel,
+  type Heredados,
+} from "./arbol";
 import { Tira, type TrozoTira } from "./tira";
 
 type Props = {
@@ -89,6 +98,30 @@ export function PanelAsignatura({
     }));
 
   const motivo = explicar(resultado, calculado, nombres, fmt, t);
+
+  // Con «la que dé más nota» o «depende de una condición», qué forma cuenta.
+  const forma = formaAplicada(
+    asignatura,
+    aplicadas,
+    calculado?.opcionesPosibles ?? [],
+  );
+  const textoForma =
+    forma &&
+    (forma.pendientes.length === 0
+      ? forma.nombre
+      : t("formaSi", {
+          forma: forma.nombre,
+          condiciones: new Intl.ListFormat("es", {
+            type: "conjunction",
+          }).format(
+            forma.pendientes.map((p) =>
+              t("condicion", {
+                elemento: nombres.get(p.componenteId) ?? "",
+                nota: fmt(p.minimo),
+              }),
+            ),
+          ),
+        }));
   const suspensa = calculado?.estado === "suspensa";
 
   const cambiarNota = (hojaId: string, nota: number | null) => {
@@ -97,7 +130,22 @@ export function PanelAsignatura({
     alCambiar?.(nueva);
   };
 
-  const props = { aplicadas, escala, textoHueco, imposible, cambiarNota, t };
+  // «La que yo elija»: el alumno cambia de forma aquí y la nota se recalcula.
+  const elegirForma = (bloqueId: string | null, opcionId: string) => {
+    const nueva = conElegida(asignatura, bloqueId, opcionId);
+    setAsignatura(nueva);
+    alCambiar?.(nueva);
+  };
+
+  const props = {
+    aplicadas,
+    escala,
+    textoHueco,
+    imposible,
+    cambiarNota,
+    elegirForma,
+    t,
+  };
 
   return (
     <article className="flex flex-col overflow-hidden rounded-panel border border-linea bg-panel">
@@ -121,6 +169,9 @@ export function PanelAsignatura({
               <span className="text-sm font-medium text-texto-suave">
                 {codigo}
               </span>
+            )}
+            {textoForma && (
+              <span className="text-sm text-texto-suave">{textoForma}</span>
             )}
           </span>
           <span
@@ -155,7 +206,17 @@ export function PanelAsignatura({
             bloqueId={null}
             {...props}
           />
-          {pie && <div className="border-t border-linea py-3">{pie}</div>}
+          <SelectorForma
+            evaluacion={asignatura.evaluacion}
+            alElegir={(opcionId) => elegirForma(null, opcionId)}
+            etiqueta={t("formaElegida")}
+            className="border-t border-linea py-3"
+          />
+          {pie && (
+            <div className="flex justify-end border-t border-linea py-1.5">
+              {pie}
+            </div>
+          )}
         </div>
       </div>
 
@@ -182,8 +243,11 @@ type PropsNivel = {
   textoHueco: (id: string) => string | null;
   imposible: boolean;
   cambiarNota: (id: string, nota: number | null) => void;
+  elegirForma: (bloqueId: string | null, opcionId: string) => void;
   t: Traducir;
   profundidad?: number;
+  /** Pesos que fija la forma aplicada más arriba. */
+  heredados?: Heredados;
 };
 
 /** Un nivel del árbol: cada bloque con su nombre y peso, y una fila por hoja. */
@@ -192,10 +256,18 @@ function Nivel({
   evaluacion,
   bloqueId,
   profundidad = 0,
+  heredados = new Map(),
   ...comun
 }: PropsNivel) {
+  const abajo = heredadosBajo(evaluacion, bloqueId, comun.aplicadas, heredados);
   return componentes.map((c) => {
-    const peso = pesoEnNivel(c, evaluacion, bloqueId, comun.aplicadas);
+    const peso = pesoEnNivel(
+      c,
+      evaluacion,
+      bloqueId,
+      comun.aplicadas,
+      heredados,
+    );
     const sangria = profundidad > 0 ? "pl-4" : "";
     if ("hijos" in c) {
       return (
@@ -211,7 +283,14 @@ function Nivel({
             evaluacion={c.evaluacion}
             bloqueId={c.id}
             profundidad={profundidad + 1}
+            heredados={abajo}
             {...comun}
+          />
+          <SelectorForma
+            evaluacion={c.evaluacion}
+            alElegir={(opcionId) => comun.elegirForma(c.id, opcionId)}
+            etiqueta={comun.t("formaElegidaDe", { bloque: c.nombre })}
+            className="pt-2 pl-4"
           />
         </div>
       );
@@ -415,4 +494,39 @@ function explicar(
     case "objetivo_inalcanzable":
       return t("objetivoInalcanzable", { objetivo: fmt(motivo.objetivo) });
   }
+}
+
+/** Desplegable de «la que yo elija»: solo aparece en ese modo. */
+function SelectorForma({
+  evaluacion,
+  alElegir,
+  etiqueta,
+  className,
+}: {
+  evaluacion: OpcionesEvaluacion | undefined;
+  alElegir: (opcionId: string) => void;
+  etiqueta: string;
+  className: string;
+}) {
+  const id = useId();
+  if (evaluacion?.modo !== "elegida") return null;
+  return (
+    <div className={unir("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-md font-semibold">
+        {etiqueta}
+      </label>
+      <select
+        id={id}
+        value={evaluacion.elegida ?? evaluacion.opciones[0]?.id}
+        onChange={(e) => alElegir(e.target.value)}
+        className="min-h-11 rounded-control border border-borde-control bg-panel px-3 text-base text-texto transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto"
+      >
+        {evaluacion.opciones.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.nombre}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }

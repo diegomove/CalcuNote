@@ -77,9 +77,16 @@ Los **créditos conseguidos** solo cuentan las asignaturas aprobadas. Los crédi
     - **Si hay niveles en modo `mejor`**, dentro de cada rama se toma la combinación que pide menos.
   - **Alternativa descartada: suponer la misma nota `x` también en la condición**, de modo que `x` decida la rama. La nota final deja de crecer siempre con `x`: puede bajar al cruzar la condición si la primera rama da menos. Entonces buscar el `x` mínimo deja de ser sencillo, y el resultado sería difícil de explicar.
 
+- **Opciones que llegan a cualquier profundidad** (añadido el 2026-12-20, issue #35). Una opción puede dar **peso, mínimo o condición a cualquier componente de su subárbol**, no solo a sus hijos. Así una forma de evaluar de la asignatura entera cambia también los pesos de dentro de un bloque. Ejemplo real: "Exámenes 80 %; si el Final llega a 3,5, Parcial 40 % y Final 60 % del bloque; si no, Final 100 %".
+  - **Herencia.** Lo que fija la opción aplicada en un nivel baja a los niveles de debajo. Un bloque sin opciones propias toma de ahí el peso de sus hijos (si no aparece, el suyo). Un bloque con opciones propias usa las suyas.
+  - **Pesos.** Los de cada nivel deben sumar 100 % con cada opción de arriba. El error lleva el bloque y la opción.
+  - **Evaluación.** El recorrido sigue siendo en postorden, pero los hijos se evalúan **una vez por opción candidata**, porque sus notas dependen de ella. Cada resumen lleva las notas de todo su subárbol, para comprobar condiciones sobre nietos.
+  - **Nota necesaria.** Las condiciones bajan como mínimos. Un bloque que no pesa en la rama pero contiene una condición se conserva con peso 0, para pedir la nota de la condición.
+  - **Decisión del usuario.** En el editor, una forma de evaluar es una pestaña con **todos los pesos** de la asignatura. No hay formas por bloque, aunque el motor las sigue admitiendo.
+
 ### 7. Forma de los datos y motivos
 
-- Los esquemas **Zod** de `src/domain/esquemas.ts` son la fuente de verdad del árbol (amplían el ADR-0005 con `evaluacion`), y los tipos de TypeScript se derivan de ellos. Además de la forma, validan: notas, mínimos, objetivo y tope dentro de la escala; ids únicos en todo el árbol; que la opción elegida exista; que las opciones solo hablen de hijos de su nivel; y que cada bloque tenga algún hijo.
+- Los esquemas **Zod** de `src/domain/esquemas.ts` son la fuente de verdad del árbol (amplían el ADR-0005 con `evaluacion`), y los tipos de TypeScript se derivan de ellos. Además de la forma, validan: notas, mínimos, objetivo y tope dentro de la escala; ids únicos en todo el árbol; que la opción elegida exista; que las opciones solo hablen de componentes de su nivel o de más abajo; y que cada bloque tenga algún hijo.
 - El motor devuelve **motivos y errores como datos** (`{ tipo: "minimo_incumplido", componenteId, minimo, nota }`), no como frases. El texto lo pone la interfaz con next-intl.
 
 ## Consecuencias

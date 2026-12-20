@@ -2,8 +2,11 @@ import {
   candidatas,
   clavePosible,
   condicionesDe,
+  heredar,
   reglasDelNivel,
+  SIN_HERENCIA,
   type Condiciones,
+  type Herencia,
   type Elecciones,
   type Posibles,
 } from "./opciones";
@@ -32,13 +35,19 @@ export type Resumen = {
   aplicadas: OpcionAplicada[];
   /** Niveles «en orden» del subárbol y las opciones que aún se pueden aplicar en cada uno. */
   ramas: { bloqueId: string | null; posibles: string[] }[];
+  /** Nota de cada componente por debajo de este, para las condiciones sobre nietos. */
+  notas: ReadonlyMap<string, Estado>;
 };
+
+type Estado = { nota: number; evaluado: boolean };
 
 type Contexto = {
   /** Si se da, los huecos se tratan como si tuvieran esta nota (escenarios). */
   relleno?: number | undefined;
   /** Opción que se fuerza en los niveles en modo «mejor». */
   elecciones: Elecciones;
+  /** Lo que fijan las opciones aplicadas más arriba. */
+  herencia: Herencia;
 };
 
 export function evaluarAsignatura(
@@ -48,6 +57,7 @@ export function evaluarAsignatura(
   return evaluarNivel(asignatura.componentes, asignatura.evaluacion, null, {
     relleno,
     elecciones,
+    herencia: SIN_HERENCIA,
   });
 }
 
@@ -78,19 +88,27 @@ function evaluarNivel(
   bloqueId: string | null,
   contexto: Contexto,
 ): Resumen {
-  const hijos = new Map(
-    componentes.map((c) => [c, evaluarComponente(c, contexto)] as const),
-  );
   const forzada = contexto.elecciones.get(bloqueId);
-  const intentos = candidatas(evaluacion, forzada).map((opcion) =>
-    evaluarConOpcion(
+  // Los hijos se evalúan con cada opción, porque la opción puede cambiar
+  // pesos y mínimos de más abajo (herencia).
+  const intentos = candidatas(evaluacion, forzada).map((opcion) => {
+    const condiciones = condicionesDe(evaluacion, opcion);
+    const abajo = {
+      ...contexto,
+      herencia: heredar(contexto.herencia, opcion, condiciones),
+    };
+    const hijos = new Map(
+      componentes.map((c) => [c, evaluarComponente(c, abajo)] as const),
+    );
+    return evaluarConOpcion(
       componentes,
       hijos,
       opcion,
       bloqueId,
-      condicionesDe(evaluacion, opcion),
-    ),
-  );
+      condiciones,
+      contexto.herencia,
+    );
+  });
   const enOrden = evaluacion?.modo === "en_orden";
   const { elegido, descartados } = enOrden
     ? elegirEnOrden(intentos)
@@ -105,22 +123,37 @@ function evaluarNivel(
       nota: m.nota,
     })),
   );
-  // Las ramas de los hijos no dependen de la opción: se recogen de todos.
-  const ramas = [...hijos.values()].flatMap((h) => h.ramas);
+  // Las ramas de los hijos se recogen con todas las opciones del nivel.
+  const ramas = juntarRamas(intentos.flatMap((i) => i.ramas));
   if (enOrden && forzada === undefined) {
     ramas.unshift({ bloqueId, posibles: posiblesEnOrden(intentos) });
   }
-  const { nota, evaluado, motivos, aplicadas } = elegido;
+  const { nota, evaluado, motivos, aplicadas, notas } = elegido;
   return {
     nota,
     evaluado,
     motivos: [...motivos, ...descartes],
     aplicadas,
     ramas,
+    notas,
   };
 }
 
-type Intento = Omit<Resumen, "ramas"> & {
+/** Un mismo nivel «en orden» puede salir con varias opciones de arriba: se unen sus posibles. */
+function juntarRamas(ramas: Resumen["ramas"]): Resumen["ramas"] {
+  const porNivel = new Map<string | null, Set<string>>();
+  for (const { bloqueId, posibles } of ramas) {
+    const vistos = porNivel.get(bloqueId) ?? new Set();
+    posibles.forEach((p) => vistos.add(p));
+    porNivel.set(bloqueId, vistos);
+  }
+  return [...porNivel].map(([bloqueId, posibles]) => ({
+    bloqueId,
+    posibles: [...posibles],
+  }));
+}
+
+type Intento = Resumen & {
   /** "" si el nivel no tiene opciones. */
   opcionId: string;
   /** Condiciones «en orden» de esta opción que ya no se cumplen. */
@@ -201,6 +234,7 @@ function evaluarConOpcion(
   opcion: Opcion | undefined,
   bloqueId: string | null,
   condiciones: Condiciones,
+  herencia: Herencia,
 ): Intento {
   let suma = 0;
   let evaluado = true;
@@ -213,6 +247,7 @@ function evaluarConOpcion(
     componentes,
     opcion,
     condiciones,
+    herencia,
   )) {
     const hijo = hijos.get(componente);
     if (!hijo) continue;
@@ -233,16 +268,21 @@ function evaluarConOpcion(
       });
     }
   }
-  // Las condiciones se miran en todos los hijos, pesen o no en la opción.
-  const incumplidas: MinimoIncumplido[] = [];
+  // Notas de todo el subárbol, para las condiciones (pesen o no en la opción).
+  const notas = new Map<string, Estado>();
   for (const [componente, hijo] of hijos) {
-    const condicion = condiciones.get(componente.id);
-    if (condicion === undefined) continue;
+    notas.set(componente.id, hijo);
+    hijo.notas.forEach((estado, id) => notas.set(id, estado));
+  }
+  const incumplidas: MinimoIncumplido[] = [];
+  for (const [componenteId, condicion] of condiciones) {
+    const hijo = notas.get(componenteId);
+    if (!hijo) continue;
     segura &&= hijo.nota >= condicion - EPSILON;
     if (hijo.evaluado && hijo.nota < condicion - EPSILON) {
       incumplidas.push({
         tipo: "minimo_incumplido",
-        componenteId: componente.id,
+        componenteId,
         minimo: condicion,
         nota: hijo.nota,
       });
@@ -256,6 +296,8 @@ function evaluarConOpcion(
     opcionId: opcion?.id ?? "",
     incumplidas,
     segura,
+    ramas: [...hijos.values()].flatMap((h) => h.ramas),
+    notas,
   };
 }
 
@@ -278,5 +320,6 @@ function evaluarComponente(
     motivos: [],
     aplicadas: [],
     ramas: [],
+    notas: new Map(),
   };
 }

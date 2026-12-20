@@ -21,6 +21,25 @@ import {
   type ErroresBorrador,
   type FilaBorrador,
 } from "./borrador";
+import {
+  anadirCondicion,
+  anadirForma,
+  cambiarCondicion,
+  cambiarForma,
+  cambiarModo,
+  cambiarPeso,
+  moverForma,
+  quitarCondicion,
+  quitarForma,
+} from "./formas";
+import {
+  AccionesForma,
+  CabeceraForma,
+  ID_PANEL,
+  idPestana,
+  PestanasFormas,
+  tieneErrores,
+} from "./formas-editor";
 
 export type AsignaturaEditable = {
   id: string;
@@ -139,10 +158,15 @@ function Formulario({
       return quedan;
     });
   const [guardando, empezar] = useTransition();
-  // Mínimos y lo que venga después: ocultos salvo que ya se usen.
+  // Mínimos: ocultos salvo que ya se usen.
   const [avanzadas, setAvanzadas] = useState(() =>
     tieneMinimos(borrador.componentes),
   );
+  // Forma de evaluar cuya pestaña está abierta (si no existe, la primera).
+  const [formaActiva, setFormaActiva] = useState<string>();
+  const { formas } = borrador;
+  const activa =
+    formas?.lista.find((f) => f.id === formaActiva) ?? formas?.lista[0];
   const cuerpo = useRef<HTMLDivElement>(null);
   const escala = original?.asignatura.escala ?? escalasPredefinidas.espana;
 
@@ -168,9 +192,15 @@ function Formulario({
     const r = aAsignatura(borrador, escala, original?.asignatura);
     if (!r.ok) {
       setErrores(r.errores);
-      // Un mínimo con error tiene que verse para poder corregirlo.
+      // Un campo con error tiene que verse para poder corregirlo: se
+      // despliegan los mínimos y, si la abierta no tiene errores, se abre la
+      // primera pestaña que los tenga.
       if (Object.keys(r.errores).some((k) => k.endsWith(".minimo")))
         setAvanzadas(true);
+      if (!activa || !tieneErrores(activa, r.errores)) {
+        const conError = formas?.lista.find((f) => tieneErrores(f, r.errores));
+        if (conError) setFormaActiva(conError.id);
+      }
       setIntentos((n) => n + 1);
       return;
     }
@@ -188,18 +218,33 @@ function Formulario({
     });
   };
 
+  // Con formas, el peso de cada fila es el de la pestaña abierta: la fila lo
+  // ve como suyo, con su error.
+  const claveDePeso = (filaId: string) =>
+    activa ? `forma.${activa.id}.${filaId}` : `${filaId}.peso`;
   const fila = (f: FilaBorrador, posicion: string, enBloque: boolean) => (
     <Fila
       key={f.id}
-      fila={f}
+      fila={activa ? { ...f, peso: activa.pesos[f.id] ?? "" } : f}
       posicion={posicion}
       enBloque={enBloque}
       avanzadas={avanzadas}
-      errores={errores}
+      errores={conErrorDePeso(errores, f.id, claveDePeso(f.id))}
       mensaje={mensaje}
-      alCambiar={(campos) => {
-        setBorrador((b) => cambiar(b, f.id, campos));
-        limpiar(...Object.keys(campos).map((campo) => `${f.id}.${campo}`));
+      alCambiar={({ peso, ...campos }) => {
+        setBorrador((b) => {
+          // Sin formas, el peso es de la fila; con formas, de la pestaña.
+          const propios =
+            !activa && peso !== undefined ? { ...campos, peso } : campos;
+          let nuevo = cambiar(b, f.id, propios);
+          if (activa && peso !== undefined)
+            nuevo = cambiarPeso(nuevo, activa.id, f.id, peso);
+          return nuevo;
+        });
+        limpiar(
+          ...Object.keys(campos).map((campo) => `${f.id}.${campo}`),
+          ...(peso !== undefined ? [claveDePeso(f.id)] : []),
+        );
       }}
       alQuitar={() => {
         setBorrador((b) => quitar(b, f.id));
@@ -240,11 +285,60 @@ function Formulario({
         </button>
       </header>
 
+      <PestanasFormas
+        formas={formas}
+        activa={activa}
+        alActivar={setFormaActiva}
+        alAnadir={() => {
+          const { borrador: nuevo, id } = anadirForma(
+            borrador,
+            activa?.id,
+            {
+              primera: t("formas.continua"),
+              nueva: (n) => t("formas.nueva", { n }),
+            },
+            nuevoId,
+          );
+          setBorrador(nuevo);
+          setFormaActiva(id);
+        }}
+        errores={errores}
+      />
+
       <div
         ref={cuerpo}
+        role="tabpanel"
+        id={ID_PANEL}
+        aria-labelledby={idPestana(activa?.id)}
         className="flex-1 overflow-y-auto px-4 pt-5 pb-8 sm:px-6"
       >
-        <div className="flex flex-col gap-4">
+        {formas && activa && (
+          <CabeceraForma
+            formas={formas}
+            forma={activa}
+            filas={borrador.componentes}
+            errores={errores}
+            mensaje={mensaje}
+            alCambiarModo={(modo) => setBorrador((b) => cambiarModo(b, modo))}
+            alCambiarNombre={(nombre) => {
+              setBorrador((b) => cambiarForma(b, activa.id, { nombre }));
+              limpiar(`forma.${activa.id}.nombre`);
+            }}
+            alAnadirCondicion={() => {
+              const id = nuevoId();
+              setBorrador((b) => anadirCondicion(b, activa.id, () => id));
+            }}
+            alCambiarCondicion={(id, campos) => {
+              setBorrador((b) => cambiarCondicion(b, id, campos));
+              limpiar(`condicion.${id}.nota`);
+            }}
+            alQuitarCondicion={(id) => {
+              setBorrador((b) => quitarCondicion(b, id));
+              limpiar(`condicion.${id}.nota`);
+            }}
+          />
+        )}
+        <div className={unir("flex flex-col gap-4", formas && "mt-6")}>
           <Campo
             id="editor-nombre"
             etiqueta={t("nombre")}
@@ -274,7 +368,9 @@ function Formulario({
         </div>
 
         <h3 className="mt-8 text-md font-bold">{t("evaluacion")}</h3>
-        <p className="mt-1 text-sm text-texto-suave">{t("evaluacionAyuda")}</p>
+        <p className="mt-1 text-sm text-texto-suave">
+          {formas ? t("evaluacionAyudaFormas") : t("evaluacionAyuda")}
+        </p>
 
         <div className="mt-4 flex flex-col gap-3">
           {borrador.componentes.map((c, i) =>
@@ -355,6 +451,19 @@ function Formulario({
         </button>
         {avanzadas && (
           <p className="mt-1 text-sm text-texto-suave">{t("avanzadasAyuda")}</p>
+        )}
+        {formas && activa && (
+          <AccionesForma
+            primera={activa === formas.lista[0]}
+            ultima={activa === formas.lista.at(-1)}
+            alMover={(delta) =>
+              setBorrador((b) => moverForma(b, activa.id, delta))
+            }
+            alQuitar={() => {
+              setBorrador((b) => quitarForma(b, activa.id));
+              setFormaActiva(undefined);
+            }}
+          />
         )}
       </div>
 
@@ -527,4 +636,16 @@ function tieneMinimos(filas: FilaBorrador[]): boolean {
   return filas.some(
     (f) => f.minimo.trim() !== "" || tieneMinimos(f.hijos ?? []),
   );
+}
+
+/** Los errores, con el del peso de la forma abierta como si fuera el de la fila. */
+function conErrorDePeso(
+  errores: ErroresBorrador,
+  filaId: string,
+  clave: string,
+): ErroresBorrador {
+  const resto = { ...errores };
+  delete resto[`${filaId}.peso`];
+  const error = errores[clave];
+  return error ? { ...resto, [`${filaId}.peso`]: error } : resto;
 }

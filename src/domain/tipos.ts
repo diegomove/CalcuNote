@@ -72,5 +72,11 @@ export type ResultadoAsignatura =
       estado: EstadoAsignatura;
       motivos: Motivo[];
       opcionesAplicadas: OpcionAplicada[];
+      /**
+       * Niveles «en orden» y las opciones que aún pueden aplicarse en cada
+       * uno. Con una sola, la rama ya está decidida aunque falten notas (la
+       * condición se cumple seguro o las anteriores ya no se pueden cumplir).
+       */
+      opcionesPosibles: { bloqueId: string | null; opcionIds: string[] }[];
       notaNecesaria: NotaNecesaria;
     };

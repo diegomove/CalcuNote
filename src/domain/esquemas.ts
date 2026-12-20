@@ -122,7 +122,14 @@ export const esquemaAsignatura = z
       ruta: (string | number)[],
     ) => {
       // ruta apunta a la lista de componentes del nivel: ["componentes"] o […, "hijos"]
-      const idsDelNivel = new Set(componentes.map((c) => c.id));
+      // Una opción puede nombrar cualquier componente de su subárbol (herencia).
+      const idsDelNivel = new Set<string>();
+      const anotar = (cs: Componente[]) =>
+        cs.forEach((c) => {
+          idsDelNivel.add(c.id);
+          if ("hijos" in c) anotar(c.hijos);
+        });
+      anotar(componentes);
       evaluacion?.opciones.forEach((opcion, i) => {
         for (const [campo, valores] of [
           ["pesos", opcion.pesos],
@@ -140,7 +147,7 @@ export const esquemaAsignatura = z
             if (!idsDelNivel.has(hijoId)) {
               ctx.addIssue({
                 code: "custom",
-                message: "No es un hijo de este nivel",
+                message: "No está en este nivel ni por debajo",
                 path: rutaValor,
               });
             } else if (campo === "minimos" && fueraDeEscala(valor)) {

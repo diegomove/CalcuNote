@@ -26,7 +26,11 @@
     "pesosIncompletos": "Los pesos suman {suma} %. Deben llegar al 100 %.",
     "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %.",
     "editarEvaluacion": "Editar evaluación",
-    "errorGuardar": "No se ha podido guardar la nota. Reintentando…"
+    "errorGuardar": "No se ha podido guardar la nota. Reintentando…",
+    "formaElegida": "Forma de evaluar",
+    "formaElegidaDe": "Forma de evaluar de {bloque}",
+    "formaSi": "{forma}, si {condiciones}",
+    "condicion": "{elemento} ≥ {nota}"
   },
   "Semestres": {
     "titulo": "Tus semestres",
@@ -96,6 +100,36 @@
     "anadirElementoABloque": "Añadir elemento al bloque",
     "mostrarAvanzadas": "Mostrar opciones avanzadas",
     "ocultarAvanzadas": "Ocultar opciones avanzadas",
-    "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura."
+    "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura.",
+    "evaluacionAyudaFormas": "Los elementos son los mismos en todas las formas de evaluar. Los pesos son los de esta.",
+    "formas": {
+      "titulo": "Formas de evaluar",
+      "modo": "¿Qué forma cuenta?",
+      "modos": {
+        "mejor": "La que dé más nota",
+        "elegida": "La que yo elija",
+        "en_orden": "Depende de una condición (si… si no…)"
+      },
+      "sinNombre": "Sin nombre",
+      "conErrores": "con errores",
+      "anadir": "Añadir otra forma de evaluar",
+      "nombre": "Nombre de la forma",
+      "seAplicaSi": "Se aplica si…",
+      "ultima": "Es la última: se aplica si no se cumple ninguna de las anteriores.",
+      "condicion": "Condición {n}",
+      "condicionElemento": "Elemento",
+      "condicionNota": "Nota mínima",
+      "quitarCondicion": "Quitar la condición {n}",
+      "condicionesAyuda": "Tienen que cumplirse todas. Si no, se prueba la forma siguiente.",
+      "anadirCondicion": "Añadir condición",
+      "elementoSinNombre": "Elemento {n}",
+      "moverAntes": "Mover antes",
+      "moverDespues": "Mover después",
+      "quitar": "Quitar esta forma",
+      "continua": "Continua",
+      "nueva": "Forma {n}",
+      "enBloque": "{elemento} ({bloque})",
+      "bloqueSinNombre": "Bloque {n}"
+    }
   }
 }

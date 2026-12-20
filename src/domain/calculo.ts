@@ -26,6 +26,10 @@ export function calcularAsignatura(
     estado: estadoDe(asignatura),
     motivos: actual.motivos,
     opcionesAplicadas: actual.aplicadas,
+    opcionesPosibles: actual.ramas.map((r) => ({
+      bloqueId: r.bloqueId,
+      opcionIds: r.posibles,
+    })),
     notaNecesaria: calcularNotaNecesaria(asignatura),
   };
 }
