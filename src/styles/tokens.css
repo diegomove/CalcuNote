@@ -1,0 +1,126 @@
+/*
+ * Tokens del design system Cobalto (ADR-0012, ADR-0014), en tres capas:
+ *
+ * 1. Primitivos: valores en bruto (`--cobalto-600`). No dicen para qué sirven.
+ *    Ningún componente los usa directamente.
+ * 2. Semánticos: para qué sirve cada color (`--accion`, `--texto-suave`).
+ *    El tema oscuro solo redefine esta capa.
+ * 3. De componente: se declaran junto a cada componente y leen la capa 2.
+ *
+ * El contraste de las parejas texto/fondo se comprueba en tokens.test.ts.
+ * Los comentarios "primitivos", "tema claro" y "tema oscuro" los usa ese test
+ * para encontrar cada bloque: no los cambies sin cambiar el test.
+ */
+
+/* primitivos */
+:root {
+  --blanco: #ffffff;
+
+  --gris-50: #f5f6f9;
+  --gris-100: #eceef3;
+  --gris-200: #dfe2ea;
+  --gris-400: #8a90a2;
+  --gris-500: #6b7184;
+  --gris-600: #545a6b;
+  --gris-700: #3a3f4d;
+  --gris-800: #262b38;
+  --gris-850: #1c202b;
+  --gris-900: #151821;
+  --gris-950: #0d0f15;
+  --gris-1000: #11131a;
+  --gris-claro-100: #eef0f6;
+  --gris-claro-300: #a6acbd;
+
+  --cobalto-50: #edf0fd;
+  --cobalto-300: #8b9cf0;
+  --cobalto-400: #6f84f7;
+  --cobalto-500: #4762e8;
+  --cobalto-600: #2443d6;
+  --cobalto-700: #1c35b0;
+  --cobalto-200-noche: #b9c4ff;
+  --cobalto-300-noche: #8fa2ff;
+  --cobalto-900-noche: #1a2148;
+
+  --verde-50: #e7f5ec;
+  --verde-700: #17703d;
+  --verde-300-noche: #6ad396;
+  --verde-900-noche: #0f2619;
+
+  --ambar-50: #fdf2d8;
+  --ambar-800: #7d5200;
+  --ambar-300-noche: #f2bd57;
+  --ambar-900-noche: #2a2010;
+
+  --rojo-50: #fdecea;
+  --rojo-700: #b3261e;
+  --rojo-300-noche: #ff958b;
+  --rojo-900-noche: #2e1513;
+}
+
+/* tema claro */
+:root {
+  color-scheme: light;
+
+  --fondo: var(--blanco);
+  --superficie: var(--blanco);
+  --superficie-suave: var(--gris-50);
+  --texto: var(--gris-1000);
+  --texto-suave: var(--gris-600);
+  --borde: var(--gris-200);
+  --borde-control: var(--gris-500);
+  --pendiente: var(--gris-100);
+
+  --accion: var(--cobalto-600);
+  --accion-activa: var(--cobalto-700);
+  --texto-sobre-accion: var(--blanco);
+  --foco: var(--cobalto-600);
+
+  --aviso-fondo: var(--cobalto-50);
+  --aviso-texto: var(--cobalto-700);
+
+  --barra-1: var(--cobalto-600);
+  --barra-2: var(--cobalto-400);
+  --barra-3: var(--gris-500);
+
+  --aprobado-fondo: var(--verde-50);
+  --aprobado-texto: var(--verde-700);
+  --riesgo-fondo: var(--ambar-50);
+  --riesgo-texto: var(--ambar-800);
+  --suspenso-fondo: var(--rojo-50);
+  --suspenso-texto: var(--rojo-700);
+}
+
+/* tema oscuro */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --fondo: var(--gris-950);
+    --superficie: var(--gris-900);
+    --superficie-suave: var(--gris-850);
+    --texto: var(--gris-claro-100);
+    --texto-suave: var(--gris-claro-300);
+    --borde: var(--gris-800);
+    --borde-control: var(--gris-500);
+    --pendiente: var(--gris-800);
+
+    --accion: var(--cobalto-300-noche);
+    --accion-activa: var(--cobalto-200-noche);
+    --texto-sobre-accion: var(--gris-950);
+    --foco: var(--cobalto-300-noche);
+
+    --aviso-fondo: var(--cobalto-900-noche);
+    --aviso-texto: var(--cobalto-200-noche);
+
+    --barra-1: var(--cobalto-300-noche);
+    --barra-2: var(--cobalto-500);
+    --barra-3: var(--gris-400);
+
+    --aprobado-fondo: var(--verde-900-noche);
+    --aprobado-texto: var(--verde-300-noche);
+    --riesgo-fondo: var(--ambar-900-noche);
+    --riesgo-texto: var(--ambar-300-noche);
+    --suspenso-fondo: var(--rojo-900-noche);
+    --suspenso-texto: var(--rojo-300-noche);
+  }
+}

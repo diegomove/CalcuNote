@@ -1,26 +1,80 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/*
+ * Tailwind solo conoce los tokens semánticos de Cobalto. Se borran sus
+ * colores, radios y tamaños de texto por defecto (`initial`), así que una
+ * clase como `bg-zinc-600` o `rounded-3xl` no existe y no se puede colar.
+ * `inline` hace que la clase use la variable (`var(--fondo)`) y no su valor,
+ * para que el tema oscuro funcione sin tocar los componentes.
+ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-*: initial;
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-suave: var(--superficie-suave);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borde: var(--borde);
+  --color-borde-control: var(--borde-control);
+  --color-pendiente: var(--pendiente);
+  --color-accion: var(--accion);
+  --color-accion-activa: var(--accion-activa);
+  --color-texto-sobre-accion: var(--texto-sobre-accion);
+  --color-foco: var(--foco);
+  --color-aviso-fondo: var(--aviso-fondo);
+  --color-aviso-texto: var(--aviso-texto);
+  --color-barra-1: var(--barra-1);
+  --color-barra-2: var(--barra-2);
+  --color-barra-3: var(--barra-3);
+  --color-aprobado-fondo: var(--aprobado-fondo);
+  --color-aprobado-texto: var(--aprobado-texto);
+  --color-riesgo-fondo: var(--riesgo-fondo);
+  --color-riesgo-texto: var(--riesgo-texto);
+  --color-suspenso-fondo: var(--suspenso-fondo);
+  --color-suspenso-texto: var(--suspenso-texto);
+  --color-transparent: transparent;
+  --color-current: currentColor;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Tipografía (ADR-0014): las variables las declara next/font en layout.tsx. */
+  --font-*: initial;
+  --font-sans: var(--font-chivo), system-ui, sans-serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, monospace;
+
+  /* Escala de texto, de 14 px a la nota grande. Nada por debajo de 13 px. */
+  --text-*: initial;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.15;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.05;
+  --text-nota: 5rem;
+  --text-nota--line-height: 0.95;
+
+  /* Radios: pocos y con nombre de uso. */
+  --radius-*: initial;
+  --radius-control: 0.625rem;
+  --radius-tarjeta: 1.25rem;
+  --radius-aviso: 0.875rem;
+  --radius-barra: 0.3125rem;
+  --radius-full: 9999px;
+
+  /* El espaciado se queda en la escala de Tailwind: múltiplos de 4 px. */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
 }
