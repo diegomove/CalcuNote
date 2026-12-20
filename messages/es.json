@@ -30,7 +30,8 @@
     "formaElegida": "Forma de evaluar",
     "formaElegidaDe": "Forma de evaluar de {bloque}",
     "formaSi": "{forma}, si {condiciones}",
-    "condicion": "{elemento} ≥ {nota}"
+    "condicion": "{elemento} ≥ {nota}",
+    "bonusHasta": "bonus +{porcentaje} %"
   },
   "Semestres": {
     "titulo": "Tus semestres",
@@ -95,7 +96,8 @@
       "sinComponentes": "Añade al menos un elemento.",
       "invalida": "Hay datos que no se pueden guardar. Revisa la evaluación.",
       "guardar": "No se ha podido guardar. Inténtalo de nuevo.",
-      "resumen": "Revisa los campos marcados en rojo."
+      "resumen": "Revisa los campos marcados en rojo.",
+      "porcentaje": "Escribe un porcentaje mayor que 0 y de hasta 100."
     },
     "anadirElementoABloque": "Añadir elemento al bloque",
     "mostrarAvanzadas": "Mostrar opciones avanzadas",
@@ -134,6 +136,28 @@
     "repartir": "Repartir a partes iguales",
     "repartirEn": "Repartir a partes iguales en {nivel}",
     "laAsignatura": "la asignatura",
-    "sumaBaja": "Los pesos de {nivel} suman {suma} %. Hasta llegar a 100 % no se puede calcular la nota."
+    "sumaBaja": "Los pesos de {nivel} suman {suma} %. Hasta llegar a 100 % no se puede calcular la nota.",
+    "bonus": {
+      "anadir": "Añadir bonus",
+      "titulo": "Bonus",
+      "nombre": "Nombre de la nota que da el bonus",
+      "multiplica": "Multiplica",
+      "notaFinal": "Nota final",
+      "porcentaje": "Sube hasta (%)",
+      "ayuda": "Con la nota máxima en el bonus, la nota sube ese porcentaje; con la mitad, la mitad. Nunca pasa del máximo.",
+      "soloSi": "Solo si…",
+      "siempre": "Sin condiciones, se aplica siempre.",
+      "condicion": "Condición {n} del bonus",
+      "condicionElemento": "Elemento",
+      "condicionNota": "Nota mínima",
+      "quitarCondicion": "Quitar la condición {n} del bonus",
+      "condicionesAyuda": "Tienen que cumplirse todas. Si no, no hay bonus.",
+      "anadirCondicion": "Añadir condición",
+      "sinBonus": "Nota sin bonus",
+      "enBloque": "{elemento} ({bloque})",
+      "elementoSinNombre": "Elemento {n}",
+      "bloqueSinNombre": "Bloque {n}",
+      "quitar": "Quitar el bonus"
+    }
   }
 }

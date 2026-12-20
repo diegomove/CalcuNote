@@ -1,5 +1,6 @@
 import type {
   Asignatura,
+  Bonus,
   Componente,
   OpcionAplicada,
   OpcionesEvaluacion,
@@ -110,18 +111,28 @@ export function nombresPorId(asignatura: Asignatura): Map<string, string> {
   return nombres;
 }
 
-/** Devuelve una copia de la asignatura con la nota de la hoja `id` cambiada. */
+/**
+ * Devuelve una copia de la asignatura con la nota de la hoja `id` cambiada,
+ * o la del bonus cuyo elemento es `id` (ADR-0017).
+ */
 export function conNota(
   asignatura: Asignatura,
   id: string,
   nota: number | null,
 ): Asignatura {
+  const enBonus = <T extends { bonus?: Bonus | undefined }>(x: T): T =>
+    x.bonus?.elemento.id === id
+      ? { ...x, bonus: { ...x.bonus, elemento: { ...x.bonus.elemento, nota } } }
+      : x;
   const cambiar = (componentes: Componente[]): Componente[] =>
     componentes.map((c) => {
-      if (esBloque(c)) return { ...c, hijos: cambiar(c.hijos) };
-      return c.id === id ? { ...c, nota } : c;
+      if (esBloque(c)) return enBonus({ ...c, hijos: cambiar(c.hijos) });
+      return enBonus(c.id === id ? { ...c, nota } : c);
     });
-  return { ...asignatura, componentes: cambiar(asignatura.componentes) };
+  return enBonus({
+    ...asignatura,
+    componentes: cambiar(asignatura.componentes),
+  });
 }
 
 /**

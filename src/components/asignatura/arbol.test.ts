@@ -134,6 +134,25 @@ describe("conNota", () => {
     ).toBeNull();
   });
 
+  it("cambia la nota del bonus, en la asignatura o en un bloque", () => {
+    const lab = { id: "lab", nombre: "Laboratorio", nota: null };
+    const conBonus: Asignatura = {
+      ...calculo,
+      bonus: { elemento: lab, porcentaje: 10 },
+    };
+    expect(conNota(conBonus, "lab", 8).bonus?.elemento.nota).toBe(8);
+    const enBloque: Asignatura = {
+      ...calculo,
+      componentes: calculo.componentes.map((c) =>
+        "hijos" in c ? { ...c, bonus: { elemento: lab, porcentaje: 10 } } : c,
+      ),
+    };
+    const bloque = conNota(enBloque, "lab", 7).componentes.find(
+      (c) => "hijos" in c,
+    );
+    expect(bloque && "hijos" in bloque && bloque.bonus?.elemento.nota).toBe(7);
+  });
+
   it("con null vuelve a dejar el hueco", () => {
     const nueva = conNota(calculo, "p1", null);
     expect(hojasConPeso(nueva, []).find((h) => h.id === "p1")?.nota).toBeNull();

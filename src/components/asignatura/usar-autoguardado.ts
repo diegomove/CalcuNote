@@ -12,7 +12,8 @@ const REINTENTO_MS = 3000;
  * Guarda las notas de una asignatura sin botón: medio segundo después del
  * último cambio. Nunca hay dos envíos a la vez (si cambias algo mientras se
  * guarda, al acabar se envía lo último), y si falla se reintenta.
- * Devuelve `guardar` y si el último intento ha fallado.
+ * Devuelve `guardar`, `guardarYa` (envía lo pendiente sin esperar) y si el
+ * último intento ha fallado.
  */
 export function useAutoguardado(asignaturaId: string) {
   const [fallo, setFallo] = useState(false);
@@ -67,5 +68,5 @@ export function useAutoguardado(asignaturaId: string) {
     };
   }, [enviar]);
 
-  return { guardar, fallo };
+  return { guardar, guardarYa: enviar, fallo };
 }

@@ -24,12 +24,12 @@ export async function generateMetadata({
  * se vuelve a montar con los datos nuevos; si solo cambian notas, no.
  */
 function firma(a: Asignatura): string {
-  // Sin las notas ni la forma elegida, que se cambian desde el propio panel:
-  // si entraran, cada cambio volvería a montarlo (y lo cerraría).
-  return JSON.stringify(
-    { componentes: a.componentes, evaluacion: a.evaluacion },
-    (clave, valor: unknown) =>
-      clave === "nota" || clave === "elegida" ? undefined : valor,
+  // Toda la asignatura (también el bonus, la escala, el objetivo…), sin las
+  // notas (también la del bonus) ni la forma elegida, que se cambian desde
+  // el propio panel: si entraran, cada cambio volvería a montarlo (y lo
+  // cerraría).
+  return JSON.stringify(a, (clave, valor: unknown) =>
+    clave === "nota" || clave === "elegida" ? undefined : valor,
   );
 }
 

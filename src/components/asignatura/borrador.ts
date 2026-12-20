@@ -7,6 +7,13 @@ import {
   type OpcionesEvaluacion,
 } from "@/domain";
 
+import {
+  aBonus,
+  bonusDesde,
+  conBonus,
+  olvidarEnBonus,
+  type BonusBorrador,
+} from "./bonus-borrador";
 import { olvidarFilas } from "./formas";
 
 /*
@@ -36,6 +43,8 @@ export type Borrador = {
    * sola, los pesos son los de las filas y no hay opciones de evaluación.
    */
   formas?: FormasBorrador;
+  /** El bonus (ADR-0017), si lo hay. */
+  bonus?: BonusBorrador;
 };
 
 /** mejor: la que más nota da; elegida: la que marca el alumno; en_orden: según condiciones. */
@@ -81,6 +90,8 @@ export type CodigoError =
   | "bloqueVacio"
   | "sinComponentes"
   | "invalida"
+  /** Un porcentaje de bonus que no está entre 0 (sin incluir) y 100. */
+  | "porcentaje"
   /** El servidor no ha podido guardar (no lo produce el borrador). */
   | "guardar";
 
@@ -132,6 +143,7 @@ export function borradorDesde(
         };
   const { evaluacion, componentes } = asignatura;
   const filas = componentes.map(fila);
+  const bonus = bonusDesde(asignatura);
   const [unica, ...otras] = evaluacion?.opciones ?? [];
   // Con una sola opción no hay pestañas: sus pesos pasan a las filas.
   if (unica && otras.length === 0) {
@@ -140,6 +152,7 @@ export function borradorDesde(
       nombre,
       codigo: codigo ?? "",
       componentes: conPesos(filas, (id) => pesos[id] ?? ""),
+      ...(bonus && { bonus }),
     };
   }
   return {
@@ -147,6 +160,7 @@ export function borradorDesde(
     codigo: codigo ?? "",
     componentes: filas,
     ...(evaluacion && { formas: formasDesde(evaluacion, componentes) }),
+    ...(bonus && { bonus }),
   };
 }
 
@@ -275,7 +289,7 @@ export function quitar(b: Borrador, id: string): Borrador {
       return false;
     }),
   );
-  return olvidarFilas({ ...b, componentes }, quitadas);
+  return olvidarEnBonus(olvidarFilas({ ...b, componentes }, quitadas));
 }
 
 /** "6,5" → 6.5; vacío o no numérico → null. */
@@ -355,17 +369,23 @@ export function aAsignatura(
   if (componentes.length === 0) errores.componentes = "sinComponentes";
   const evaluacion =
     b.formas && aEvaluacion(b.formas, idsDe(b.componentes), escala, errores);
+  const bonus = b.bonus && aBonus(b.bonus, escala, errores);
   if (Object.keys(errores).length > 0) return { ok: false, errores };
 
   // Las opciones de la raíz salen de las formas: sin formas, no hay.
   const sinEvaluacion: Partial<Asignatura> = { ...original };
   delete sinEvaluacion.evaluacion;
-  const asignatura: Asignatura = {
-    ...sinEvaluacion,
-    escala: original?.escala ?? escala,
-    componentes,
-    ...(evaluacion && { evaluacion }),
-  };
+  // El bonus sale del borrador: se quita el del original y se pone el nuevo.
+  const asignatura = conBonus(
+    {
+      ...sinEvaluacion,
+      escala: original?.escala ?? escala,
+      componentes,
+      ...(evaluacion && { evaluacion }),
+    },
+    bonus,
+    b.bonus?.destinoId ?? null,
+  );
   // Última barrera: el mismo esquema que usará el servidor.
   if (!esquemaAsignatura.safeParse(asignatura).success) {
     return { ok: false, errores: { general: "invalida" } };

@@ -9,10 +9,12 @@ export {
 } from "./esquemas";
 export { escalasPredefinidas } from "./escalas-predefinidas";
 export { formatearNota } from "./formato";
+export { conNotasDe } from "./notas";
 export { creditosConseguidos, mediaSemestre, normalizar } from "./semestre";
 export type {
   Asignatura,
   Bloque,
+  Bonus,
   Componente,
   ErrorAsignatura,
   EstadoAsignatura,
