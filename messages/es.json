@@ -23,8 +23,10 @@
     "minimoIncumplido": "No llegas al mínimo de {minimo} en {componente}.",
     "minimoInalcanzable": "Ya no puedes llegar al mínimo de {minimo} en {componente}.",
     "objetivoInalcanzable": "Ni con la nota máxima en lo que falta llegas al {objetivo}.",
-    "pesosIncompletos": "Los pesos suman {suma} %. Deben llegar al 100 %.",
-    "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %."
+    "pesosIncompletos": "Los pesos suman {suma} %. Deben llegar al 100 %.",
+    "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %.",
+    "editarEvaluacion": "Editar evaluación",
+    "errorGuardar": "No se ha podido guardar la nota. Reintentando…"
   },
   "Semestres": {
     "titulo": "Tus semestres",
@@ -45,5 +47,55 @@
     "titulo": "No se ha podido cargar la página",
     "texto": "Puede ser un fallo momentáneo de conexión. Tus datos no se han perdido.",
     "reintentar": "Reintentar"
+  },
+  "Semestre": {
+    "volver": "Tus semestres",
+    "vacio": "Añade tu primera asignatura para calcular su nota.",
+    "anadir": "Añadir asignatura"
+  },
+  "NoEncontrada": {
+    "titulo": "Esta página no existe",
+    "texto": "Puede que el enlace esté mal o que lo que buscas se haya borrado.",
+    "volver": "Ir a tus semestres"
+  },
+  "Editor": {
+    "tituloNueva": "Nueva asignatura",
+    "tituloEditar": "Editar asignatura",
+    "cerrar": "Cerrar",
+    "nombre": "Nombre de la asignatura",
+    "codigo": "Código",
+    "codigoAyuda": "Opcional. Por ejemplo, PRO.",
+    "evaluacion": "Evaluación",
+    "evaluacionAyuda": "Cada elemento pesa un % de la nota. Agrupa varios en un bloque si comparten peso, como los parciales de Teoría.",
+    "bloque": "Bloque {n}",
+    "elemento": "Elemento {n}",
+    "elementoDe": "Elemento {n} del bloque {bloque}",
+    "nombreBloque": "Nombre del bloque",
+    "nombreElemento": "Nombre",
+    "peso": "Peso (%)",
+    "minimo": "Mínimo",
+    "quitar": "Quitar {que}",
+    "anadirElemento": "Añadir elemento",
+    "anadirBloque": "Añadir bloque",
+    "anadirElementoA": "Añadir elemento a {bloque}",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar",
+    "errores": {
+      "vacio": "Escribe un nombre.",
+      "largo": "Es demasiado largo.",
+      "numero": "Escribe un número.",
+      "peso": "El peso es un número de 0 en adelante.",
+      "fueraDeEscala": "El mínimo va de {min} a {max}.",
+      "bloqueVacio": "Un bloque necesita al menos un elemento.",
+      "sinComponentes": "Añade al menos un elemento.",
+      "invalida": "Hay datos que no se pueden guardar. Revisa la evaluación.",
+      "guardar": "No se ha podido guardar. Inténtalo de nuevo.",
+      "resumen": "Revisa los campos marcados en rojo."
+    },
+    "anadirElementoABloque": "Añadir elemento al bloque",
+    "mostrarAvanzadas": "Mostrar opciones avanzadas",
+    "ocultarAvanzadas": "Ocultar opciones avanzadas",
+    "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura."
   }
 }

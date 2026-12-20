@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 import { FormularioSemestre } from "@/components/semestres/formulario-semestre";
 import { listarSemestres } from "@/server/semestres/consultas";
@@ -17,16 +18,18 @@ export default async function Inicio() {
       ) : (
         <ul className="mt-6 border-t border-linea" aria-label={t("titulo")}>
           {semestres.map((s) => (
-            <li
-              key={s.id}
-              className="flex min-h-14 items-baseline justify-between gap-4 border-b border-linea py-3"
-            >
-              <span className="text-base font-semibold">{s.nombre}</span>
-              {s.cursoAcademico && (
-                <span className="text-sm text-texto-suave tabular-nums">
-                  {s.cursoAcademico}
-                </span>
-              )}
+            <li key={s.id} className="border-b border-linea">
+              <Link
+                href={`/semestres/${s.id}`}
+                className="flex min-h-14 items-baseline justify-between gap-4 px-1 py-3 transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover"
+              >
+                <span className="text-base font-semibold">{s.nombre}</span>
+                {s.cursoAcademico && (
+                  <span className="text-sm text-texto-suave tabular-nums">
+                    {s.cursoAcademico}
+                  </span>
+                )}
+              </Link>
             </li>
           ))}
         </ul>

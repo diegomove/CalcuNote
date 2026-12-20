@@ -82,6 +82,8 @@
   --enlace: var(--azul-700);
   --foco: var(--azul-700);
   --alerta: var(--rojo-700);
+  /* Fondo oscurecido detrás de una ventana emergente. */
+  --velo: rgb(17 18 22 / 0.45);
 }
 
 /* tema oscuro */
@@ -109,5 +111,6 @@
     --enlace: var(--azul-noche-300);
     --foco: var(--azul-noche-300);
     --alerta: var(--rojo-noche-300);
+    --velo: rgb(0 0 0 / 0.6);
   }
 }

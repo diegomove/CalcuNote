@@ -7,6 +7,7 @@ export {
   esquemaSemestre,
   type SemestreNuevo,
 } from "./esquemas";
+export { escalasPredefinidas } from "./escalas-predefinidas";
 export { formatearNota } from "./formato";
 export { creditosConseguidos, mediaSemestre, normalizar } from "./semestre";
 export type {

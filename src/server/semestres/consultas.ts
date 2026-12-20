@@ -1,5 +1,9 @@
 import "server-only";
 
+import * as z from "zod";
+
+import { esquemaAsignatura, type Asignatura } from "@/domain";
+
 import { crearClienteSupabase } from "../supabase";
 
 export type Semestre = {
@@ -30,4 +34,53 @@ export async function listarSemestres(): Promise<Semestre[]> {
     nombre: s.nombre,
     cursoAcademico: s.curso_academico,
   }));
+}
+
+export type AsignaturaGuardada = {
+  id: string;
+  nombre: string;
+  codigo: string | null;
+  asignatura: Asignatura;
+};
+
+export type SemestreConAsignaturas = Semestre & {
+  asignaturas: AsignaturaGuardada[];
+};
+
+/**
+ * Un semestre con sus asignaturas, o null si no existe o no es del usuario
+ * (RLS lo oculta: para quien pregunta, no existe).
+ */
+export async function obtenerSemestre(
+  id: string,
+): Promise<SemestreConAsignaturas | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  const supabase = await crearClienteSupabase();
+  const { data: sesion } = await supabase.auth.getClaims();
+  if (!sesion?.claims) return null;
+
+  const { data, error } = await supabase
+    .from("semestres")
+    .select(
+      "id, nombre, curso_academico, asignaturas (id, nombre, codigo, estructura, creado_en)",
+    )
+    .eq("id", id)
+    .order("creado_en", { referencedTable: "asignaturas" })
+    .maybeSingle();
+  if (error) throw new Error(`No se pudo leer el semestre: ${error.message}`);
+  if (!data) return null;
+
+  return {
+    id: data.id,
+    nombre: data.nombre,
+    cursoAcademico: data.curso_academico,
+    asignaturas: data.asignaturas.map((a) => ({
+      id: a.id,
+      nombre: a.nombre,
+      codigo: a.codigo,
+      // Lo que hay en la base de datos también se valida: el tipo de la
+      // columna es JSON genérico y el CHECK de SQL solo mira la forma básica.
+      asignatura: esquemaAsignatura.parse(a.estructura),
+    })),
+  };
 }

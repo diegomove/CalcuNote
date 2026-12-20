@@ -1,13 +1,7 @@
 // Datos compartidos por los tests del dominio. No forma parte de la interfaz.
-import type { Asignatura, Escala } from "@/domain";
+import { escalasPredefinidas, type Asignatura, type Escala } from "@/domain";
 
-export const escalaEspana: Escala = {
-  tipo: "numerica_lineal",
-  min: 0,
-  max: 10,
-  aprobado: 5,
-  decimales: 2,
-};
+export const escalaEspana: Escala = escalasPredefinidas.espana;
 
 export function asignatura(
   componentes: Asignatura["componentes"],

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { Nota, unir } from "@/components/ui";
 import {
@@ -23,6 +23,12 @@ type Props = {
   codigo?: string;
   asignatura: Asignatura;
   abiertaAlEmpezar?: boolean;
+  /** Se llama tras cada cambio de nota, con el árbol nuevo (para guardarlo). */
+  alCambiar?: (asignatura: Asignatura) => void;
+  /** Contenido al final del desplegable (p. ej. "Editar evaluación"). */
+  pie?: ReactNode;
+  /** Aviso bajo el panel, p. ej. si una nota no se ha podido guardar. */
+  aviso?: string | null;
 };
 
 type Calculado = Extract<ResultadoAsignatura, { valida: true }>;
@@ -41,6 +47,9 @@ export function PanelAsignatura({
   codigo,
   asignatura: inicial,
   abiertaAlEmpezar = false,
+  alCambiar,
+  pie,
+  aviso,
 }: Props) {
   const t = useTranslations("Asignatura");
   const id = useId();
@@ -82,8 +91,11 @@ export function PanelAsignatura({
   const motivo = explicar(resultado, calculado, nombres, fmt, t);
   const suspensa = calculado?.estado === "suspensa";
 
-  const cambiarNota = (hojaId: string, nota: number | null) =>
-    setAsignatura((a) => conNota(a, hojaId, nota));
+  const cambiarNota = (hojaId: string, nota: number | null) => {
+    const nueva = conNota(asignatura, hojaId, nota);
+    setAsignatura(nueva);
+    alCambiar?.(nueva);
+  };
 
   const props = { aplicadas, escala, textoHueco, imposible, cambiarNota, t };
 
@@ -143,12 +155,18 @@ export function PanelAsignatura({
             bloqueId={null}
             {...props}
           />
+          {pie && <div className="border-t border-linea py-3">{pie}</div>}
         </div>
       </div>
 
       {motivo && (
         <p className="mx-4.5 mb-4 text-md text-alerta" aria-live="polite">
           {motivo}
+        </p>
+      )}
+      {aviso && (
+        <p role="status" className="mx-4.5 mb-4 text-md text-alerta">
+          {aviso}
         </p>
       )}
     </article>
