@@ -40,5 +40,10 @@
       "cursoAcademico": "Escribe dos años seguidos, como 2026-27.",
       "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo."
     }
+  },
+  "Error": {
+    "titulo": "No se ha podido cargar la página",
+    "texto": "Puede ser un fallo momentáneo de conexión. Tus datos no se han perdido.",
+    "reintentar": "Reintentar"
   }
 }
