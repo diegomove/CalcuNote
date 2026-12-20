@@ -32,6 +32,7 @@ import {
   quitarCondicion,
   quitarForma,
 } from "./formas";
+import { repartir, sumaDelNivel } from "./pesos";
 import {
   AccionesForma,
   CabeceraForma,
@@ -222,9 +223,53 @@ function Formulario({
   // ve como suyo, con su error.
   const claveDePeso = (filaId: string) =>
     activa ? `forma.${activa.id}.${filaId}` : `${filaId}.peso`;
-  const fila = (f: FilaBorrador, posicion: string, enBloque: boolean) => (
+  // Aviso si los pesos de un nivel no llegan a 100 % (no impide guardar).
+  const idAviso = (nivel: string | null) => `aviso-suma-${nivel ?? "raiz"}`;
+  const sumaBaja = (nivel: string | null) => {
+    const suma = sumaDelNivel(borrador, nivel, activa?.id);
+    return suma !== null && suma > 0 && suma < 100 - 1e-9 ? suma : null;
+  };
+  const aviso = (nivel: string | null, nombreNivel: string) => {
+    const suma = sumaBaja(nivel);
+    if (suma === null) return null;
+    return (
+      <p id={idAviso(nivel)} className="text-sm text-alerta">
+        {t("sumaBaja", {
+          nivel: nombreNivel,
+          suma: new Intl.NumberFormat("es", {
+            maximumFractionDigits: 2,
+          }).format(suma),
+        })}
+      </p>
+    );
+  };
+  const botonRepartir = (nivel: string | null, etiqueta: string) => (
+    <button
+      type="button"
+      aria-label={etiqueta}
+      onClick={() => {
+        setBorrador((b) => repartir(b, nivel, activa?.id));
+        const filas =
+          nivel === null
+            ? borrador.componentes
+            : (borrador.componentes.find((c) => c.id === nivel)?.hijos ?? []);
+        limpiar(...filas.map((f) => claveDePeso(f.id)));
+      }}
+      className="min-h-11 text-md font-semibold text-enlace underline-offset-4 hover:underline"
+    >
+      {t("repartir")}
+    </button>
+  );
+
+  const fila = (
+    f: FilaBorrador,
+    posicion: string,
+    enBloque: boolean,
+    nivel: string | null,
+  ) => (
     <Fila
       key={f.id}
+      avisoPeso={sumaBaja(nivel) === null ? undefined : idAviso(nivel)}
       fila={activa ? { ...f, peso: activa.pesos[f.id] ?? "" } : f}
       posicion={posicion}
       enBloque={enBloque}
@@ -379,37 +424,52 @@ function Formulario({
                 key={c.id}
                 className="flex flex-col gap-3 border-l-2 border-linea pl-3"
               >
-                {fila(c, t("bloque", { n: i + 1 }), false)}
+                {fila(c, t("bloque", { n: i + 1 }), false, null)}
                 <div className="flex flex-col gap-3 pl-3">
                   {c.hijos.map((h, j) =>
-                    fila(h, t("elementoDe", { n: j + 1, bloque: i + 1 }), true),
+                    fila(
+                      h,
+                      t("elementoDe", { n: j + 1, bloque: i + 1 }),
+                      true,
+                      c.id,
+                    ),
                   )}
+                  {aviso(c.id, c.nombre.trim() || t("bloque", { n: i + 1 }))}
                 </div>
                 {errores[`${c.id}.hijos`] && (
                   <p className="text-sm text-alerta">
                     {mensaje(errores[`${c.id}.hijos`])}
                   </p>
                 )}
-                <Boton
-                  variante="anadir"
-                  className="ml-3 self-start"
-                  onClick={() => {
-                    setBorrador((b) => anadirElemento(b, c.id, nuevoId));
-                    limpiar(`${c.id}.hijos`);
-                  }}
-                >
-                  {c.nombre.trim()
-                    ? t("anadirElementoA", { bloque: c.nombre.trim() })
-                    : t("anadirElementoABloque")}
-                </Boton>
+                <div className="ml-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Boton
+                    variante="anadir"
+                    onClick={() => {
+                      setBorrador((b) => anadirElemento(b, c.id, nuevoId));
+                      limpiar(`${c.id}.hijos`);
+                    }}
+                  >
+                    {c.nombre.trim()
+                      ? t("anadirElementoA", { bloque: c.nombre.trim() })
+                      : t("anadirElementoABloque")}
+                  </Boton>
+                  {c.hijos.length > 1 &&
+                    botonRepartir(
+                      c.id,
+                      t("repartirEn", {
+                        nivel: c.nombre.trim() || t("bloque", { n: i + 1 }),
+                      }),
+                    )}
+                </div>
               </div>
             ) : (
-              fila(c, t("elemento", { n: i + 1 }), false)
+              fila(c, t("elemento", { n: i + 1 }), false, null)
             ),
           )}
         </div>
+        <div className="mt-3">{aviso(null, t("laAsignatura"))}</div>
 
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
           <Boton
             variante="anadir"
             onClick={() => setBorrador((b) => anadirElemento(b, null, nuevoId))}
@@ -422,6 +482,8 @@ function Formulario({
           >
             {t("anadirBloque")}
           </Boton>
+          {borrador.componentes.length > 1 &&
+            botonRepartir(null, t("repartirEn", { nivel: t("laAsignatura") }))}
         </div>
 
         <button
@@ -491,6 +553,8 @@ function Formulario({
 }
 
 type PropsFila = {
+  /** Id del aviso de suma de su nivel, si lo hay: se lee junto al peso. */
+  avisoPeso?: string | undefined;
   fila: FilaBorrador;
   /** "Elemento 2", "Bloque 1"…: nombre del grupo para los lectores de pantalla. */
   posicion: string;
@@ -510,6 +574,7 @@ type PropsFila = {
 
 /** Una fila del editor: nombre, peso, mínimo (si hay avanzadas) y quitar. */
 function Fila({
+  avisoPeso,
   fila,
   posicion,
   avanzadas,
@@ -579,7 +644,9 @@ function Fila({
             onChange={(e) => alCambiar({ peso: e.target.value })}
             inputMode="decimal"
             aria-invalid={errorPeso ? true : undefined}
-            aria-describedby={errorPeso ? id("errores") : undefined}
+            aria-describedby={
+              unir(errorPeso && id("errores"), avisoPeso) || undefined
+            }
             autoComplete="off"
             className={unir(entrada(!!errorPeso), "text-right tabular-nums")}
           />
