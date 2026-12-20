@@ -1,6 +1,7 @@
 export type {
   Asignatura,
   Bloque,
+  Bonus,
   Componente,
   Escala,
   Hoja,

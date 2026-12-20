@@ -13,6 +13,7 @@ export { creditosConseguidos, mediaSemestre, normalizar } from "./semestre";
 export type {
   Asignatura,
   Bloque,
+  Bonus,
   Componente,
   ErrorAsignatura,
   EstadoAsignatura,

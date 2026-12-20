@@ -4,8 +4,10 @@ import { EPSILON } from "./precision";
 import { objetivoDe, topeDe } from "./reglas";
 import type {
   Asignatura,
+  Bonus,
   Componente,
   MinimoIncumplido,
+  Motivo,
   MotivoImposible,
   NotaNecesaria,
 } from "./tipos";
@@ -89,6 +91,9 @@ function conElecciones(
     null,
     elecciones,
   );
+  if (tieneBonus(asignatura)) {
+    return conBusqueda(asignatura, elecciones, arbol, resumen.motivos);
+  }
   const nivel = recorrer(arbol, escala.max);
 
   // Sin huecos que cuenten con estas opciones, lo decide la nota que ya hay.
@@ -215,4 +220,163 @@ function nivelDe(componente: Componente, maximo: number): Nivel {
     }
   }
   return nivel;
+}
+
+function tieneBonus(asignatura: Asignatura): boolean {
+  const enBloque = (c: Componente): boolean =>
+    "hijos" in c && (c.bonus !== undefined || c.hijos.some(enBloque));
+  return (
+    asignatura.bonus !== undefined || asignatura.componentes.some(enBloque)
+  );
+}
+
+type Pendiente = {
+  id: string;
+  /** Su mínimo propio (o el de la rama, si es condición «en orden»). */
+  suelo: number;
+  /** false si no pesa con estas opciones: solo pide su suelo. */
+  pesa: boolean;
+};
+
+/**
+ * Huecos del árbol ya resuelto con unas opciones, y las notas de bonus aún sin
+ * poner de los bloques que siguen en él (y de la asignatura).
+ */
+function pendientes(asignatura: Asignatura, arbol: Componente[]): Pendiente[] {
+  const bonusDe = new Map<string | null, Bonus>();
+  const anotar = (cs: Componente[]) =>
+    cs.forEach((c) => {
+      if (!("hijos" in c)) return;
+      if (c.bonus) bonusDe.set(c.id, c.bonus);
+      anotar(c.hijos);
+    });
+  anotar(asignatura.componentes);
+  if (asignatura.bonus) bonusDe.set(null, asignatura.bonus);
+
+  const lista: Pendiente[] = [];
+  const delBonus = (bloqueId: string | null, pesa: boolean) => {
+    const bonus = bonusDe.get(bloqueId);
+    if (bonus && bonus.elemento.nota === null) {
+      lista.push({ id: bonus.elemento.id, suelo: -Infinity, pesa });
+    }
+  };
+  const recorrerArbol = (cs: Componente[], pesa: boolean) => {
+    for (const c of cs) {
+      const pesaAqui = pesa && c.peso > EPSILON;
+      if ("hijos" in c) {
+        recorrerArbol(c.hijos, pesaAqui);
+        delBonus(c.id, pesaAqui);
+      } else if (c.nota === null) {
+        lista.push({ id: c.id, suelo: c.minimo ?? -Infinity, pesa: pesaAqui });
+      }
+    }
+  };
+  recorrerArbol(arbol, true);
+  delBonus(null, true);
+  return lista;
+}
+
+/** Copia de la asignatura con una nota puesta en cada hueco y bonus. */
+function rellenar(
+  asignatura: Asignatura,
+  notas: ReadonlyMap<string, number>,
+): Asignatura {
+  const conBonus = <T extends { bonus?: Bonus | undefined }>(x: T): T => {
+    const nota = x.bonus && notas.get(x.bonus.elemento.id);
+    return x.bonus && nota !== undefined
+      ? { ...x, bonus: { ...x.bonus, elemento: { ...x.bonus.elemento, nota } } }
+      : x;
+  };
+  const componentes = (cs: Componente[]): Componente[] =>
+    cs.map((c) =>
+      "hijos" in c
+        ? conBonus({ ...c, hijos: componentes(c.hijos) })
+        : { ...c, nota: notas.get(c.id) ?? c.nota },
+    );
+  return conBonus({
+    ...asignatura,
+    componentes: componentes(asignatura.componentes),
+  });
+}
+
+/**
+ * Con bonus la nota final deja de ser lineal (x·(1 + x/100)), pero sigue
+ * creciendo con cualquier nota: se busca por bisección la menor nota
+ * uniforme `x` que llega al objetivo, con `max(x, suelo)` en cada hueco y
+ * evaluando el árbol entero (ADR-0017). Las condiciones del bonus se
+ * comprueban con `x` puesta, así que nunca se promete de más.
+ */
+function conBusqueda(
+  asignatura: Asignatura,
+  elecciones: Elecciones,
+  arbol: Componente[],
+  motivos: Motivo[],
+): { resultado: NotaNecesaria; hayHuecos: boolean } {
+  const { escala } = asignatura;
+  const objetivo = objetivoDe(asignatura);
+  const huecos = pendientes(asignatura, arbol);
+  const notasCon = (x: number) =>
+    new Map(
+      huecos.map((h) => [
+        h.id,
+        !h.pesa && Number.isFinite(h.suelo) ? h.suelo : Math.max(x, h.suelo),
+      ]),
+    );
+  const llega = (x: number) =>
+    notaFinal(
+      evaluarAsignatura(rellenar(asignatura, notasCon(x)), { elecciones }),
+      asignatura,
+    ) >=
+    objetivo - EPSILON;
+  const inalcanzable = {
+    tipo: "imposible",
+    motivo: { tipo: "objetivo_inalcanzable", objetivo },
+  } as const;
+
+  if (huecos.length === 0) {
+    return {
+      resultado: llega(escala.min) ? { tipo: "asegurado" } : inalcanzable,
+      hayHuecos: false,
+    };
+  }
+  const incumplido = motivos.find(
+    (m): m is MinimoIncumplido => m.tipo === "minimo_incumplido",
+  );
+  if (incumplido && topeDe(asignatura) < objetivo - EPSILON) {
+    return {
+      resultado: { tipo: "imposible", motivo: incumplido },
+      hayHuecos: true,
+    };
+  }
+  if (!llega(escala.max)) return { resultado: inalcanzable, hayHuecos: true };
+  let bajo = escala.min;
+  let alto = escala.max;
+  if (llega(escala.min)) {
+    alto = escala.min;
+    // Como en el algoritmo lineal: asegurado solo si ningún mínimo pide nada.
+    const piden = [...notasCon(alto).values()].some(
+      (n) => n > escala.min + EPSILON,
+    );
+    if (!piden) return { resultado: { tipo: "asegurado" }, hayHuecos: true };
+  }
+  // Cada vuelta parte el intervalo por la mitad: 60 vueltas sobran para la
+  // precisión de un double en cualquier escala.
+  for (let i = 0; i < 60 && alto > bajo; i++) {
+    const medio = (bajo + alto) / 2;
+    if (llega(medio)) alto = medio;
+    else bajo = medio;
+  }
+  return {
+    resultado: {
+      tipo: "por_hueco",
+      notas: Object.fromEntries(
+        [...notasCon(alto)].map(([id, nota]) => [
+          id,
+          Math.max(nota, escala.min),
+        ]),
+      ),
+      opciones: evaluarAsignatura(asignatura, { elecciones }).aplicadas,
+    },
+    hayHuecos: true,
+  };
 }

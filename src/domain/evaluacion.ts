@@ -14,7 +14,9 @@ import { EPSILON } from "./precision";
 import { topeDe } from "./reglas";
 import type {
   Asignatura,
+  Bonus,
   Componente,
+  Escala,
   MinimoIncumplido,
   Motivo,
   Opcion,
@@ -48,17 +50,57 @@ type Contexto = {
   elecciones: Elecciones;
   /** Lo que fijan las opciones aplicadas más arriba. */
   herencia: Herencia;
+  /** Para recortar la nota con bonus al máximo (ADR-0017). */
+  escala: Escala;
 };
 
 export function evaluarAsignatura(
   asignatura: Asignatura,
   { relleno, elecciones = new Map() }: Partial<Contexto> = {},
 ): Resumen {
-  return evaluarNivel(asignatura.componentes, asignatura.evaluacion, null, {
+  const contexto = {
     relleno,
     elecciones,
     herencia: SIN_HERENCIA,
-  });
+    escala: asignatura.escala,
+  };
+  return conBonus(
+    evaluarNivel(asignatura.componentes, asignatura.evaluacion, null, contexto),
+    asignatura.bonus,
+    contexto,
+  );
+}
+
+/**
+ * Multiplica la nota del bloque por el factor del bonus, sin pasar del
+ * máximo de la escala (ADR-0017). Sin nota en el bonus, el factor es 1, y
+ * también si no se cumple alguna condición. Las condiciones se miran con la
+ * nota actual (huecos a 0), así que si se cumplen, es seguro.
+ */
+function conBonus(
+  resumen: Resumen,
+  bonus: Bonus | undefined,
+  { relleno, escala }: Contexto,
+): Resumen {
+  if (!bonus) return resumen;
+  const cumple = (bonus.condicion?.todas ?? []).every(
+    ({ componenteId, minimo }) => {
+      const estado =
+        componenteId === null ? resumen : resumen.notas.get(componenteId);
+      return estado !== undefined && estado.nota >= minimo - EPSILON;
+    },
+  );
+  if (!cumple) return resumen;
+  const nota = bonus.elemento.nota ?? relleno ?? null;
+  const factor =
+    1 +
+    (((nota ?? escala.min) - escala.min) / (escala.max - escala.min)) *
+      (bonus.porcentaje / 100);
+  return {
+    ...resumen,
+    nota: Math.min(resumen.nota * factor, escala.max),
+    evaluado: resumen.evaluado && nota !== null,
+  };
 }
 
 /** Opciones «en orden» que aún se pueden aplicar, con las notas que ya hay. */
@@ -306,10 +348,14 @@ function evaluarComponente(
   contexto: Contexto,
 ): Resumen {
   if ("hijos" in componente) {
-    return evaluarNivel(
-      componente.hijos,
-      componente.evaluacion,
-      componente.id,
+    return conBonus(
+      evaluarNivel(
+        componente.hijos,
+        componente.evaluacion,
+        componente.id,
+        contexto,
+      ),
+      componente.bonus,
       contexto,
     );
   }

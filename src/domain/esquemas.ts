@@ -64,6 +64,27 @@ export const esquemaOpcionesEvaluacion = z
     });
   });
 
+/**
+ * Bonus que multiplica la nota de un bloque (o de la asignatura), ADR-0017.
+ * Su nota es un elemento propio, fuera de los hijos: no pesa.
+ */
+export const esquemaBonus = z.object({
+  elemento: z.object({ id, nombre, nota: nota.nullable() }),
+  /** Lo que sube la nota con la nota máxima en el bonus (10 = un 10 %). */
+  porcentaje: z.number().finite().positive().max(100),
+  /**
+   * Se aplica solo si se cumplen todas (Y). componenteId null = el propio
+   * bloque sin el bonus; si no, algo dentro de él.
+   */
+  condicion: z
+    .object({
+      todas: z
+        .array(z.object({ componenteId: id.nullable(), minimo: nota }))
+        .min(1),
+    })
+    .optional(),
+});
+
 export const esquemaHoja = z.object({
   id,
   nombre,
@@ -86,6 +107,7 @@ export const esquemaBloque = z.object({
   },
   /** Varias formas de ponderar a los hijos (p. ej. continua o final). */
   evaluacion: esquemaOpcionesEvaluacion.optional(),
+  bonus: esquemaBonus.optional(),
 });
 
 export const esquemaComponente = z.union([esquemaBloque, esquemaHoja]);
@@ -99,6 +121,7 @@ export const esquemaAsignatura = z
     tope: nota.optional(),
     componentes: z.array(esquemaComponente).min(1),
     evaluacion: esquemaOpcionesEvaluacion.optional(),
+    bonus: esquemaBonus.optional(),
   })
   .superRefine((asignatura, ctx) => {
     const { escala } = asignatura;
@@ -120,6 +143,8 @@ export const esquemaAsignatura = z
       componentes: Componente[],
       evaluacion: OpcionesEvaluacion | undefined,
       ruta: (string | number)[],
+      bonus: Bonus | undefined,
+      rutaBonus: (string | number)[],
     ) => {
       // ruta apunta a la lista de componentes del nivel: ["componentes"] o […, "hijos"]
       // Una opción puede nombrar cualquier componente de su subárbol (herencia).
@@ -178,10 +203,13 @@ export const esquemaAsignatura = z
           });
         }
         if ("hijos" in componente) {
-          revisarNivel(componente.hijos, componente.evaluacion, [
-            ...rutaComponente,
-            "hijos",
-          ]);
+          revisarNivel(
+            componente.hijos,
+            componente.evaluacion,
+            [...rutaComponente, "hijos"],
+            componente.bonus,
+            [...rutaComponente, "bonus"],
+          );
         } else if (fueraDeEscala(componente.nota)) {
           ctx.addIssue({
             code: "custom",
@@ -190,15 +218,63 @@ export const esquemaAsignatura = z
           });
         }
       });
+      if (bonus) revisarBonus(bonus, rutaBonus, idsDelNivel);
     };
-    revisarNivel(asignatura.componentes, asignatura.evaluacion, [
-      "componentes",
-    ]);
+
+    // Después de los hijos, para que su id ya esté en `vistos`.
+    const revisarBonus = (
+      bonus: Bonus,
+      ruta: (string | number)[],
+      idsDelNivel: ReadonlySet<string>,
+    ) => {
+      const { elemento } = bonus;
+      if (vistos.has(elemento.id)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Id repetido",
+          path: [...ruta, "elemento", "id"],
+        });
+      }
+      vistos.add(elemento.id);
+      if (fueraDeEscala(elemento.nota)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Fuera de la escala",
+          path: [...ruta, "elemento", "nota"],
+        });
+      }
+      bonus.condicion?.todas.forEach(({ componenteId, minimo }, i) => {
+        const rutaCondicion = [...ruta, "condicion", "todas", i];
+        // Solo el propio bloque (null) o algo dentro: si no, habría ciclos.
+        if (componenteId !== null && !idsDelNivel.has(componenteId)) {
+          ctx.addIssue({
+            code: "custom",
+            message: "No está en este bloque ni por debajo",
+            path: [...rutaCondicion, "componenteId"],
+          });
+        }
+        if (fueraDeEscala(minimo)) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Fuera de la escala",
+            path: [...rutaCondicion, "minimo"],
+          });
+        }
+      });
+    };
+    revisarNivel(
+      asignatura.componentes,
+      asignatura.evaluacion,
+      ["componentes"],
+      asignatura.bonus,
+      ["bonus"],
+    );
   });
 
 export type Escala = z.infer<typeof esquemaEscala>;
 export type Opcion = z.infer<typeof esquemaOpcion>;
 export type OpcionesEvaluacion = z.infer<typeof esquemaOpcionesEvaluacion>;
+export type Bonus = z.infer<typeof esquemaBonus>;
 export type Hoja = z.infer<typeof esquemaHoja>;
 export type Bloque = z.infer<typeof esquemaBloque>;
 export type Componente = z.infer<typeof esquemaComponente>;
