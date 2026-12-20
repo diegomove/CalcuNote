@@ -17,13 +17,18 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:tipos": "supabase gen types typescript --local > src/server/tipos-bd.ts && prettier --write src/server/tipos-bd.ts",
+    "db:test": "supabase test db"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.120.1",
     "next": "16.5.3",
     "next-intl": "4.17.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "0.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

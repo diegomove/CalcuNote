@@ -24,6 +24,7 @@ Requisitos: Node 22 (`.nvmrc`) y Docker.
 ```bash
 npm ci
 npm run db:start   # Supabase local en Docker (Studio en http://127.0.0.1:54323)
+cp .env.example .env.local   # y rellénalo con API_URL y PUBLISHABLE_KEY de `npx supabase status -o env`
 npm run dev        # http://localhost:3000
 ```
 
@@ -33,6 +34,8 @@ npm run dev        # http://localhost:3000
 | `npm test` · `npm run test:e2e`                               | Tests unitarios (Vitest) y E2E (Playwright)                        |
 | `npm run test:coverage`                                       | Tests unitarios con cobertura (mínimo 95 % en `src/domain/`)       |
 | `npm run db:reset`                                            | Reconstruye la base de datos local aplicando todas las migraciones |
+| `npm run db:test`                                             | Tests de la base de datos en pgTAP (RLS y restricciones)           |
+| `npm run db:tipos`                                            | Regenera los tipos de TypeScript a partir del esquema local        |
 | `npm run db:stop`                                             | Para Supabase y libera memoria                                     |
 
 ## Flujo de trabajo

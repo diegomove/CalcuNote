@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { esquemaAsignatura } from "@/domain";
+import { esquemaAsignatura, esquemaSemestre } from "@/domain";
 
 import { asignatura } from "./datos-prueba";
 
@@ -170,5 +170,46 @@ describe("esquema de la asignatura", () => {
     expect(rutasDeError(datos)).toEqual(
       expect.arrayContaining(["objetivo", "tope"]),
     );
+  });
+});
+
+describe("esquemaSemestre", () => {
+  it("acepta un nombre y quita los espacios de los extremos", () => {
+    expect(esquemaSemestre.parse({ nombre: "  1er cuatrimestre " })).toEqual({
+      nombre: "1er cuatrimestre",
+    });
+  });
+
+  it("rechaza un nombre vacío o de más de 80 caracteres", () => {
+    expect(esquemaSemestre.safeParse({ nombre: "   " }).success).toBe(false);
+    expect(esquemaSemestre.safeParse({ nombre: "x".repeat(81) }).success).toBe(
+      false,
+    );
+  });
+
+  it("el curso académico es opcional: vacío equivale a no ponerlo", () => {
+    expect(esquemaSemestre.parse({ nombre: "A", cursoAcademico: "" })).toEqual({
+      nombre: "A",
+    });
+  });
+
+  it("el curso académico son dos años seguidos con la forma 2026-27", () => {
+    expect(
+      esquemaSemestre.parse({ nombre: "A", cursoAcademico: " 2026-27 " }),
+    ).toEqual({ nombre: "A", cursoAcademico: "2026-27" });
+    for (const malo of ["2026/27", "2026-28", "26-27", "2099-00x"]) {
+      expect(
+        esquemaSemestre.safeParse({ nombre: "A", cursoAcademico: malo })
+          .success,
+        malo,
+      ).toBe(false);
+    }
+  });
+
+  it("acepta el cambio de siglo: 2099-00", () => {
+    expect(
+      esquemaSemestre.safeParse({ nombre: "A", cursoAcademico: "2099-00" })
+        .success,
+    ).toBe(true);
   });
 });

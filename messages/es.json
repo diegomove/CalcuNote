@@ -3,11 +3,6 @@
     "titulo": "CalcuNote",
     "descripcion": "Calcula tu nota de cada asignatura y lo que te falta para aprobar."
   },
-  "Inicio": {
-    "titulo": "CalcuNote",
-    "subtitulo": "Calcula tu nota de cada asignatura y lo que te falta para aprobar.",
-    "enConstruccion": "En construcción."
-  },
   "Muestra": {
     "titulo": "Primer cuatrimestre",
     "anadir": "Añadir asignatura",
@@ -30,5 +25,25 @@
     "objetivoInalcanzable": "Ni con la nota máxima en lo que falta llegas al {objetivo}.",
     "pesosIncompletos": "Los pesos suman {suma} %. Deben llegar al 100 %.",
     "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %."
+  },
+  "Semestres": {
+    "titulo": "Tus semestres",
+    "vacio": "Agrupa tus asignaturas por cuatrimestre. Empieza creando el primero.",
+    "nuevo": "Nuevo semestre",
+    "nombre": "Nombre",
+    "curso": "Curso académico",
+    "cursoAyuda": "Opcional. Por ejemplo, 2026-27.",
+    "crear": "Crear semestre",
+    "creando": "Creando…",
+    "errores": {
+      "nombre": "Escribe un nombre de hasta 80 caracteres.",
+      "cursoAcademico": "Escribe dos años seguidos, como 2026-27.",
+      "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo."
+    }
+  },
+  "Error": {
+    "titulo": "No se ha podido cargar la página",
+    "texto": "Puede ser un fallo momentáneo de conexión. Tus datos no se han perdido.",
+    "reintentar": "Reintentar"
   }
 }
