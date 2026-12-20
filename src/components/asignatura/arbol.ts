@@ -22,19 +22,48 @@ export type HojaConPeso = {
 
 const esBloque = (c: Componente) => "hijos" in c;
 
-/** Peso de un componente dentro de su nivel, en %, con la opción aplicada si la hay. */
+/** Pesos que fija una opción de más arriba, por id (herencia, ADR-0013 §7). */
+export type Heredados = ReadonlyMap<string, number>;
+
+function opcionAplicada(
+  evaluacion: OpcionesEvaluacion,
+  bloqueId: string | null,
+  aplicadas: OpcionAplicada[],
+) {
+  const aplicada = aplicadas.find((o) => o.bloqueId === bloqueId);
+  return (
+    evaluacion.opciones.find((o) => o.id === aplicada?.opcionId) ??
+    evaluacion.opciones[0]
+  );
+}
+
+/**
+ * Peso de un componente dentro de su nivel, en %: con la opción aplicada en
+ * el nivel si la hay; si no, el que fije una opción de más arriba o el suyo.
+ */
 export function pesoEnNivel(
   componente: Componente,
   evaluacion: OpcionesEvaluacion | undefined,
   bloqueId: string | null,
   aplicadas: OpcionAplicada[],
+  heredados: Heredados = new Map(),
 ): number {
-  if (!evaluacion) return componente.peso;
-  const aplicada = aplicadas.find((o) => o.bloqueId === bloqueId);
-  const opcion =
-    evaluacion.opciones.find((o) => o.id === aplicada?.opcionId) ??
-    evaluacion.opciones[0];
-  return opcion?.pesos[componente.id] ?? 0;
+  if (!evaluacion) return heredados.get(componente.id) ?? componente.peso;
+  return (
+    opcionAplicada(evaluacion, bloqueId, aplicadas)?.pesos[componente.id] ?? 0
+  );
+}
+
+/** Los pesos heredados para los niveles de debajo de uno. */
+export function heredadosBajo(
+  evaluacion: OpcionesEvaluacion | undefined,
+  bloqueId: string | null,
+  aplicadas: OpcionAplicada[],
+  heredados: Heredados = new Map(),
+): Heredados {
+  const opcion = evaluacion && opcionAplicada(evaluacion, bloqueId, aplicadas);
+  if (!opcion) return heredados;
+  return new Map([...heredados, ...Object.entries(opcion.pesos)]);
 }
 
 export function hojasConPeso(
@@ -46,17 +75,27 @@ export function hojasConPeso(
     evaluacion: OpcionesEvaluacion | undefined,
     bloqueId: string | null,
     factor: number,
+    heredados: Heredados,
   ): HojaConPeso[] =>
     componentes.flatMap((c) => {
       const peso =
-        (factor * pesoEnNivel(c, evaluacion, bloqueId, aplicadas)) / 100;
-      if (esBloque(c)) return recorrer(c.hijos, c.evaluacion, c.id, peso);
+        (factor * pesoEnNivel(c, evaluacion, bloqueId, aplicadas, heredados)) /
+        100;
+      const abajo = heredadosBajo(evaluacion, bloqueId, aplicadas, heredados);
+      if (esBloque(c))
+        return recorrer(c.hijos, c.evaluacion, c.id, peso, abajo);
       return [
         { id: c.id, nombre: c.nombre, minimo: c.minimo, nota: c.nota, peso },
       ];
     });
 
-  return recorrer(asignatura.componentes, asignatura.evaluacion, null, 1);
+  return recorrer(
+    asignatura.componentes,
+    asignatura.evaluacion,
+    null,
+    1,
+    new Map(),
+  );
 }
 
 export function nombresPorId(asignatura: Asignatura): Map<string, string> {

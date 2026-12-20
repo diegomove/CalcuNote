@@ -67,6 +67,56 @@ describe("hojasConPeso", () => {
   });
 });
 
+describe("hojasConPeso con formas que cambian pesos dentro de un bloque", () => {
+  it("usa los pesos de la forma aplicada también en los nietos", () => {
+    const fisica: Asignatura = {
+      escala,
+      componentes: [
+        { id: "lab", nombre: "Lab", peso: 0, nota: 7 },
+        {
+          id: "examenes",
+          nombre: "Exámenes",
+          peso: 0,
+          hijos: [
+            { id: "parcial", nombre: "Parcial", peso: 0, nota: 6 },
+            { id: "final", nombre: "Final", peso: 0, nota: 3 },
+          ],
+        },
+      ],
+      evaluacion: {
+        modo: "en_orden",
+        opciones: [
+          {
+            id: "continua",
+            nombre: "Continua",
+            pesos: { lab: 20, examenes: 80, parcial: 40, final: 60 },
+          },
+          {
+            id: "solo_final",
+            nombre: "Solo final",
+            pesos: { lab: 20, examenes: 80, final: 100 },
+          },
+        ],
+      },
+    };
+    const pesos = (opcionId: string) =>
+      hojasConPeso(fisica, [{ bloqueId: null, opcionId }]).map((h) => [
+        h.id,
+        h.peso,
+      ]);
+    expect(pesos("continua")).toEqual([
+      ["lab", 0.2],
+      ["parcial", 0.32],
+      ["final", 0.48],
+    ]);
+    expect(pesos("solo_final")).toEqual([
+      ["lab", 0.2],
+      ["parcial", 0],
+      ["final", 0.8],
+    ]);
+  });
+});
+
 describe("conNota", () => {
   it("pone la nota en la hoja indicada sin modificar la asignatura original", () => {
     const nueva = conNota(calculo, "final", 6.5);

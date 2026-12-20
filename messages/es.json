@@ -99,12 +99,9 @@
     "mostrarAvanzadas": "Mostrar opciones avanzadas",
     "ocultarAvanzadas": "Ocultar opciones avanzadas",
     "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura.",
-    "evaluacionAyudaFormas": "Donde no hay campo de peso, lo pone cada forma de evaluar, en las opciones avanzadas.",
+    "evaluacionAyudaFormas": "Los elementos son los mismos en todas las formas de evaluar. Los pesos son los de esta.",
     "formas": {
       "titulo": "Formas de evaluar",
-      "ayuda": "Si la guía da varias fórmulas para la misma asignatura, como evaluación continua o examen final.",
-      "usar": "Usar varias formas de evaluar",
-      "dejarDeUsar": "Dejar de usar varias formas",
       "modo": "¿Qué forma cuenta?",
       "modos": {
         "mejor": "La que dé más nota",
@@ -113,9 +110,8 @@
       },
       "sinNombre": "Sin nombre",
       "conErrores": "con errores",
-      "anadir": "Añadir forma",
+      "anadir": "Añadir otra forma de evaluar",
       "nombre": "Nombre de la forma",
-      "nombreAyuda": "Por ejemplo, Evaluación continua.",
       "seAplicaSi": "Se aplica si…",
       "ultima": "Es la última: se aplica si no se cumple ninguna de las anteriores.",
       "condicion": "Condición {n}",
@@ -124,15 +120,14 @@
       "quitarCondicion": "Quitar la condición {n}",
       "condicionesAyuda": "Tienen que cumplirse todas. Si no, se prueba la forma siguiente.",
       "anadirCondicion": "Añadir condición",
-      "pesos": "Pesos en esta forma",
-      "pesosAyuda": "Vacío o 0: ese elemento no cuenta en esta forma.",
       "elementoSinNombre": "Elemento {n}",
       "moverAntes": "Mover antes",
       "moverDespues": "Mover después",
       "quitar": "Quitar esta forma",
-      "tituloBloque": "Formas de evaluar de {bloque}",
-      "elBloque": "este bloque",
-      "ayudaBloque": "Si dentro de este bloque los pesos cambian según el caso, como «si el final pasa del 3,5…»."
+      "continua": "Continua",
+      "nueva": "Forma {n}",
+      "enBloque": "{elemento} ({bloque})",
+      "bloqueSinNombre": "Bloque {n}"
     }
   }
 }

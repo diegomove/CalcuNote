@@ -1,179 +1,121 @@
-import type {
-  Borrador,
-  CondicionBorrador,
-  FilaBorrador,
-  FormaBorrador,
-  FormasBorrador,
-  ModoFormas,
+import {
+  conPesos,
+  idsDe,
+  type Borrador,
+  type CondicionBorrador,
+  type FilaBorrador,
+  type FormaBorrador,
+  type FormasBorrador,
+  type ModoFormas,
 } from "./borrador";
 
 /*
- * Formas de evaluar en el borrador del editor (issue #35): las opciones de
- * evaluación (ADR-0013) de la asignatura entera o de un bloque. Cada forma
- * tiene su nombre, el peso de cada elemento de su nivel y, en el modo
- * «depende de una condición», sus condiciones. Funciones puras, como el
- * resto del borrador.
- *
- * El nivel es null para la asignatura entera o el id del bloque. Las formas
- * y las condiciones tienen ids únicos en todo el árbol, así que las
- * operaciones sobre una forma concreta no necesitan saber su nivel.
+ * Formas de evaluar en el borrador del editor (issue #35): las pestañas de
+ * arriba del editor. Con una sola no hay formas: los pesos son los de las
+ * filas. Al añadir la segunda, las dos guardan el peso de todas las filas
+ * del árbol, también las de dentro de los bloques, y la asignatura pasa a
+ * tener opciones de evaluación (ADR-0013 §7). Funciones puras, como el resto
+ * del borrador.
  */
 
-const formaVacia = (id: string): FormaBorrador => ({
-  id,
-  nombre: "",
-  pesos: {},
-  condiciones: [],
-});
+/** Nombres por defecto: la primera es «Continua»; las demás, «Forma N». */
+export type NombresFormas = { primera: string; nueva: (n: number) => string };
 
-type Nivel = {
-  formas: FormasBorrador | undefined;
-  /** Los elementos y bloques del nivel: a los que las formas dan peso. */
-  elementos: FilaBorrador[];
-  nivel: string | null;
-};
-
-/** Copia de `objeto` con `formas` puestas, o sin la clave si no hay. */
-function conFormas<T extends { formas?: FormasBorrador }>(
-  objeto: T,
-  formas: FormasBorrador | undefined,
-): T {
-  const copia = { ...objeto };
-  delete copia.formas;
-  return formas ? { ...copia, formas } : copia;
+/** Los pesos de las filas, como los de una forma. */
+function pesosDeFilas(filas: FilaBorrador[]): Record<string, string> {
+  return Object.fromEntries(
+    filas.flatMap((f) => [
+      [f.id, f.peso],
+      ...Object.entries(pesosDeFilas(f.hijos ?? [])),
+    ]),
+  );
 }
 
 /**
- * Recorre la raíz y cada bloque; `f` devuelve las formas nuevas del nivel
- * (undefined: sin formas). Los elementos del nivel no cambian.
+ * Añade una forma que empieza con los pesos de la que está abierta (`desde`).
+ * La primera vez crea también la de las filas, «Continua». Devuelve el
+ * borrador y el id de la forma nueva, para abrir su pestaña.
  */
-function enCadaNivel(
+export function anadirForma(
   b: Borrador,
-  f: (n: Nivel) => FormasBorrador | undefined,
-): Borrador {
-  const filas = (lista: FilaBorrador[]): FilaBorrador[] =>
-    lista.map((fila) => {
-      if (!fila.hijos) return fila;
-      const hijos = filas(fila.hijos);
-      const formas = f({
-        formas: fila.formas,
-        elementos: hijos,
-        nivel: fila.id,
-      });
-      return conFormas({ ...fila, hijos }, formas);
-    });
-  const componentes = filas(b.componentes);
-  const formas = f({ formas: b.formas, elementos: componentes, nivel: null });
-  return conFormas({ ...b, componentes }, formas);
+  desde: string | undefined,
+  nombres: NombresFormas,
+  nuevoId: () => string,
+): { borrador: Borrador; id: string } {
+  const lista: FormaBorrador[] = b.formas?.lista ?? [
+    {
+      id: nuevoId(),
+      nombre: nombres.primera,
+      pesos: pesosDeFilas(b.componentes),
+      condiciones: [],
+    },
+  ];
+  const origen = lista.find((f) => f.id === desde) ?? lista[0];
+  const id = nuevoId();
+  const nueva: FormaBorrador = {
+    id,
+    nombre: nombres.nueva(lista.length + 1),
+    pesos: { ...origen?.pesos },
+    condiciones: [],
+  };
+  return {
+    borrador: {
+      ...b,
+      formas: {
+        modo: b.formas?.modo ?? "mejor",
+        ...b.formas,
+        lista: [...lista, nueva],
+      },
+    },
+    id,
+  };
 }
 
-/** Aplica `f` a las formas de un nivel, si las tiene. */
-function enNivel(
+/**
+ * Quita una forma. Si solo queda una, deja de haber formas: sus pesos pasan
+ * a las filas.
+ */
+export function quitarForma(b: Borrador, formaId: string): Borrador {
+  if (!b.formas) return b;
+  const lista = b.formas.lista.filter((f) => f.id !== formaId);
+  const [unica, ...otras] = lista;
+  if (unica && otras.length === 0) {
+    const sinFormas = { ...b };
+    delete sinFormas.formas;
+    return {
+      ...sinFormas,
+      // Sin formas, un peso vacío es un error: lo que no contaba, pesa 0.
+      componentes: conPesos(b.componentes, (id) => unica.pesos[id] || "0"),
+    };
+  }
+  return {
+    ...b,
+    formas: {
+      ...b.formas,
+      ...(b.formas.elegida === formaId && { elegida: undefined }),
+      lista,
+    },
+  };
+}
+
+function conFormas(
   b: Borrador,
-  nivel: string | null,
   f: (formas: FormasBorrador) => FormasBorrador,
 ): Borrador {
-  return enCadaNivel(b, (n) =>
-    n.formas && n.nivel === nivel ? f(n.formas) : n.formas,
-  );
-}
-
-/** Aplica `f` a la lista de formas que contiene `formaId`, esté donde esté. */
-function enLaListaDe(
-  b: Borrador,
-  formaId: string,
-  f: (formas: FormasBorrador, elementos: FilaBorrador[]) => FormasBorrador,
-): Borrador {
-  return enCadaNivel(b, (n) =>
-    n.formas?.lista.some((forma) => forma.id === formaId)
-      ? f(n.formas, n.elementos)
-      : n.formas,
-  );
+  return b.formas ? { ...b, formas: f(b.formas) } : b;
 }
 
 function enForma(
   b: Borrador,
   formaId: string,
-  f: (forma: FormaBorrador, elementos: FilaBorrador[]) => FormaBorrador,
+  f: (forma: FormaBorrador) => FormaBorrador,
 ): Borrador {
-  return enLaListaDe(b, formaId, (formas, elementos) => ({
+  return conFormas(b, (formas) => ({
     ...formas,
     lista: formas.lista.map((forma) =>
-      forma.id === formaId ? f(forma, elementos) : forma,
+      forma.id === formaId ? f(forma) : forma,
     ),
   }));
-}
-
-/**
- * Empieza a usar formas en un nivel: la primera copia los pesos que ya
- * tenían sus elementos y la segunda empieza vacía, para la alternativa.
- */
-export function activarFormas(
-  b: Borrador,
-  nivel: string | null,
-  nuevoId: () => string,
-): Borrador {
-  return enCadaNivel(b, (n) => {
-    if (n.nivel !== nivel || n.formas) return n.formas;
-    const pesos = Object.fromEntries(
-      n.elementos
-        .filter((c) => c.peso.trim() !== "")
-        .map((c) => [c.id, c.peso]),
-    );
-    return {
-      modo: "mejor",
-      lista: [{ ...formaVacia(nuevoId()), pesos }, formaVacia(nuevoId())],
-    };
-  });
-}
-
-/** Deja de usar formas en un nivel: sus elementos recuperan los pesos de la primera. */
-export function desactivarFormas(b: Borrador, nivel: string | null): Borrador {
-  let primera: FormaBorrador | undefined;
-  const sinFormas = enCadaNivel(b, (n) => {
-    if (n.nivel !== nivel) return n.formas;
-    primera = n.formas?.lista[0];
-    return undefined;
-  });
-  const conPesos = (filas: FilaBorrador[]) =>
-    filas.map((c) => ({ ...c, peso: primera?.pesos[c.id] ?? "" }));
-  if (nivel === null) {
-    return { ...sinFormas, componentes: conPesos(sinFormas.componentes) };
-  }
-  const recorrer = (filas: FilaBorrador[]): FilaBorrador[] =>
-    filas.map((fila) =>
-      !fila.hijos
-        ? fila
-        : {
-            ...fila,
-            hijos:
-              fila.id === nivel ? conPesos(fila.hijos) : recorrer(fila.hijos),
-          },
-    );
-  return { ...sinFormas, componentes: recorrer(sinFormas.componentes) };
-}
-
-export function anadirForma(
-  b: Borrador,
-  nivel: string | null,
-  nuevoId: () => string,
-): Borrador {
-  return enNivel(b, nivel, (formas) => ({
-    ...formas,
-    lista: [...formas.lista, formaVacia(nuevoId())],
-  }));
-}
-
-/** Quita una forma; siempre queda al menos una. */
-export function quitarForma(b: Borrador, formaId: string): Borrador {
-  return enLaListaDe(b, formaId, (formas) => {
-    if (formas.lista.length <= 1) return formas;
-    return {
-      ...formas,
-      ...(formas.elegida === formaId && { elegida: undefined }),
-      lista: formas.lista.filter((f) => f.id !== formaId),
-    };
-  });
 }
 
 /** Mueve una forma un puesto antes (-1) o después (1), sin salirse. */
@@ -182,7 +124,7 @@ export function moverForma(
   formaId: string,
   delta: -1 | 1,
 ): Borrador {
-  return enLaListaDe(b, formaId, (formas) => {
+  return conFormas(b, (formas) => {
     const lista = [...formas.lista];
     const i = lista.findIndex((f) => f.id === formaId);
     const j = i + delta;
@@ -194,12 +136,8 @@ export function moverForma(
   });
 }
 
-export function cambiarModo(
-  b: Borrador,
-  nivel: string | null,
-  modo: ModoFormas,
-): Borrador {
-  return enNivel(b, nivel, (formas) => ({ ...formas, modo }));
+export function cambiarModo(b: Borrador, modo: ModoFormas): Borrador {
+  return conFormas(b, (formas) => ({ ...formas, modo }));
 }
 
 export function cambiarForma(
@@ -210,42 +148,40 @@ export function cambiarForma(
   return enForma(b, formaId, (forma) => ({ ...forma, ...campos }));
 }
 
+/** El peso de una fila en la forma abierta o, sin formas, el de la fila. */
 export function cambiarPeso(
   b: Borrador,
   formaId: string,
-  elementoId: string,
+  filaId: string,
   peso: string,
 ): Borrador {
   return enForma(b, formaId, (forma) => ({
     ...forma,
-    pesos: { ...forma.pesos, [elementoId]: peso },
+    pesos: { ...forma.pesos, [filaId]: peso },
   }));
 }
 
-/** Añade una condición, sobre el primer elemento del nivel para empezar. */
+/** Añade una condición, sobre el primer elemento para empezar. */
 export function anadirCondicion(
   b: Borrador,
   formaId: string,
   nuevoId: () => string,
 ): Borrador {
-  return enForma(b, formaId, (forma, elementos) => ({
+  const primero = idsDe(b.componentes)[0] ?? "";
+  return enForma(b, formaId, (forma) => ({
     ...forma,
     condiciones: [
       ...forma.condiciones,
-      { id: nuevoId(), elementoId: elementos[0]?.id ?? "", nota: "" },
+      { id: nuevoId(), elementoId: primero, nota: "" },
     ],
   }));
 }
 
-/** Aplica `f` a las condiciones de cada forma de cada nivel. */
 function enCadaForma(
   b: Borrador,
   f: (forma: FormaBorrador) => FormaBorrador,
 ): Borrador {
-  return enCadaNivel(
-    b,
-    (n) => n.formas && { ...n.formas, lista: n.formas.lista.map(f) },
-  );
+  return conFormas(b, (formas) => ({ ...formas, lista: formas.lista.map(f) }));
 }
 
 export function cambiarCondicion(
@@ -268,13 +204,16 @@ export function quitarCondicion(b: Borrador, condicionId: string): Borrador {
   }));
 }
 
-/** Al quitar un elemento, desaparece también de los pesos y las condiciones. */
-export function olvidarElemento(b: Borrador, elementoId: string): Borrador {
+/**
+ * Al quitar una fila, desaparece también de los pesos y las condiciones de
+ * las formas (con un bloque, también lo que tenía dentro: `ids`).
+ */
+export function olvidarFilas(b: Borrador, ids: ReadonlySet<string>): Borrador {
   return enCadaForma(b, (forma) => ({
     ...forma,
     pesos: Object.fromEntries(
-      Object.entries(forma.pesos).filter(([id]) => id !== elementoId),
+      Object.entries(forma.pesos).filter(([id]) => !ids.has(id)),
     ),
-    condiciones: forma.condiciones.filter((c) => c.elementoId !== elementoId),
+    condiciones: forma.condiciones.filter((c) => !ids.has(c.elementoId)),
   }));
 }

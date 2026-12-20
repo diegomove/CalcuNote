@@ -8,23 +8,91 @@ export type Regla = {
 };
 
 /**
- * Pesos y mínimos de los hijos de un nivel. Sin opción, los del propio hijo;
- * con opción, los de la opción. Un hijo que pesa 0 no cuenta: ni aporta, ni
- * tiene mínimo, ni deja su nivel pendiente, ni pide nota.
+ * Lo que la opción aplicada en un nivel fija más abajo (ADR-0013 §7): una
+ * opción puede dar peso, mínimo o condición a cualquier componente de su
+ * subárbol, no solo a sus hijos. Así una forma de evaluar de la asignatura
+ * entera cambia también los pesos de dentro de un bloque.
+ */
+export type Herencia = {
+  pesos: ReadonlyMap<string, number>;
+  /** null = sin mínimo en esa opción. */
+  minimos: ReadonlyMap<string, number | null>;
+  /** Solo al resolver la nota necesaria, donde las condiciones son mínimos. */
+  condiciones: Condiciones;
+};
+
+export const SIN_HERENCIA: Herencia = {
+  pesos: new Map(),
+  minimos: new Map(),
+  condiciones: new Map(),
+};
+
+/**
+ * La herencia para los niveles de debajo de uno en el que se aplica `opcion`.
+ * Un número que es condición no pasa como mínimo. Con `conCondiciones`, las
+ * condiciones pasan también, para resolver la nota necesaria.
+ */
+export function heredar(
+  herencia: Herencia,
+  opcion: Opcion | undefined,
+  condiciones: Condiciones,
+  { conCondiciones = false } = {},
+): Herencia {
+  if (!opcion) return herencia;
+  return {
+    pesos: new Map([...herencia.pesos, ...Object.entries(opcion.pesos)]),
+    minimos: new Map([
+      ...herencia.minimos,
+      ...Object.entries(opcion.minimos ?? {}).filter(
+        ([id]) => !condiciones.has(id),
+      ),
+    ]),
+    condiciones: conCondiciones
+      ? new Map([...herencia.condiciones, ...condiciones])
+      : herencia.condiciones,
+  };
+}
+
+/**
+ * Pesos y mínimos de los hijos de un nivel. Con opción propia, los de la
+ * opción (un hijo que no aparece pesa 0); si no, los heredados de una opción
+ * de más arriba y, a falta de ellos, los del propio hijo. Un hijo que pesa 0
+ * no cuenta: ni aporta, ni tiene mínimo, ni deja su nivel pendiente, ni pide
+ * nota.
  */
 export function reglasDelNivel(
   componentes: Componente[],
   opcion: Opcion | undefined,
   condiciones: Condiciones = new Map(),
+  herencia: Herencia = SIN_HERENCIA,
 ): Regla[] {
   return componentes.flatMap((c) => {
-    const peso = opcion ? (opcion.pesos[c.id] ?? 0) : c.peso;
+    const peso = opcion
+      ? (opcion.pesos[c.id] ?? 0)
+      : (herencia.pesos.get(c.id) ?? c.peso);
     if (peso === 0) return [];
-    // Un número que es condición no sobrescribe el mínimo del hijo.
-    const minimo =
-      opcion && !condiciones.has(c.id) ? minimoEnOpcion(c, opcion) : c.minimo;
-    return [{ componente: c, peso, minimo }];
+    return [
+      {
+        componente: c,
+        peso,
+        minimo: minimoDe(c, opcion, condiciones, herencia),
+      },
+    ];
   });
+}
+
+function minimoDe(
+  c: Componente,
+  opcion: Opcion | undefined,
+  condiciones: Condiciones,
+  herencia: Herencia,
+): number | undefined {
+  // Un número que es condición no sobrescribe el mínimo del hijo.
+  if (condiciones.has(c.id)) return c.minimo;
+  if (opcion) return minimoEnOpcion(c, opcion);
+  if (herencia.minimos.has(c.id))
+    return herencia.minimos.get(c.id) ?? undefined;
+  return c.minimo;
 }
 
 /** Por id de hijo, la nota que exige la condición de una opción «en orden». */
@@ -32,8 +100,8 @@ export type Condiciones = ReadonlyMap<string, number>;
 
 /**
  * Condiciones (el WHEN) de una opción en modo «en orden»: los mínimos con
- * número que pone la propia opción, sobre cualquier hijo de su nivel, pese o
- * no en ella. La última opción es el ELSE: no tiene condiciones, y sus mínimos
+ * número que pone la propia opción, sobre cualquier componente de su
+ * subárbol, pese o no en ella. La última opción es el ELSE: no tiene condiciones, y sus mínimos
  * son mínimos normales. En los otros modos tampoco hay condiciones.
  */
 export function condicionesDe(
@@ -161,17 +229,26 @@ export function resolver(
   evaluacion: OpcionesEvaluacion | undefined,
   bloqueId: string | null,
   elecciones: Elecciones,
+  herencia: Herencia = SIN_HERENCIA,
 ): Componente[] {
   const [opcion] = candidatas(evaluacion, elecciones.get(bloqueId));
-  const condiciones = condicionesDe(evaluacion, opcion);
-  const reglas = reglasDelNivel(componentes, opcion, condiciones);
+  const propias = condicionesDe(evaluacion, opcion);
+  const reglas = reglasDelNivel(componentes, opcion, propias, herencia);
+  const abajo = heredar(herencia, opcion, propias, { conCondiciones: true });
   // Para ir por esta rama hay que cumplir sus condiciones: cuentan como un
-  // mínimo más, también en los hijos que no pesan en ella (con peso 0).
+  // mínimo más, también en los componentes que no pesan en ella (con peso 0),
+  // y en los bloques que no pesan pero tienen dentro alguna condición.
   return componentes
     .flatMap((componente): Regla[] => {
       const regla = reglas.find((r) => r.componente === componente);
-      const condicion = condiciones.get(componente.id);
-      if (condicion === undefined) return regla ? [regla] : [];
+      const condicion =
+        propias.get(componente.id) ?? herencia.condiciones.get(componente.id);
+      if (condicion === undefined) {
+        if (regla) return [regla];
+        return contieneAlguna(componente, abajo.condiciones)
+          ? [{ componente, peso: 0, minimo: undefined }]
+          : [];
+      }
       return [
         {
           componente,
@@ -192,8 +269,22 @@ export function resolver(
               componente.evaluacion,
               componente.id,
               elecciones,
+              abajo,
             ),
           }
         : { ...componente, peso, minimo },
     );
+}
+
+/** true si algún componente por debajo de `componente` tiene condición. */
+function contieneAlguna(
+  componente: Componente,
+  condiciones: Condiciones,
+): boolean {
+  return (
+    "hijos" in componente &&
+    componente.hijos.some(
+      (h) => condiciones.has(h.id) || contieneAlguna(h, condiciones),
+    )
+  );
 }

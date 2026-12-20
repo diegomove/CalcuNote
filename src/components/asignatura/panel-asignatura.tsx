@@ -17,9 +17,11 @@ import {
 import {
   conElegida,
   conNota,
+  heredadosBajo,
   hojasConPeso,
   nombresPorId,
   pesoEnNivel,
+  type Heredados,
 } from "./arbol";
 import { Tira, type TrozoTira } from "./tira";
 
@@ -212,6 +214,8 @@ type PropsNivel = {
   elegirForma: (bloqueId: string | null, opcionId: string) => void;
   t: Traducir;
   profundidad?: number;
+  /** Pesos que fija la forma aplicada más arriba. */
+  heredados?: Heredados;
 };
 
 /** Un nivel del árbol: cada bloque con su nombre y peso, y una fila por hoja. */
@@ -220,10 +224,18 @@ function Nivel({
   evaluacion,
   bloqueId,
   profundidad = 0,
+  heredados = new Map(),
   ...comun
 }: PropsNivel) {
+  const abajo = heredadosBajo(evaluacion, bloqueId, comun.aplicadas, heredados);
   return componentes.map((c) => {
-    const peso = pesoEnNivel(c, evaluacion, bloqueId, comun.aplicadas);
+    const peso = pesoEnNivel(
+      c,
+      evaluacion,
+      bloqueId,
+      comun.aplicadas,
+      heredados,
+    );
     const sangria = profundidad > 0 ? "pl-4" : "";
     if ("hijos" in c) {
       return (
@@ -239,6 +251,7 @@ function Nivel({
             evaluacion={c.evaluacion}
             bloqueId={c.id}
             profundidad={profundidad + 1}
+            heredados={abajo}
             {...comun}
           />
           <SelectorForma
