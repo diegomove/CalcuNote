@@ -60,16 +60,17 @@ export function GraficoMedias({
                   return (
                     <li
                       key={`${i}-${s.nombre}`}
-                      // Al tocarla recibe el foco (y enseña su nombre), pero
-                      // no entra en el recorrido del tabulador: para los
-                      // lectores de pantalla está la tabla de debajo.
-                      tabIndex={-1}
-                      className="group relative h-full min-w-0 flex-1 outline-none"
+                      className="relative h-full min-w-0 flex-1"
                     >
                       {/* Columna y valor, medidos sobre la zona del gráfico. */}
                       {valor !== null && (
+                        // Solo la barra cuenta: el ratón encima o un toque
+                        // (recibe el foco, pero no entra en el recorrido
+                        // del tabulador: para los lectores de pantalla está
+                        // la tabla de debajo) enseñan la etiqueta.
                         <span
-                          className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-12 rounded-t-[4px] bg-evaluado transition-opacity duration-(--duracion-rapida) group-hover:opacity-80"
+                          tabIndex={-1}
+                          className="peer absolute inset-x-0 bottom-0 mx-auto w-full max-w-12 rounded-t-[4px] bg-evaluado transition-opacity duration-(--duracion-rapida) outline-none hover:opacity-80 focus:opacity-80"
                           style={{ height: `${Math.max(alto(valor), 0.5)}%` }}
                         />
                       )}
@@ -81,21 +82,25 @@ export function GraficoMedias({
                       >
                         {valor === null ? "—" : fmt(valor)}
                       </span>
-                      {/* Al pasar el ratón o tocar: nombre completo y media. */}
-                      <span
-                        className={unir(
-                          "pointer-events-none absolute bottom-full z-10 mb-1 hidden rounded-control bg-texto px-2 py-1 text-sm whitespace-nowrap text-panel group-hover:block group-focus:block",
-                          // En los extremos, hacia dentro: que no se salga.
-                          i === 0
-                            ? "left-0"
-                            : i === semestres.length - 1
-                              ? "right-0"
-                              : "left-1/2 -translate-x-1/2",
-                        )}
-                      >
-                        {s.nombre}:{" "}
-                        {valor === null ? t("sinNotas") : fmt(valor)}
-                      </span>
+                      {/* Encima de la barra: nombre completo y media. */}
+                      {valor !== null && (
+                        <span
+                          style={{
+                            bottom: `calc(${Math.max(alto(valor), 0)}% + 0.25rem)`,
+                          }}
+                          className={unir(
+                            "pointer-events-none absolute z-10 hidden rounded-control bg-texto px-2 py-1 text-sm whitespace-nowrap text-panel peer-hover:block peer-focus:block",
+                            // En los extremos, hacia dentro: que no se salga.
+                            i === 0
+                              ? "left-0"
+                              : i === semestres.length - 1
+                                ? "right-0"
+                                : "left-1/2 -translate-x-1/2",
+                          )}
+                        >
+                          {s.nombre}: {fmt(valor)}
+                        </span>
+                      )}
                     </li>
                   );
                 })}

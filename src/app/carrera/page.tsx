@@ -144,7 +144,10 @@ function Seccion({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-panel border border-linea bg-panel px-4.5 py-4">
+    <section
+      aria-label={titulo}
+      className="rounded-panel border border-linea bg-panel px-4.5 py-4"
+    >
       <h2 className="text-md font-bold">{titulo}</h2>
       <div className="mt-3">{children}</div>
     </section>

@@ -76,3 +76,25 @@ test("sin asignaturas, Mi carrera invita a crearlas", async ({ page }) => {
   await page.getByRole("link", { name: "Ir a tus semestres" }).click();
   await expect(page).toHaveURL("/");
 });
+
+test("la etiqueta de una columna solo sale con el ratón sobre la barra", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "En el móvil se toca la barra.");
+  await semestreCon(page, "Único", [["Álgebra", "4"]]);
+  await page.goto("/carrera");
+  const columna = page
+    .getByRole("region", { name: "Media por semestre" })
+    // El dibujo está oculto a los lectores de pantalla (tienen la tabla).
+    .locator("li");
+  const etiqueta = page.getByText("Único: 4,00");
+  await columna.scrollIntoViewIfNeeded();
+  const caja = await columna.boundingBox();
+  if (!caja) throw new Error("Sin columna");
+  // Encima de la barra (un 4 sobre 10): hueco, sin etiqueta.
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + 5);
+  await expect(etiqueta).toBeHidden();
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height - 5);
+  await expect(etiqueta).toBeVisible();
+});
