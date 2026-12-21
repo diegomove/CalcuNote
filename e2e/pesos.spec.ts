@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 async function entrarEnSemestreNuevo(page: Page) {
   await page.goto("/");
+  await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill("3er cuatrimestre");
   await page.getByRole("button", { name: "Crear semestre" }).click();
   await page.getByRole("link", { name: /3er cuatrimestre/ }).click();

@@ -5,11 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { EditorAsignatura } from "@/components/asignatura/editor-asignatura";
-import {
-  BotonAnadirAsignatura,
-  PanelGuardado,
-} from "@/components/asignatura/panel-guardado";
-import type { Asignatura } from "@/domain";
+import { AsignaturasSemestre } from "@/components/semestres/asignaturas-semestre";
 import { obtenerSemestre } from "@/server/semestres/consultas";
 
 export async function generateMetadata({
@@ -17,20 +13,6 @@ export async function generateMetadata({
 }: PageProps<"/semestres/[id]">): Promise<Metadata> {
   const semestre = await obtenerSemestre((await params).id);
   return { title: semestre ? `${semestre.nombre} · CalcuNote` : "CalcuNote" };
-}
-
-/**
- * La estructura sin las notas: si cambia (al editar la evaluación), el panel
- * se vuelve a montar con los datos nuevos; si solo cambian notas, no.
- */
-function firma(a: Asignatura): string {
-  // Toda la asignatura (también el bonus, la escala, el objetivo…), sin las
-  // notas (también la del bonus) ni la forma elegida, que se cambian desde
-  // el propio panel: si entraran, cada cambio volvería a montarlo (y lo
-  // cerraría).
-  return JSON.stringify(a, (clave, valor: unknown) =>
-    clave === "nota" || clave === "elegida" ? undefined : valor,
-  );
 }
 
 /** Un semestre: sus asignaturas en paneles y el editor para añadir más. */
@@ -63,18 +45,7 @@ export default async function PaginaSemestre({
         <p className="mt-2 text-md text-texto-suave">{t("vacio")}</p>
       )}
 
-      <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] items-start gap-x-5 gap-y-6">
-        {semestre.asignaturas.map((a) => (
-          <PanelGuardado
-            key={`${a.id}:${firma(a.asignatura)}`}
-            id={a.id}
-            nombre={a.nombre}
-            codigo={a.codigo}
-            asignatura={a.asignatura}
-          />
-        ))}
-        <BotonAnadirAsignatura />
-      </div>
+      <AsignaturasSemestre asignaturas={semestre.asignaturas} />
 
       {/* El editor lee ?editar= de la dirección (useSearchParams). */}
       <Suspense>
