@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { esquemaCarrera } from "@/domain";
 
-import { crearClienteSupabase } from "../supabase";
+import { asegurarUsuario, crearClienteSupabase } from "../supabase";
 
 export type EstadoCarrera = {
   /** La carrera guardada: el formulario lo usa para cerrarse (y navegar). */
@@ -28,11 +28,7 @@ export async function crearCarrera(
   if (!datos.success) return { error: "nombre", nombre };
 
   const supabase = await crearClienteSupabase();
-  const { data: sesion } = await supabase.auth.getClaims();
-  if (!sesion?.claims) {
-    const { error } = await supabase.auth.signInAnonymously();
-    if (error) return { error: "guardar", nombre };
-  }
+  if (!(await asegurarUsuario(supabase))) return { error: "guardar", nombre };
   const { data, error } = await supabase
     .from("carreras")
     .insert({ nombre: datos.data.nombre })

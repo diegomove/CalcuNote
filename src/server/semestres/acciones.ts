@@ -5,7 +5,7 @@ import * as z from "zod";
 
 import { esquemaSemestre } from "@/domain";
 
-import { crearClienteSupabase } from "../supabase";
+import { asegurarUsuario, crearClienteSupabase } from "../supabase";
 import type { TablesInsert } from "../tipos-bd";
 
 export type EstadoCrearSemestre = {
@@ -33,11 +33,7 @@ export async function crearSemestre(
   if (invalido) return invalido;
 
   const supabase = await crearClienteSupabase();
-  const { data: sesion } = await supabase.auth.getClaims();
-  if (!sesion?.claims) {
-    const { error } = await supabase.auth.signInAnonymously();
-    if (error) return fallo(previo, valores);
-  }
+  if (!(await asegurarUsuario(supabase))) return fallo(previo, valores);
 
   const carreraId = leerCarrera(formulario);
   // Sin carrera elegida, el trigger de la base de datos le pone la que toca
