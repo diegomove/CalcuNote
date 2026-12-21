@@ -45,7 +45,7 @@ test("cambiar la escala con notas pide confirmación y las pasa en proporción",
   const asignatura = panel(page, "Termodinámica");
   const nota = asignatura.getByRole("heading", { level: 2 });
   await expect(asignatura.getByText("4,5 ECTS")).toBeVisible();
-  await asignatura.getByRole("button", { name: /Termodinámica/ }).click();
+  await asignatura.getByRole("button", { name: /^Termodinámica/ }).click();
   await asignatura.getByLabel("Examen").fill("6");
   await expect(nota).toContainText("6,00");
 
@@ -85,7 +85,7 @@ test("la nota objetivo cambia la nota necesaria, y la escala personalizada se va
   await entrarEnSemestreNuevo(page);
   await crear(page, "Mecánica");
   const asignatura = panel(page, "Mecánica");
-  await asignatura.getByRole("button", { name: /Mecánica/ }).click();
+  await asignatura.getByRole("button", { name: /^Mecánica/ }).click();
   // Sin objetivo, aprobar: pide un 5.
   await expect(asignatura.getByLabel("Examen")).toHaveAttribute(
     "placeholder",

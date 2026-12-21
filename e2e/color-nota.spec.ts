@@ -20,7 +20,7 @@ test("la nota sale en verde si ya no se puede suspender y en rojo si ya no se pu
   await expect(editor).toBeHidden();
 
   const panel = page.getByRole("article").filter({ hasText: "Álgebra" });
-  const boton = panel.getByRole("button", { name: /Álgebra/ });
+  const boton = panel.getByRole("button", { name: /^Álgebra/ });
   const nota = boton.locator(":scope > span").last();
   const color = (variable: string) =>
     page.evaluate((v) => {

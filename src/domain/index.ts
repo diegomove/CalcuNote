@@ -51,3 +51,4 @@ export type {
   ResultadoAsignatura,
 } from "./tipos";
 export { sinAprobar, vaciarNotas } from "./repetir";
+export { posicionEntre, reordenar } from "./posicion";

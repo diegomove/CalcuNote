@@ -54,7 +54,7 @@ test("bonus sobre la nota final, solo si ya apruebas sin él", async ({
 
   const quimica = panel(page, "Química");
   const nota = quimica.getByRole("heading", { level: 2 });
-  await quimica.getByRole("button", { name: /Química/ }).click();
+  await quimica.getByRole("button", { name: /^Química/ }).click();
   await expect(quimica.getByText("bonus +10 %")).toBeVisible();
   await quimica.getByLabel("Exámenes").fill("4,6");
   await quimica.getByLabel("Laboratorio").fill("10");
@@ -75,7 +75,7 @@ test("bonus sobre la nota final, solo si ya apruebas sin él", async ({
   await edicion.getByRole("button", { name: "Guardar" }).click();
   await expect(edicion).toBeHidden();
   await expect(nota).toContainText("5,06");
-  await quimica.getByRole("button", { name: /Química/ }).click();
+  await quimica.getByRole("button", { name: /^Química/ }).click();
   await quimica.getByLabel("Exámenes").fill("6");
   await expect(nota).toContainText("6,60");
 
@@ -119,7 +119,7 @@ test("bonus sobre un bloque, con la nota necesaria en el bonus", async ({
   await expect(editor).toBeHidden();
 
   const fisica = panel(page, "Física IV");
-  await fisica.getByRole("button", { name: /Física IV/ }).click();
+  await fisica.getByRole("button", { name: /^Física IV/ }).click();
   await fisica.getByLabel("Prácticas").fill("4");
   await fisica.getByLabel("Examen").fill("5,5");
   // 2 + 0,5·5,5·(1 + lab/100) ≥ 5 → lab ≥ 9,09…: se pide 9,10.

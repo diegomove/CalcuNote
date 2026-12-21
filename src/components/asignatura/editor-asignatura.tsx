@@ -6,7 +6,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Boton, Campo, unir } from "@/components/ui";
 import { escalasPredefinidas, type Asignatura, type Escala } from "@/domain";
-import { guardarAsignatura } from "@/server/asignaturas/acciones";
+import {
+  borrarAsignatura,
+  guardarAsignatura,
+} from "@/server/asignaturas/acciones";
 
 import {
   aAsignatura,
@@ -175,6 +178,10 @@ function Formulario({
       return quedan;
     });
   const [guardando, empezar] = useTransition();
+  // Eliminar: la confirmación sale en el pie, en lugar de los botones.
+  const [eliminando, setEliminando] = useState(false);
+  const [falloAlBorrar, setFalloAlBorrar] = useState(false);
+  const [borrando, empezarBorrado] = useTransition();
   // Mínimos: ocultos salvo que ya se usen.
   const [avanzadas, setAvanzadas] = useState(
     () =>
@@ -665,14 +672,68 @@ function Formulario({
                 : t("errores.resumen")}
           </p>
         )}
-        <div className="flex gap-3">
-          <Boton type="submit" disabled={guardando}>
-            {guardando ? t("guardando") : t("guardar")}
-          </Boton>
-          <Boton variante="secundario" onClick={alTerminar}>
-            {t("cancelar")}
-          </Boton>
-        </div>
+        {eliminando && original ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-md">
+              <strong>
+                {t("confirmarEliminar", { nombre: original.nombre })}
+              </strong>{" "}
+              <span className="text-texto-suave">
+                {t("confirmarEliminarTexto")}
+              </span>
+            </p>
+            {falloAlBorrar && (
+              <p role="alert" className="text-md text-alerta">
+                {t("errores.borrar")}
+              </p>
+            )}
+            <div className="flex gap-3">
+              <Boton
+                variante="peligro"
+                disabled={borrando}
+                onClick={() =>
+                  empezarBorrado(async () => {
+                    const { ok } = await borrarAsignatura(
+                      semestreId,
+                      original.id,
+                    );
+                    if (ok) alTerminar();
+                    else setFalloAlBorrar(true);
+                  })
+                }
+              >
+                {borrando ? t("eliminando") : t("eliminar")}
+              </Boton>
+              <Boton
+                variante="secundario"
+                onClick={() => {
+                  setEliminando(false);
+                  setFalloAlBorrar(false);
+                }}
+              >
+                {t("cancelar")}
+              </Boton>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3">
+            <Boton type="submit" disabled={guardando}>
+              {guardando ? t("guardando") : t("guardar")}
+            </Boton>
+            <Boton variante="secundario" onClick={alTerminar}>
+              {t("cancelar")}
+            </Boton>
+            {original && (
+              <button
+                type="button"
+                onClick={() => setEliminando(true)}
+                className="ml-auto inline-flex min-h-11 items-center text-md font-semibold text-alerta underline-offset-4 hover:underline"
+              >
+                {t("eliminarAsignatura")}
+              </button>
+            )}
+          </div>
+        )}
       </footer>
     </form>
   );

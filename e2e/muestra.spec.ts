@@ -11,7 +11,7 @@ test.describe("página de muestra", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Primer cuatrimestre" }),
     ).toBeVisible();
-    const calculo = page.getByRole("button", { name: /Cálculo I/ });
+    const calculo = page.getByRole("button", { name: /^Cálculo I/ });
     await expect(calculo).toContainText("4,08");
     await expect(calculo).toHaveAttribute("aria-expanded", "true");
   });
@@ -19,14 +19,14 @@ test.describe("página de muestra", () => {
   test("un hueco muestra la nota necesaria y escribir una nota recalcula", async ({
     page,
   }) => {
-    await page.getByRole("button", { name: /Física I/ }).click();
+    await page.getByRole("button", { name: /^Física I/ }).click();
     const examen = page.getByLabel("Examen mín. 5");
     await expect(examen).toHaveAccessibleDescription(
       "Necesitas al menos un 5,00",
     );
 
     await examen.fill("6,5");
-    await expect(page.getByRole("button", { name: /Física I/ })).toContainText(
+    await expect(page.getByRole("button", { name: /^Física I/ })).toContainText(
       "7,00",
     );
   });

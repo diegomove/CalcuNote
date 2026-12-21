@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { FilaSemestre } from "@/components/semestres/fila-semestre";
+import { ListaSemestres } from "@/components/semestres/lista-semestres";
 import { NuevoSemestre } from "@/components/semestres/formulario-semestre";
 import { EnlaceBoton } from "@/components/ui";
 import { carreraActual } from "@/domain";
@@ -35,11 +35,7 @@ export default async function Inicio() {
     : [];
 
   const lista = (de: typeof semestres, nombre: string) => (
-    <ul className="border-t border-linea" aria-label={nombre}>
-      {de.map((s) => (
-        <FilaSemestre key={s.id} semestre={s} carreras={opciones} />
-      ))}
-    </ul>
+    <ListaSemestres semestres={de} carreras={opciones} etiqueta={nombre} />
   );
 
   return (

@@ -19,9 +19,9 @@ async function asignatura(page: Page, nombre: string, nota: string) {
   await expect(editor).toBeHidden();
   if (!nota) return;
   const panel = page.getByRole("article").filter({ hasText: nombre });
-  await panel.getByRole("button", { name: new RegExp(nombre) }).click();
+  await panel.getByRole("button", { name: new RegExp(`^${nombre}`) }).click();
   await panel.getByLabel("Examen").fill(nota);
-  await panel.getByRole("button", { name: new RegExp(nombre) }).click();
+  await panel.getByRole("button", { name: new RegExp(`^${nombre}`) }).click();
 }
 
 test("al crear un semestre se traen las suspendidas, sin notas", async ({
@@ -62,7 +62,7 @@ test("al crear un semestre se traen las suspendidas, sin notas", async ({
   await expect(paneles.nth(1)).toContainText("Cálculo");
   // Sin notas: el examen está vacío.
   const fisica = paneles.filter({ hasText: "Física" });
-  await fisica.getByRole("button", { name: /Física/ }).click();
+  await fisica.getByRole("button", { name: /^Física/ }).click();
   await expect(fisica.getByLabel("Examen")).toHaveValue("");
 
   // Mi carrera las cuenta como repeticiones.

@@ -132,7 +132,8 @@
       "escalaMax": "Tiene que ser mayor que el mínimo.",
       "escalaAprobado": "Tiene que ser mayor que el mínimo y no pasar del máximo.",
       "decimales": "Escribe 0, 1, 2 o 3.",
-      "ects": "Escribe un número mayor que 0."
+      "ects": "Escribe un número mayor que 0.",
+      "borrar": "No se ha podido eliminar la asignatura. Inténtalo de nuevo."
     },
     "anadirElementoABloque": "Añadir elemento al bloque",
     "mostrarAvanzadas": "Mostrar opciones avanzadas",
@@ -218,7 +219,12 @@
       "confirmarTexto": "Esta asignatura ya tiene notas. Al guardar pasarán de la escala {de} a la {a} en proporción: un {nota} pasará a ser un {convertida}.",
       "confirmar": "Cambiar la escala",
       "cancelar": "Cancelar"
-    }
+    },
+    "eliminarAsignatura": "Eliminar asignatura",
+    "confirmarEliminar": "¿Eliminar «{nombre}»?",
+    "confirmarEliminarTexto": "Se borran también sus notas. No se puede deshacer.",
+    "eliminar": "Eliminar",
+    "eliminando": "Eliminando…"
   },
   "Carrera": {
     "titulo": "Mi carrera",
@@ -284,5 +290,13 @@
       "guardar": "No se ha podido guardar la carrera. Inténtalo de nuevo.",
       "borrar": "No se ha podido eliminar la carrera. Inténtalo de nuevo."
     }
+  },
+  "Ordenar": {
+    "mover": "Mover {nombre}",
+    "instrucciones": "Para mover, pulsa Espacio o Intro, usa las flechas y vuelve a pulsar Espacio o Intro para soltar. Escape cancela.",
+    "cogido": "Has cogido {nombre}, en la posición {posicion} de {total}.",
+    "encima": "{nombre} pasaría a la posición {posicion} de {total}.",
+    "soltado": "{nombre} queda en la posición {posicion} de {total}.",
+    "cancelado": "{nombre} vuelve a su sitio."
   }
 }

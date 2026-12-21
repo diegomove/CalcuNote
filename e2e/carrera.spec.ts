@@ -25,7 +25,9 @@ async function semestreCon(
     await editor.getByRole("button", { name: "Guardar" }).click();
     await expect(editor).toBeHidden();
     const panel = page.getByRole("article").filter({ hasText: asignatura });
-    await panel.getByRole("button", { name: new RegExp(asignatura) }).click();
+    await panel
+      .getByRole("button", { name: new RegExp(`^${asignatura}`) })
+      .click();
     await panel.getByLabel("Examen").fill(nota);
   }
   // Que el autoguardado termine antes de salir.
