@@ -46,9 +46,19 @@
     "errores": {
       "nombre": "Escribe un nombre de hasta 80 caracteres.",
       "cursoAcademico": "Escribe como mucho 20 caracteres.",
-      "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo."
+      "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo.",
+      "borrar": "No se ha podido eliminar el semestre. Inténtalo de nuevo."
     },
-    "cancelar": "Cancelar"
+    "cancelar": "Cancelar",
+    "editar": "Editar semestre",
+    "editarDe": "Editar {nombre}",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "eliminarSemestre": "Eliminar semestre",
+    "confirmarTitulo": "¿Eliminar «{nombre}»?",
+    "confirmarTexto": "{asignaturas, plural, =0 {No tiene asignaturas.} one {Se borrará también su asignatura, con sus notas.} other {Se borrarán también sus # asignaturas, con sus notas.}} No se puede deshacer.",
+    "eliminar": "Eliminar",
+    "eliminando": "Eliminando…"
   },
   "Error": {
     "titulo": "No se ha podido cargar la página",

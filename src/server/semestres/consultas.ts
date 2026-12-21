@@ -12,19 +12,22 @@ export type Semestre = {
   cursoAcademico: string | null;
 };
 
+/** Un semestre de la lista, con cuántas asignaturas tiene (para avisar al borrarlo). */
+export type SemestreDeLista = Semestre & { asignaturas: number };
+
 /**
  * Semestres del usuario por orden de creación. Sin sesión, ninguno: quien
  * todavía no ha guardado nada no tiene cuenta (ADR-0002). RLS se encarga de
  * que solo lleguen los suyos.
  */
-export async function listarSemestres(): Promise<Semestre[]> {
+export async function listarSemestres(): Promise<SemestreDeLista[]> {
   const supabase = await crearClienteSupabase();
   const { data: sesion } = await supabase.auth.getClaims();
   if (!sesion?.claims) return [];
 
   const { data, error } = await supabase
     .from("semestres")
-    .select("id, nombre, curso_academico")
+    .select("id, nombre, curso_academico, asignaturas (count)")
     .order("creado_en");
   if (error)
     throw new Error(`No se pudieron leer los semestres: ${error.message}`);
@@ -33,6 +36,7 @@ export async function listarSemestres(): Promise<Semestre[]> {
     id: s.id,
     nombre: s.nombre,
     cursoAcademico: s.curso_academico,
+    asignaturas: s.asignaturas[0]?.count ?? 0,
   }));
 }
 

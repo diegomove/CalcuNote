@@ -5,6 +5,8 @@ import { unir } from "./unir";
 const variantes = {
   primario: "bg-accion text-sobre-accion hover:bg-accion-activa",
   secundario: "border border-borde-control text-texto hover:bg-hover",
+  /** Para lo que no se puede deshacer, como eliminar. */
+  peligro: "bg-alerta text-sobre-accion hover:bg-alerta/90",
   /** Para añadir algo nuevo: borde punteado, como un hueco por rellenar. */
   anadir:
     "border border-dashed border-borde-control text-texto-suave hover:border-texto hover:text-texto",
