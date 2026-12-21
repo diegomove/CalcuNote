@@ -32,7 +32,14 @@
     "formaSi": "{forma}, si {condiciones}",
     "condicion": "{elemento} ≥ {nota}",
     "bonusHasta": "bonus +{porcentaje} %",
-    "ects": "{ects} ECTS"
+    "ects": "{ects} ECTS",
+    "conflicto": {
+      "texto": "«{elemento}» se guardó en otro sitio con {suyo}; aquí pusiste {mio}.",
+      "textoForma": "La forma de evaluar se cambió en otro sitio a «{suyo}»; aquí elegiste «{mio}».",
+      "usar": "Usar {valor}",
+      "mantener": "Mantener {valor}",
+      "vacia": "sin nota"
+    }
   },
   "Semestres": {
     "titulo": "Tus semestres",
@@ -224,7 +231,13 @@
     "confirmarEliminar": "¿Eliminar «{nombre}»?",
     "confirmarEliminarTexto": "Se borran también sus notas. No se puede deshacer.",
     "eliminar": "Eliminar",
-    "eliminando": "Eliminando…"
+    "eliminando": "Eliminando…",
+    "conflicto": {
+      "titulo": "Esta asignatura ha cambiado en otro sitio.",
+      "texto": "Se guardó otra versión mientras la editabas. Lo que has escrito sigue aquí.",
+      "guardarMia": "Guardar la mía",
+      "verGuardada": "Ver la guardada"
+    }
   },
   "Carrera": {
     "titulo": "Mi carrera",

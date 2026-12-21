@@ -29,3 +29,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0014](0014-tipografia-chivo-y-chivo-mono.md)                     | Tipografía: Chivo y Chivo Mono                                    | Aceptado                   |
 | [0015](0015-paneles-de-asignatura-y-paleta-grafito.md)            | Paneles de asignatura y paleta Grafito                            | Aceptado                   |
 | [0016](0016-editor-en-ventana-y-autoguardado-de-notas.md)         | Editor de asignatura en ventana emergente y autoguardado de notas | Aceptado                   |
+| [0018](0018-bloqueo-optimista.md)                                 | Bloqueo optimista: notas que se juntan y estructura que avisa     | Aceptado                   |

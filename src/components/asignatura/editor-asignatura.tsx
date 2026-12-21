@@ -5,7 +5,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { Boton, Campo, unir } from "@/components/ui";
-import { escalasPredefinidas, type Asignatura, type Escala } from "@/domain";
+import {
+  type Asignatura,
+  type Escala,
+  escalasPredefinidas,
+  firmaEstructura,
+} from "@/domain";
 import {
   borrarAsignatura,
   guardarAsignatura,
@@ -66,6 +71,8 @@ export type AsignaturaEditable = {
   nombre: string;
   codigo: string | null;
   asignatura: Asignatura;
+  /** La versión leída: si al guardar ya es otra, puede haber conflicto. */
+  version?: number;
 };
 
 const PARAMETRO = "editar";
@@ -178,6 +185,10 @@ function Formulario({
       return quedan;
     });
   const [guardando, empezar] = useTransition();
+  // La estructura se cambió en otro sitio mientras se editaba aquí: lo
+  // escrito se queda en el editor hasta que se elija (issue #10).
+  const [enConflicto, setEnConflicto] = useState<Guardable | null>(null);
+  const router = useRouter();
   // Eliminar: la confirmación sale en el pie, en lugar de los botones.
   const [eliminando, setEliminando] = useState(false);
   const [falloAlBorrar, setFalloAlBorrar] = useState(false);
@@ -257,7 +268,7 @@ function Formulario({
 
   // El servidor pide confirmar un cambio de escala si hay notas: él sabe
   // cuáles hay de verdad (el editor puede tener una copia vieja).
-  const enviar = (r: Guardable, confirmarEscala: boolean) => {
+  const enviar = (r: Guardable, confirmarEscala: boolean, forzar = false) => {
     empezar(async () => {
       const resultado = await guardarAsignatura({
         semestreId,
@@ -266,10 +277,22 @@ function Formulario({
         codigo: r.codigo,
         estructura: r.asignatura,
         confirmarEscala,
+        // Bloqueo optimista (issue #10): lo que se abrió, para saber si la
+        // estructura ha cambiado en otro sitio desde entonces.
+        ...(original && {
+          version: original.version,
+          firma: firmaEstructura(
+            original.nombre,
+            original.codigo,
+            original.asignatura,
+          ),
+        }),
+        forzar,
       });
       if (resultado.ok) alTerminar();
       else if (resultado.confirmarEscala)
         setConfirmando({ r, de: resultado.confirmarEscala.de });
+      else if (resultado.conflicto) setEnConflicto(r);
       else setErrores({ general: "guardar" });
     });
   };
@@ -672,7 +695,35 @@ function Formulario({
                 : t("errores.resumen")}
           </p>
         )}
-        {eliminando && original ? (
+        {enConflicto ? (
+          <div role="alert" className="flex flex-col gap-3">
+            <p className="text-md">
+              <strong>{t("conflicto.titulo")}</strong>{" "}
+              <span className="text-texto-suave">{t("conflicto.texto")}</span>
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Boton
+                disabled={guardando}
+                onClick={() => {
+                  const r = enConflicto;
+                  setEnConflicto(null);
+                  enviar(r, false, true);
+                }}
+              >
+                {t("conflicto.guardarMia")}
+              </Boton>
+              <Boton
+                variante="secundario"
+                onClick={() => {
+                  alTerminar();
+                  router.refresh();
+                }}
+              >
+                {t("conflicto.verGuardada")}
+              </Boton>
+            </div>
+          </div>
+        ) : eliminando && original ? (
           <div className="flex flex-col gap-3">
             <p className="text-md">
               <strong>

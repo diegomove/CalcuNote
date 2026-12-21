@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import type { Asignatura } from "@/domain";
 
 import { asignatura } from "./datos-prueba";
-import { conNotasDe } from "./notas";
+import {
+  cambiosDelPanel,
+  combinarCambios,
+  conNotasDe,
+  valoresDelPanel,
+} from "./notas";
 
 const guardada: Asignatura = asignatura(
   [
@@ -96,5 +101,96 @@ describe("guardar notas sin tocar la estructura", () => {
       evaluacion: { ...guardada.evaluacion!, elegida: "borrada" },
     };
     expect(conNotasDe(guardada, delPanel).evaluacion?.elegida).toBe("a");
+  });
+});
+
+describe("combinar las notas de dos sitios (issue #10)", () => {
+  const con = (cambios: Partial<Record<string, number | null>>) =>
+    conNotasDe(
+      guardada,
+      asignatura([
+        {
+          id: "practicas",
+          nombre: "P",
+          peso: 20,
+          nota: cambios.practicas ?? 7,
+        },
+        {
+          id: "examenes",
+          nombre: "E",
+          peso: 80,
+          hijos: [
+            {
+              id: "parcial",
+              nombre: "Pa",
+              peso: 40,
+              nota: cambios.parcial ?? null,
+            },
+            { id: "final", nombre: "F", peso: 60, nota: cambios.final ?? null },
+          ],
+        },
+      ]),
+    );
+
+  it("los valores del panel: notas, bonus y forma elegida", () => {
+    expect(valoresDelPanel(guardada)).toEqual({
+      practicas: 7,
+      parcial: null,
+      final: null,
+      lab: null,
+      "forma:": "a",
+    });
+  });
+
+  it("los cambios son solo lo que difiere, con su valor de antes", () => {
+    expect(
+      cambiosDelPanel(guardada, con({ parcial: 6, practicas: 8 })),
+    ).toEqual({
+      practicas: { de: 7, a: 8 },
+      parcial: { de: null, a: 6 },
+    });
+  });
+
+  it("los cambios de cada sitio se juntan", () => {
+    // En el otro sitio se guardó el final; aquí se cambia el parcial.
+    const enOtroSitio = con({ final: 9 });
+    const r = combinarCambios(enOtroSitio, { parcial: { de: null, a: 6 } });
+    expect(r.conflictos).toEqual([]);
+    expect(valoresDelPanel(r.asignatura)).toMatchObject({
+      parcial: 6,
+      final: 9,
+      practicas: 7,
+    });
+  });
+
+  it("la misma nota con el mismo valor no es un conflicto", () => {
+    const r = combinarCambios(con({ final: 9 }), { final: { de: null, a: 9 } });
+    expect(r.conflictos).toEqual([]);
+  });
+
+  it("la misma nota con otro valor es un conflicto: se queda la guardada", () => {
+    const r = combinarCambios(con({ final: 9 }), {
+      final: { de: null, a: 5 },
+      parcial: { de: null, a: 6 },
+    });
+    expect(r.conflictos).toEqual([{ clave: "final", mio: 5, suyo: 9 }]);
+    expect(valoresDelPanel(r.asignatura)).toMatchObject({
+      final: 9,
+      parcial: 6,
+    });
+  });
+
+  it("lo que ya no existe se ignora, también las claves heredadas", () => {
+    const r = combinarCambios(guardada, {
+      quitada: { de: null, a: 5 },
+      constructor: { de: null, a: 5 },
+      toString: { de: null, a: 5 },
+    });
+    expect(r).toEqual({ asignatura: guardada, conflictos: [] });
+  });
+
+  it("también la forma elegida", () => {
+    const r = combinarCambios(guardada, { "forma:": { de: "a", a: "b" } });
+    expect(r.asignatura.evaluacion?.elegida).toBe("b");
   });
 });

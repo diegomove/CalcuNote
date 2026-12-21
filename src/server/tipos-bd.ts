@@ -45,6 +45,7 @@ export type Database = {
           repite_de: string | null;
           semestre_id: string;
           usuario_id: string;
+          version: number;
         };
         ComputedFields: never;
         Insert: {
@@ -57,6 +58,7 @@ export type Database = {
           repite_de?: string | null;
           semestre_id: string;
           usuario_id?: string;
+          version?: number;
         };
         Update: {
           codigo?: string | null;
@@ -68,6 +70,7 @@ export type Database = {
           repite_de?: string | null;
           semestre_id?: string;
           usuario_id?: string;
+          version?: number;
         };
         Relationships: [
           {

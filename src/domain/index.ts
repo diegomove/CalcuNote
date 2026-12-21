@@ -21,7 +21,17 @@ export {
 export { escalasPredefinidas } from "./escalas-predefinidas";
 export { formatearNota } from "./formato";
 export { aOtraEscala, convertirNota } from "./cambio-escala";
-export { conNotasDe } from "./notas";
+export {
+  cambiosDelPanel,
+  combinarCambios,
+  conNotasDe,
+  conValores,
+  valoresDelPanel,
+  type Cambios,
+  type Conflicto,
+  type ValoresPanel,
+  type ValorPanel,
+} from "./notas";
 export {
   creditosConseguidos,
   desnormalizar,
@@ -50,5 +60,5 @@ export type {
   OpcionesEvaluacion,
   ResultadoAsignatura,
 } from "./tipos";
-export { sinAprobar, vaciarNotas } from "./repetir";
+export { firmaEstructura, sinAprobar, vaciarNotas } from "./repetir";
 export { posicionEntre, reordenar } from "./posicion";
