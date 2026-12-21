@@ -33,7 +33,11 @@ export default async function PaginaCarrera({
     typeof carrera === "string" ? carrera : undefined,
   );
   const e = estadisticasCarrera(
-    semestres.map((s) => ({ nombre: s.nombre, asignaturas: s.asignaturas })),
+    semestres.map((s) => ({
+      id: s.id,
+      nombre: s.nombre,
+      asignaturas: s.asignaturas,
+    })),
   );
   const vacia = semestres.every((s) => s.asignaturas.length === 0);
 

@@ -12,6 +12,8 @@ export type IntentoCarrera = {
 
 /** Un semestre, con sus asignaturas; la lista va en orden cronológico. */
 export type SemestreCarrera = {
+  /** Si lo trae, pasa tal cual a porSemestre (para enlazarlo). */
+  id?: string;
   nombre: string;
   asignaturas: IntentoCarrera[];
 };
@@ -46,7 +48,7 @@ export type EstadisticasCarrera = {
     sobresaliente: number;
   };
   /** Media de cada semestre, en 0–10. */
-  porSemestre: { nombre: string; media: number | null }[];
+  porSemestre: { id?: string; nombre: string; media: number | null }[];
   /** La escala más común entre las asignaturas: la del gráfico. */
   escala: Escala;
 };
@@ -168,7 +170,11 @@ export function estadisticasCarrera(
     ),
     porSemestre: semestres.map((s) => {
       const e = estadisticasSemestre(s.asignaturas.map((a) => a.asignatura));
-      return { nombre: s.nombre, media: e.mediaPonderada ?? e.mediaSimple };
+      return {
+        id: s.id,
+        nombre: s.nombre,
+        media: e.mediaPonderada ?? e.mediaSimple,
+      };
     }),
   };
 }

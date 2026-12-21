@@ -98,3 +98,18 @@ test("la etiqueta de una columna solo sale con el ratón sobre la barra", async 
   await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height - 5);
   await expect(etiqueta).toBeVisible();
 });
+
+test("un clic en una barra abre su semestre", async ({ page }) => {
+  await semestreCon(page, "Primero", [["Álgebra", "6"]]);
+  await page.goto("/carrera");
+  const columna = page
+    .getByRole("region", { name: "Media por semestre" })
+    .locator("li");
+  await columna.scrollIntoViewIfNeeded();
+  const caja = await columna.boundingBox();
+  if (!caja) throw new Error("Sin columna");
+  await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height - 5);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Primero" }),
+  ).toBeVisible();
+});
