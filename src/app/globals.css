@@ -75,3 +75,17 @@ body {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
 }
+
+/*
+ * Tailwind 4 deja la flecha normal sobre los botones; aquí, todo lo que se
+ * pulsa muestra la mano (también los desplegables y las casillas).
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    cursor: pointer;
+  }
+}
