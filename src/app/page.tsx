@@ -1,10 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-import { FormularioSemestre } from "@/components/semestres/formulario-semestre";
+import { NuevoSemestre } from "@/components/semestres/formulario-semestre";
 import { listarSemestres } from "@/server/semestres/consultas";
 
-/** Inicio: los semestres del usuario y el formulario para crear otro. */
+/** Inicio: los semestres del usuario y el botón para crear otro. */
 export default async function Inicio() {
   const t = await getTranslations("Semestres");
   const semestres = await listarSemestres();
@@ -21,7 +21,7 @@ export default async function Inicio() {
             <li key={s.id} className="border-b border-linea">
               <Link
                 href={`/semestres/${s.id}`}
-                className="flex min-h-14 items-baseline justify-between gap-4 px-1 py-3 transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover"
+                className="flex min-h-14 items-center justify-between gap-4 px-1 py-3 transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover"
               >
                 <span className="text-base font-semibold">{s.nombre}</span>
                 {s.cursoAcademico && (
@@ -35,12 +35,9 @@ export default async function Inicio() {
         </ul>
       )}
 
-      <section aria-labelledby="nuevo-semestre" className="mt-10">
-        <h2 id="nuevo-semestre" className="mb-4 text-lg font-bold">
-          {t("nuevo")}
-        </h2>
-        <FormularioSemestre />
-      </section>
+      <div className="mt-8">
+        <NuevoSemestre />
+      </div>
     </main>
   );
 }

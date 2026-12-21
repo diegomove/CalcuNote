@@ -18,11 +18,14 @@ export function PanelGuardado({
   nombre,
   codigo,
   asignatura,
+  alActualizar,
 }: {
   id: string;
   nombre: string;
   codigo: string | null;
   asignatura: Asignatura;
+  /** Cada cambio de nota, al momento (p. ej. para las estadísticas). */
+  alActualizar?: (asignatura: Asignatura) => void;
 }) {
   const t = useTranslations("Asignatura");
   const { guardar, guardarYa, fallo } = useAutoguardado(id);
@@ -33,7 +36,10 @@ export function PanelGuardado({
       nombre={nombre}
       codigo={codigo ?? undefined}
       asignatura={asignatura}
-      alCambiar={guardar}
+      alCambiar={(nueva) => {
+        guardar(nueva);
+        alActualizar?.(nueva);
+      }}
       aviso={fallo ? t("errorGuardar") : null}
       pie={
         <button

@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 /** Crea un semestre (y con él la cuenta anónima) y entra en él. */
 async function entrarEnSemestreNuevo(page: Page) {
   await page.goto("/");
+  await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill("1er cuatrimestre");
   await page.getByRole("button", { name: "Crear semestre" }).click();
   await page.getByRole("link", { name: /1er cuatrimestre/ }).click();

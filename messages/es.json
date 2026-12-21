@@ -47,7 +47,8 @@
       "nombre": "Escribe un nombre de hasta 80 caracteres.",
       "cursoAcademico": "Escribe dos años seguidos, como 2026-27.",
       "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo."
-    }
+    },
+    "cancelar": "Cancelar"
   },
   "Error": {
     "titulo": "No se ha podido cargar la página",
@@ -57,7 +58,17 @@
   "Semestre": {
     "volver": "Tus semestres",
     "vacio": "Añade tu primera asignatura para calcular su nota.",
-    "anadir": "Añadir asignatura"
+    "anadir": "Añadir asignatura",
+    "estadisticas": {
+      "titulo": "Resumen del semestre",
+      "media": "Media",
+      "mediaPonderada": "Media ponderada",
+      "mediaSimple": "Media simple",
+      "aprobadas": "Aprobadas",
+      "ects": "ECTS conseguidos",
+      "deTotal": "{valor} de {total}",
+      "pendientes": "Notas pendientes"
+    }
   },
   "NoEncontrada": {
     "titulo": "Esta página no existe",

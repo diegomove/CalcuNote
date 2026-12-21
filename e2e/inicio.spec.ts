@@ -28,6 +28,7 @@ test("crear un semestre lo añade a la lista, sin pedir registro", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill("1er cuatrimestre");
   await page.getByLabel("Curso académico").fill("2026-27");
   await page.getByRole("button", { name: "Crear semestre" }).click();
@@ -36,7 +37,9 @@ test("crear un semestre lo añade a la lista, sin pedir registro", async ({
   await expect(lista.getByRole("listitem")).toHaveCount(1);
   await expect(lista).toContainText("1er cuatrimestre");
   await expect(lista).toContainText("2026-27");
-  // El formulario se vacía para crear el siguiente.
+  // El panel se cierra, y al volver a abrirlo está vacío.
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await expect(page.getByLabel("Nombre")).toHaveValue("");
 
   // Al volver, el semestre sigue ahí: la cuenta anónima persiste.
@@ -48,6 +51,7 @@ test("un curso mal escrito muestra el error y conserva lo escrito", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill("2º cuatrimestre");
   await page.getByLabel("Curso académico").fill("2026/27");
   await page.getByRole("button", { name: "Crear semestre" }).click();
@@ -60,6 +64,7 @@ test("un curso mal escrito muestra el error y conserva lo escrito", async ({
 
 test("otra persona no ve tus semestres", async ({ page, browser }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill("Semestre de Ana");
   await page.getByRole("button", { name: "Crear semestre" }).click();
   await expect(page.getByText("Semestre de Ana")).toBeVisible();

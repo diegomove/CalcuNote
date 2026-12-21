@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   creditosConseguidos,
+  estadisticasSemestre,
   mediaSemestre,
   normalizar,
   type Escala,
@@ -94,5 +95,71 @@ describe("créditos opcionales", () => {
         }),
       ]),
     ).toBe(6);
+  });
+});
+
+describe("estadísticas del semestre", () => {
+  it("medias simple y ponderada por ECTS, aprobadas, ECTS y notas pendientes", () => {
+    const e = estadisticasSemestre([
+      // 8 con 6 ECTS, aprobada.
+      asignatura([{ id: "a", nombre: "A", peso: 100, nota: 8 }], {
+        creditos: 6,
+      }),
+      // 4 (12 sobre 20 → 6, pero con un hueco: 0,5·12 = 6 → 3) con 3 ECTS.
+      asignatura(
+        [
+          { id: "b1", nombre: "B1", peso: 50, nota: 12 },
+          { id: "b2", nombre: "B2", peso: 50, nota: null },
+        ],
+        { escala: francia, creditos: 3 },
+      ),
+      // Sin ECTS: entra en la simple, no en la ponderada. Bonus sin nota.
+      asignatura([{ id: "c", nombre: "C", peso: 100, nota: 5 }], {
+        creditos: undefined,
+        bonus: {
+          elemento: { id: "lab", nombre: "Lab", nota: null },
+          porcentaje: 10,
+        },
+      }),
+    ]);
+    expect(e.mediaSimple).toBeCloseTo((8 + 3 + 5) / 3, 9);
+    expect(e.mediaPonderada).toBeCloseTo((8 * 6 + 3 * 3) / 9, 9);
+    expect(e).toMatchObject({
+      aprobadas: 2,
+      asignaturas: 3,
+      ectsConseguidos: 6,
+      ectsTotales: 9,
+      notasPendientes: 2,
+    });
+  });
+
+  it("sin asignaturas con ECTS no hay media ponderada; sin asignaturas, nada", () => {
+    expect(
+      estadisticasSemestre([
+        asignatura([{ id: "a", nombre: "A", peso: 100, nota: 8 }], {
+          creditos: undefined,
+        }),
+      ]).mediaPonderada,
+    ).toBeNull();
+    expect(estadisticasSemestre([])).toEqual({
+      mediaSimple: null,
+      mediaPonderada: null,
+      aprobadas: 0,
+      asignaturas: 0,
+      ectsConseguidos: 0,
+      ectsTotales: 0,
+      notasPendientes: 0,
+    });
+  });
+
+  it("una asignatura con pesos incompletos no cuenta en las medias", () => {
+    const e = estadisticasSemestre([
+      asignatura([{ id: "a", nombre: "A", peso: 50, nota: 8 }], {
+        creditos: 6,
+      }),
+    ]);
+    expect(e.mediaSimple).toBeNull();
+    expect(e.mediaPonderada).toBeNull();
+    expect(e.asignaturas).toBe(1);
   });
 });
