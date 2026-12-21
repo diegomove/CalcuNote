@@ -21,6 +21,7 @@ export { aOtraEscala, convertirNota } from "./cambio-escala";
 export { conNotasDe } from "./notas";
 export {
   creditosConseguidos,
+  desnormalizar,
   estadisticasSemestre,
   mediaSemestre,
   normalizar,

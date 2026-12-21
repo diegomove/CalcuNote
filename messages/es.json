@@ -245,6 +245,12 @@
       "aprobado": "Aprobado",
       "suspenso": "Suspenso"
     },
-    "porSemestre": "Media por semestre"
+    "porSemestre": "Media por semestre",
+    "grafico": {
+      "semestre": "Semestre",
+      "media": "Media",
+      "sinNotas": "sin notas",
+      "tabla": "Media de cada semestre, de {min} a {max}"
+    }
   }
 }

@@ -6,6 +6,11 @@ export function normalizar(nota: number, escala: Escala): number {
   return ((nota - escala.min) / (escala.max - escala.min)) * 10;
 }
 
+/** Lo contrario: una nota de 0–10 en otra escala. */
+export function desnormalizar(nota: number, escala: Escala): number {
+  return escala.min + (nota / 10) * (escala.max - escala.min);
+}
+
 /**
  * Media aritmética simple de las notas actuales normalizadas a 0–10. Las
  * asignaturas inválidas no cuentan. Sin ninguna que contar, null.

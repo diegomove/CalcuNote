@@ -58,9 +58,14 @@ test("Mi carrera resume el expediente, con las repeticiones", async ({
   await expect(dato(main, "Suspendidas")).toHaveText("1");
   await expect(dato(main, "ECTS conseguidos")).toHaveText("12 de 12");
   await expect(main).toContainText("Álgebra, 1er cuatri");
+  // El gráfico tiene su tabla para lectores de pantalla.
+  const tabla = main.getByRole("table", { name: /Media de cada semestre/ });
   await expect(
-    main.getByRole("listitem").filter({ hasText: "2º cuatri" }),
-  ).toContainText("6,00");
+    tabla.getByRole("row", { name: /1er cuatri/ }).getByRole("cell"),
+  ).toHaveText("6,50");
+  await expect(
+    tabla.getByRole("row", { name: /2º cuatri/ }).getByRole("cell"),
+  ).toHaveText("6,00");
 });
 
 test("sin asignaturas, Mi carrera invita a crearlas", async ({ page }) => {

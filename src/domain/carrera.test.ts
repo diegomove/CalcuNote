@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   claveAsignatura,
+  desnormalizar,
+  escalasPredefinidas,
   estadisticasCarrera,
   type Asignatura,
   type Escala,
@@ -166,5 +168,27 @@ describe("estadísticas de la carrera", () => {
       peor: null,
       porSemestre: [{ nombre: "1º", media: null }],
     });
+  });
+
+  it("la escala del gráfico es la más común entre las asignaturas", () => {
+    const e = estadisticasCarrera([
+      semestre("1º", [
+        con("A", 12, { escala: francia }),
+        con("B", 14, { escala: francia }),
+      ]),
+      semestre("2º", [con("C", 7)]),
+    ]);
+    expect(e.escala).toEqual(francia);
+    // Sin asignaturas, la española.
+    expect(estadisticasCarrera([]).escala).toEqual(escalasPredefinidas.espana);
+  });
+});
+
+describe("desnormalizar", () => {
+  it("pasa una nota de 0–10 a otra escala", () => {
+    expect(desnormalizar(7.5, francia)).toBeCloseTo(15, 9);
+    expect(
+      desnormalizar(5, { ...francia, min: 1, max: 10, aprobado: 5.5 }),
+    ).toBeCloseTo(5.5, 9);
   });
 });

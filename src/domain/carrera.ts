@@ -1,6 +1,7 @@
 import { calcularAsignatura } from "./calculo";
 import { estadisticasSemestre, normalizar, notasPendientes } from "./semestre";
-import type { Asignatura } from "./tipos";
+import { escalasPredefinidas } from "./escalas-predefinidas";
+import type { Asignatura, Escala } from "./tipos";
 
 /** Una asignatura cursada (un intento), con su nombre y código. */
 export type IntentoCarrera = {
@@ -44,7 +45,10 @@ export type EstadisticasCarrera = {
     notable: number;
     sobresaliente: number;
   };
+  /** Media de cada semestre, en 0–10. */
   porSemestre: { nombre: string; media: number | null }[];
+  /** La escala más común entre las asignaturas: la del gráfico. */
+  escala: Escala;
 };
 
 const EPSILON = 1e-9;
@@ -159,9 +163,31 @@ export function estadisticasCarrera(
         ? destacada(terminadas.reduce((a, b) => (b.nota < a.nota ? b : a)))
         : null,
     reparto,
+    escala: escalaMasComun(
+      semestres.flatMap((s) => s.asignaturas.map((a) => a.asignatura.escala)),
+    ),
     porSemestre: semestres.map((s) => {
       const e = estadisticasSemestre(s.asignaturas.map((a) => a.asignatura));
       return { nombre: s.nombre, media: e.mediaPonderada ?? e.mediaSimple };
     }),
   };
+}
+
+/** La escala que más se repite; a igualdad, la primera. Sin ninguna, la española. */
+function escalaMasComun(escalas: Escala[]): Escala {
+  const cuenta = new Map<string, { escala: Escala; veces: number }>();
+  for (const escala of escalas) {
+    const clave = [
+      escala.min,
+      escala.max,
+      escala.aprobado,
+      escala.decimales,
+    ].join("|");
+    const previa = cuenta.get(clave);
+    cuenta.set(clave, { escala, veces: (previa?.veces ?? 0) + 1 });
+  }
+  let mejor: { escala: Escala; veces: number } | undefined;
+  for (const c of cuenta.values())
+    if (!mejor || c.veces > mejor.veces) mejor = c;
+  return mejor?.escala ?? escalasPredefinidas.espana;
 }

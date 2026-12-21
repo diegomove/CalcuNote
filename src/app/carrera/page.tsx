@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { GraficoMedias } from "@/components/carrera/grafico-medias";
 import { EnlaceBoton } from "@/components/ui";
 import {
   escalasPredefinidas,
@@ -95,14 +96,7 @@ export default async function PaginaCarrera() {
           )}
 
           <Seccion titulo={t("porSemestre")}>
-            <Barras
-              maximo={10}
-              filas={e.porSemestre.map((s) => ({
-                nombre: s.nombre,
-                valor: s.media ?? 0,
-                texto: s.media === null ? "—" : nota(s.media),
-              }))}
-            />
+            <GraficoMedias semestres={e.porSemestre} escala={e.escala} />
           </Seccion>
         </div>
       )}
