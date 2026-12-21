@@ -30,6 +30,8 @@ export function PanelHoja({
     if (!abierto && d.open) d.close();
   }, [abierto]);
 
+  const empiezaEnVelo = useRef(false);
+
   return (
     <dialog
       ref={dialogo}
@@ -38,9 +40,15 @@ export function PanelHoja({
         e.preventDefault();
         alCerrar();
       }}
-      // Un toque en el velo (fuera del panel) también lo cierra.
+      // Un toque en el velo (fuera del panel) también lo cierra, pero solo si
+      // empieza ahí: al seleccionar texto dentro y soltar fuera, el navegador
+      // manda el clic al <dialog> y parecería un toque en el velo.
+      onPointerDown={(e) => {
+        empiezaEnVelo.current = e.target === e.currentTarget;
+      }}
       onClick={(e) => {
-        if (e.target === e.currentTarget) alCerrar();
+        if (empiezaEnVelo.current && e.target === e.currentTarget) alCerrar();
+        empiezaEnVelo.current = false;
       }}
       className={unir(
         "mx-0 mt-auto mb-0 w-full max-w-none rounded-t-panel border-t border-linea bg-panel p-0 text-texto backdrop:bg-velo",
