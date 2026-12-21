@@ -50,3 +50,4 @@ export type {
   OpcionesEvaluacion,
   ResultadoAsignatura,
 } from "./tipos";
+export { sinAprobar, vaciarNotas } from "./repetir";

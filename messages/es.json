@@ -61,7 +61,13 @@
     "eliminando": "Eliminando…",
     "carrera": "Mi carrera",
     "carreraVacia": "Aún no tiene semestres.",
-    "carreraCampo": "Carrera"
+    "carreraCampo": "Carrera",
+    "traer": {
+      "titulo": "Traer de {semestre}",
+      "ayuda": "Las marcadas se copian sin notas.",
+      "suspendida": "Suspendida",
+      "enCurso": "En curso"
+    }
   },
   "Error": {
     "titulo": "No se ha podido cargar la página",

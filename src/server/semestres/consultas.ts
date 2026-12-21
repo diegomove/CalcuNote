@@ -5,7 +5,12 @@ import { cookies } from "next/headers";
 import * as z from "zod";
 
 import { COOKIE_CARRERA } from "@/components/carreras/cookie";
-import { carreraActual, esquemaAsignatura, type Asignatura } from "@/domain";
+import {
+  carreraActual,
+  esquemaAsignatura,
+  sinAprobar,
+  type Asignatura,
+} from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
 
@@ -78,6 +83,61 @@ export async function listarSemestres(): Promise<SemestreDeLista[]> {
     carreraId: s.carrera_id,
     creadoEn: s.creado_en,
   }));
+}
+
+/** Una asignatura que se puede traer al crear un semestre (issue #43). */
+export type AsignaturaParaTraer = {
+  id: string;
+  nombre: string;
+  /** Ya no puede aprobar: sale marcada. */
+  suspensa: boolean;
+};
+
+/** Lo que quedó sin aprobar en el último semestre de una carrera. */
+export type ParaTraer = {
+  semestre: string;
+  asignaturas: AsignaturaParaTraer[];
+};
+
+/**
+ * Por carrera, lo que quedó sin aprobar en su último semestre: lo que se
+ * ofrece traer al crear el siguiente. Las carreras sin nada no aparecen.
+ */
+export async function sinAprobarPorCarrera(): Promise<
+  Record<string, ParaTraer>
+> {
+  const supabase = await crearClienteSupabase();
+  const { data: sesion } = await supabase.auth.getClaims();
+  if (!sesion?.claims) return {};
+
+  const { data, error } = await supabase
+    .from("semestres")
+    .select(
+      "nombre, carrera_id, creado_en, asignaturas (id, nombre, estructura, creado_en)",
+    )
+    .order("creado_en")
+    .order("creado_en", { referencedTable: "asignaturas" });
+  if (error)
+    throw new Error(`No se pudieron leer los semestres: ${error.message}`);
+
+  // En orden cronológico, el último de cada carrera pisa a los anteriores.
+  const ultimo = new Map<string, (typeof data)[number]>();
+  for (const s of data) ultimo.set(s.carrera_id, s);
+  return Object.fromEntries(
+    [...ultimo].flatMap(([carrera, s]) => {
+      const asignaturas = sinAprobar(
+        s.asignaturas.flatMap((a) => {
+          const r = esquemaAsignatura.safeParse(a.estructura);
+          return r.success
+            ? [{ id: a.id, nombre: a.nombre, asignatura: r.data }]
+            : [];
+        }),
+      );
+      return asignaturas.length > 0
+        ? [[carrera, { semestre: s.nombre, asignaturas }]]
+        : [];
+    }),
+  );
 }
 
 export type AsignaturaGuardada = {
@@ -156,7 +216,7 @@ export async function obtenerExpediente(
   const { data, error } = await supabase
     .from("semestres")
     .select(
-      "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (id, nombre, codigo, estructura, creado_en)",
+      "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (id, nombre, codigo, estructura, repite_de, creado_en)",
     )
     .order("creado_en")
     .order("creado_en", { referencedTable: "asignaturas" });
@@ -184,6 +244,7 @@ export async function obtenerExpediente(
           id: a.id,
           nombre: a.nombre,
           codigo: a.codigo,
+          repiteDe: a.repite_de,
           asignatura: esquemaAsignatura.parse(a.estructura),
         })),
       })),

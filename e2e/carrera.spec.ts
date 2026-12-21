@@ -8,6 +8,9 @@ async function semestreCon(
   await page.goto("/");
   await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill(nombre);
+  // Las asignaturas se crean a mano: no se trae ninguna del anterior (#43).
+  for (const casilla of await page.getByRole("checkbox").all())
+    await casilla.uncheck();
   await page.getByRole("button", { name: "Crear semestre" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("link", { name: new RegExp(nombre) }).click();

@@ -45,6 +45,29 @@ const semestre = (
 ): SemestreCarrera => ({ nombre, asignaturas });
 
 describe("qué es la misma asignatura", () => {
+  it("una repetición enlazada es la misma aunque cambie de nombre", () => {
+    const e = estadisticasCarrera([
+      semestre("1º", [{ ...con("Física", 3), id: "f1" }]),
+      semestre("2º", [{ ...con("Física I", 4), id: "f2", repiteDe: "f1" }]),
+      semestre("3º", [
+        { ...con("Física (rep.)", 6), id: "f3", repiteDe: "f2" },
+      ]),
+    ]);
+    expect(e.hayRepetidas).toBe(true);
+    expect(e.superadas).toBe(1);
+    expect(e.suspendidas).toBe(2);
+    expect(e.ectsTotales).toBe(6);
+    expect(e.mediaMejorIntento).toBe(6);
+  });
+
+  it("si la original ya no está, cuenta por su código o su nombre", () => {
+    const e = estadisticasCarrera([
+      semestre("1º", [{ ...con("Física", 3), id: "f1" }]),
+      semestre("2º", [{ ...con("Física", 6), id: "f2", repiteDe: "borrada" }]),
+    ]);
+    expect(e.hayRepetidas).toBe(true);
+  });
+
   it("manda el código; sin código, el nombre sin mayúsculas ni tildes", () => {
     expect(claveAsignatura({ nombre: "Física II", codigo: "FIS2" })).toBe(
       claveAsignatura({ nombre: "Física 2", codigo: " fis2 " }),
