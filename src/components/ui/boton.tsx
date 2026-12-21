@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentProps } from "react";
 
 import { unir } from "./unir";
@@ -16,6 +17,11 @@ type PropsBoton = ComponentProps<"button"> & {
   variante?: keyof typeof variantes;
 };
 
+const base = unir(
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-md font-semibold",
+  "transition-colors duration-(--duracion-rapida) ease-salida",
+);
+
 /** Botón de 44 px de alto como mínimo, el tamaño táctil que pide WCAG 2.2. */
 export function Boton({
   variante = "primario",
@@ -27,13 +33,23 @@ export function Boton({
     <button
       type={type}
       className={unir(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-md font-semibold",
-        "transition-colors duration-(--duracion-rapida) ease-salida",
+        base,
         "disabled:cursor-not-allowed disabled:opacity-50",
         variantes[variante],
         className,
       )}
       {...props}
     />
+  );
+}
+
+/** Un enlace con aspecto de botón: lleva a otra página. */
+export function EnlaceBoton({
+  variante = "secundario",
+  className,
+  ...props
+}: ComponentProps<typeof Link> & { variante?: keyof typeof variantes }) {
+  return (
+    <Link className={unir(base, variantes[variante], className)} {...props} />
   );
 }

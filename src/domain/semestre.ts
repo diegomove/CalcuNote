@@ -6,6 +6,11 @@ export function normalizar(nota: number, escala: Escala): number {
   return ((nota - escala.min) / (escala.max - escala.min)) * 10;
 }
 
+/** Lo contrario: una nota de 0–10 en otra escala. */
+export function desnormalizar(nota: number, escala: Escala): number {
+  return escala.min + (nota / 10) * (escala.max - escala.min);
+}
+
 /**
  * Media aritmética simple de las notas actuales normalizadas a 0–10. Las
  * asignaturas inválidas no cuentan. Sin ninguna que contar, null.
@@ -59,11 +64,11 @@ export function estadisticasSemestre(
   let aprobadas = 0;
   let ectsConseguidos = 0;
   let ectsTotales = 0;
-  let notasPendientes = 0;
+  let pendientes = 0;
   for (const asignatura of asignaturas) {
     const ects = asignatura.creditos ?? 0;
     ectsTotales += ects;
-    notasPendientes += pendientes(asignatura);
+    pendientes += notasPendientes(asignatura);
     const resultado = calcularAsignatura(asignatura);
     if (!resultado.valida) continue;
     const nota = normalizar(resultado.notaActual, asignatura.escala);
@@ -83,11 +88,12 @@ export function estadisticasSemestre(
     asignaturas: asignaturas.length,
     ectsConseguidos,
     ectsTotales,
-    notasPendientes,
+    notasPendientes: pendientes,
   };
 }
 
-function pendientes(asignatura: Asignatura): number {
+/** Hojas y bonus de una asignatura que aún no tienen nota. */
+export function notasPendientes(asignatura: Asignatura): number {
   const delBonus = (c: { bonus?: Asignatura["bonus"] }) =>
     c.bonus?.elemento.nota === null ? 1 : 0;
   const contar = (cs: Componente[]): number =>

@@ -58,7 +58,8 @@
     "confirmarTitulo": "¿Eliminar «{nombre}»?",
     "confirmarTexto": "{asignaturas, plural, =0 {No tiene asignaturas.} one {Se borrará también su asignatura, con sus notas.} other {Se borrarán también sus # asignaturas, con sus notas.}} No se puede deshacer.",
     "eliminar": "Eliminar",
-    "eliminando": "Eliminando…"
+    "eliminando": "Eliminando…",
+    "carrera": "Mi carrera"
   },
   "Error": {
     "titulo": "No se ha podido cargar la página",
@@ -209,6 +210,47 @@
       "confirmarTexto": "Esta asignatura ya tiene notas. Al guardar pasarán de la escala {de} a la {a} en proporción: un {nota} pasará a ser un {convertida}.",
       "confirmar": "Cambiar la escala",
       "cancelar": "Cancelar"
+    }
+  },
+  "Carrera": {
+    "titulo": "Mi carrera",
+    "volver": "Tus semestres",
+    "vacia": "Aún no hay asignaturas que contar. Crea un semestre y añade las tuyas.",
+    "irASemestres": "Ir a tus semestres",
+    "deTotal": "{valor} de {total}",
+    "medias": {
+      "titulo": "Medias",
+      "media": "Media",
+      "ponderada": "Media ponderada",
+      "basica": "Media básica",
+      "mejorIntento": "Media de mejores intentos",
+      "aprobadas": "Media de aprobadas"
+    },
+    "asignaturas": {
+      "titulo": "Asignaturas",
+      "superadas": "Superadas",
+      "suspendidas": "Suspendidas",
+      "enCurso": "En curso",
+      "ects": "ECTS conseguidos"
+    },
+    "notas": {
+      "titulo": "Notas",
+      "mejor": "Mejor nota",
+      "peor": "Peor nota"
+    },
+    "calificaciones": {
+      "titulo": "Calificaciones",
+      "sobresaliente": "Sobresaliente",
+      "notable": "Notable",
+      "aprobado": "Aprobado",
+      "suspenso": "Suspenso"
+    },
+    "porSemestre": "Media por semestre",
+    "grafico": {
+      "semestre": "Semestre",
+      "media": "Media",
+      "sinNotas": "sin notas",
+      "tabla": "Media de cada semestre, de {min} a {max}"
     }
   }
 }

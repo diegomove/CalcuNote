@@ -88,3 +88,34 @@ export async function obtenerSemestre(
     })),
   };
 }
+
+/**
+ * Todos los semestres del usuario, en orden cronológico (el de la lista),
+ * con sus asignaturas: lo que necesita «Mi carrera».
+ */
+export async function obtenerCarrera(): Promise<SemestreConAsignaturas[]> {
+  const supabase = await crearClienteSupabase();
+  const { data: sesion } = await supabase.auth.getClaims();
+  if (!sesion?.claims) return [];
+
+  const { data, error } = await supabase
+    .from("semestres")
+    .select(
+      "id, nombre, curso_academico, asignaturas (id, nombre, codigo, estructura, creado_en)",
+    )
+    .order("creado_en")
+    .order("creado_en", { referencedTable: "asignaturas" });
+  if (error) throw new Error(`No se pudo leer la carrera: ${error.message}`);
+
+  return data.map((s) => ({
+    id: s.id,
+    nombre: s.nombre,
+    cursoAcademico: s.curso_academico,
+    asignaturas: s.asignaturas.map((a) => ({
+      id: a.id,
+      nombre: a.nombre,
+      codigo: a.codigo,
+      asignatura: esquemaAsignatura.parse(a.estructura),
+    })),
+  }));
+}
