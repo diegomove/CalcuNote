@@ -45,7 +45,10 @@ export default async function PaginaSemestre({
         <p className="mt-2 text-md text-texto-suave">{t("vacio")}</p>
       )}
 
-      <AsignaturasSemestre asignaturas={semestre.asignaturas} />
+      <AsignaturasSemestre
+        semestreId={semestre.id}
+        asignaturas={semestre.asignaturas}
+      />
 
       {/* El editor lee ?editar= de la dirección (useSearchParams). */}
       <Suspense>

@@ -71,7 +71,7 @@ export async function listarSemestres(): Promise<SemestreDeLista[]> {
     .select(
       "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (count)",
     )
-    .order("creado_en");
+    .order("posicion");
   if (error)
     throw new Error(`No se pudieron leer los semestres: ${error.message}`);
 
@@ -115,8 +115,8 @@ export async function sinAprobarPorCarrera(): Promise<
     .select(
       "nombre, carrera_id, creado_en, asignaturas (id, nombre, estructura, creado_en)",
     )
-    .order("creado_en")
-    .order("creado_en", { referencedTable: "asignaturas" });
+    .order("posicion")
+    .order("posicion", { referencedTable: "asignaturas" });
   if (error)
     throw new Error(`No se pudieron leer los semestres: ${error.message}`);
 
@@ -169,7 +169,7 @@ export async function obtenerSemestre(
       "id, nombre, curso_academico, asignaturas (id, nombre, codigo, estructura, creado_en)",
     )
     .eq("id", id)
-    .order("creado_en", { referencedTable: "asignaturas" })
+    .order("posicion", { referencedTable: "asignaturas" })
     .maybeSingle();
   if (error) throw new Error(`No se pudo leer el semestre: ${error.message}`);
   if (!data) return null;
@@ -218,8 +218,8 @@ export async function obtenerExpediente(
     .select(
       "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (id, nombre, codigo, estructura, repite_de, creado_en)",
     )
-    .order("creado_en")
-    .order("creado_en", { referencedTable: "asignaturas" });
+    .order("posicion")
+    .order("posicion", { referencedTable: "asignaturas" });
   if (error) throw new Error(`No se pudo leer la carrera: ${error.message}`);
 
   const actual =

@@ -26,7 +26,7 @@ test("eliminar una asignatura pide confirmación", async ({ page }) => {
   await asignatura(page, "Física");
 
   const fisica = page.getByRole("article").filter({ hasText: "Física" });
-  await fisica.getByRole("button", { name: /Física/ }).click();
+  await fisica.getByRole("button", { name: /^Física/ }).click();
   await fisica.getByRole("button", { name: "Editar evaluación" }).click();
   const editor = page.getByRole("dialog", { name: "Editar asignatura" });
 

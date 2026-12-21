@@ -39,6 +39,8 @@ type Props = {
   pie?: ReactNode;
   /** Aviso bajo el panel, p. ej. si una nota no se ha podido guardar. */
   aviso?: string | null;
+  /** El asa para reordenar las asignaturas del semestre (issue #12). */
+  asa?: ReactNode;
 };
 
 type Calculado = Extract<ResultadoAsignatura, { valida: true }>;
@@ -60,6 +62,7 @@ export function PanelAsignatura({
   alCambiar,
   pie,
   aviso,
+  asa,
 }: Props) {
   const t = useTranslations("Asignatura");
   const id = useId();
@@ -155,52 +158,60 @@ export function PanelAsignatura({
       <Tira trozos={trozos} />
       {/* Patrón de desplegable de WAI-ARIA: el encabezado envuelve al botón
           (un botón no puede contener un encabezado). */}
-      <h2>
-        <button
-          type="button"
-          aria-expanded={abierta}
-          aria-controls={`${id}-detalle`}
-          onClick={() => setAbierta((a) => !a)}
-          className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-4.5 pt-3.5 pb-4 text-left transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover"
-        >
-          <span className="flex min-w-0 flex-col">
-            <span className="flex items-center gap-2 text-lg font-bold">
-              {nombre}
-              <Flecha abierta={abierta} />
-            </span>
-            {(codigo || asignatura.creditos !== undefined) && (
-              <span className="flex gap-3 text-sm text-texto-suave">
-                {codigo && <span className="font-medium">{codigo}</span>}
-                {asignatura.creditos !== undefined && (
-                  <span>
-                    {t("ects", {
-                      ects: new Intl.NumberFormat("es-ES").format(
-                        asignatura.creditos,
-                      ),
-                    })}
-                  </span>
-                )}
-              </span>
-            )}
-            {textoForma && (
-              <span className="text-sm text-texto-suave">{textoForma}</span>
-            )}
-          </span>
-          <span
+      {/* El asa, si la hay, a la izquierda del encabezado (fuera del botón:
+          un botón no puede contener otro). */}
+      <div className="flex items-center">
+        {asa && <div className="self-start pt-2 pl-1.5">{asa}</div>}
+        <h2 className="min-w-0 flex-1">
+          <button
+            type="button"
+            aria-expanded={abierta}
+            aria-controls={`${id}-detalle`}
+            onClick={() => setAbierta((a) => !a)}
             className={unir(
-              "text-nota font-medium tracking-tight",
-              suspensa && "text-alerta",
-              aprobada && "text-aprobado",
+              "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 pt-3.5 pr-4.5 pb-4 text-left transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover",
+              asa ? "pl-1" : "pl-4.5",
             )}
           >
-            {calculado ? (
-              <Nota>{fmt(calculado.notaActual)}</Nota>
-            ) : (
-              <span className="text-texto-suave">—</span>
-            )}
-          </span>
-        </button>
-      </h2>
+            <span className="flex min-w-0 flex-col">
+              <span className="flex items-center gap-2 text-lg font-bold">
+                {nombre}
+                <Flecha abierta={abierta} />
+              </span>
+              {(codigo || asignatura.creditos !== undefined) && (
+                <span className="flex gap-3 text-sm text-texto-suave">
+                  {codigo && <span className="font-medium">{codigo}</span>}
+                  {asignatura.creditos !== undefined && (
+                    <span>
+                      {t("ects", {
+                        ects: new Intl.NumberFormat("es-ES").format(
+                          asignatura.creditos,
+                        ),
+                      })}
+                    </span>
+                  )}
+                </span>
+              )}
+              {textoForma && (
+                <span className="text-sm text-texto-suave">{textoForma}</span>
+              )}
+            </span>
+            <span
+              className={unir(
+                "text-nota font-medium tracking-tight",
+                suspensa && "text-alerta",
+                aprobada && "text-aprobado",
+              )}
+            >
+              {calculado ? (
+                <Nota>{fmt(calculado.notaActual)}</Nota>
+              ) : (
+                <span className="text-texto-suave">—</span>
+              )}
+            </span>
+          </button>
+        </h2>
+      </div>
 
       {/* El desplegable anima la fila de la rejilla de 0fr a 1fr: así se anima la
           altura real del contenido sin medirla. `inert` lo saca del foco al cerrar. */}

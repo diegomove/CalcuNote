@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { useTranslations } from "next-intl";
 
 import type { Asignatura } from "@/domain";
@@ -19,7 +21,9 @@ export function PanelGuardado({
   codigo,
   asignatura,
   alActualizar,
+  asa,
 }: {
+  asa?: ReactNode;
   id: string;
   nombre: string;
   codigo: string | null;
@@ -41,6 +45,7 @@ export function PanelGuardado({
         alActualizar?.(nueva);
       }}
       aviso={fallo ? t("errorGuardar") : null}
+      asa={asa}
       pie={
         <button
           type="button"

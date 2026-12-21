@@ -1,13 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type Ref } from "react";
 
 import { firma } from "@/components/asignatura/firma";
 import {
   BotonAnadirAsignatura,
   PanelGuardado,
 } from "@/components/asignatura/panel-guardado";
+import { Ordenable, unir } from "@/components/ui";
+import { moverAsignatura } from "@/server/asignaturas/acciones";
 import {
   escalasPredefinidas,
   estadisticasSemestre,
@@ -27,7 +29,13 @@ type Fila = {
  * escriben en cada panel y se guardan solas sin recargar la página: por eso
  * las estadísticas se calculan aquí, con la versión de cada panel.
  */
-export function AsignaturasSemestre({ asignaturas }: { asignaturas: Fila[] }) {
+export function AsignaturasSemestre({
+  semestreId,
+  asignaturas,
+}: {
+  semestreId: string;
+  asignaturas: Fila[];
+}) {
   // La versión de cada panel, con la firma de la estructura de la que salió:
   // si el editor cambia la estructura, manda la nueva (del servidor).
   const [delPanel, setDelPanel] = useState<
@@ -42,24 +50,43 @@ export function AsignaturasSemestre({ asignaturas }: { asignaturas: Fila[] }) {
   return (
     <>
       <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,21rem),1fr))] items-start gap-x-5 gap-y-6">
-        {asignaturas.map((a) => {
-          const f = firma(a.asignatura);
-          return (
-            <PanelGuardado
-              key={`${a.id}:${f}`}
-              id={a.id}
-              nombre={a.nombre}
-              codigo={a.codigo}
-              asignatura={a.asignatura}
-              alActualizar={(asignatura) =>
-                setDelPanel((d) => ({
-                  ...d,
-                  [a.id]: { firma: f, asignatura },
-                }))
-              }
-            />
-          );
-        })}
+        <Ordenable
+          elementos={asignaturas}
+          nombre={(a) => a.nombre}
+          alMover={(id, despuesDe) =>
+            moverAsignatura(semestreId, id, despuesDe)
+          }
+          rejilla
+        >
+          {(a, { ref, style, asa, arrastrando }) => {
+            const f = firma(a.asignatura);
+            return (
+              <div
+                key={a.id}
+                ref={ref as Ref<HTMLDivElement>}
+                style={style}
+                className={unir("rounded-panel", arrastrando && "shadow-lg")}
+              >
+                <PanelGuardado
+                  // Con otra estructura (cambiada en el editor), el panel
+                  // empieza de cero.
+                  key={f}
+                  id={a.id}
+                  nombre={a.nombre}
+                  codigo={a.codigo}
+                  asignatura={a.asignatura}
+                  asa={asa}
+                  alActualizar={(asignatura) =>
+                    setDelPanel((d) => ({
+                      ...d,
+                      [a.id]: { firma: f, asignatura },
+                    }))
+                  }
+                />
+              </div>
+            );
+          }}
+        </Ordenable>
         <BotonAnadirAsignatura />
       </div>
       {asignaturas.length > 0 && <Estadisticas asignaturas={actuales} />}

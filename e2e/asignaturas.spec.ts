@@ -71,7 +71,7 @@ test("crear Cálculo I del PRD, poner notas y que sigan al volver (4,08)", async
 
   const calculo = panel(page, "Cálculo I");
   await expect(calculo).toContainText("CAL1");
-  await calculo.getByRole("button", { name: /Cálculo I/ }).click();
+  await calculo.getByRole("button", { name: /^Cálculo I/ }).click();
   await calculo.getByLabel("Parcial 1").fill("7");
   await calculo.getByLabel("Prácticas").fill("8");
   await expect(calculo.getByRole("heading", { level: 2 })).toContainText(
@@ -110,7 +110,7 @@ test("editar la evaluación conserva las notas", async ({ page }) => {
   await entrarEnSemestreNuevo(page);
   await crearCalculo(page);
   const calculo = panel(page, "Cálculo I");
-  await calculo.getByRole("button", { name: /Cálculo I/ }).click();
+  await calculo.getByRole("button", { name: /^Cálculo I/ }).click();
   await calculo.getByLabel("Prácticas").fill("8");
   await page.waitForTimeout(1500);
 
@@ -125,7 +125,7 @@ test("editar la evaluación conserva las notas", async ({ page }) => {
   await expect(editor).toBeHidden();
 
   const nuevo = panel(page, "Cálculo I");
-  await nuevo.getByRole("button", { name: /Cálculo I/ }).click();
+  await nuevo.getByRole("button", { name: /^Cálculo I/ }).click();
   await expect(nuevo.getByLabel("Laboratorio")).toHaveValue("8,00");
 });
 

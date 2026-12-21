@@ -38,7 +38,7 @@ test("el resumen del semestre se actualiza al escribir notas", async ({
   const resumen = page.getByRole("region", { name: "Resumen del semestre" });
 
   const algebra = page.getByRole("article").filter({ hasText: "Álgebra" });
-  await algebra.getByRole("button", { name: /Álgebra/ }).click();
+  await algebra.getByRole("button", { name: /^Álgebra/ }).click();
   await algebra.getByLabel("Examen").fill("8");
 
   // Cálculo sin nota cuenta como 0: simple (8 + 0)/2, ponderada 8·6/9.
@@ -49,7 +49,7 @@ test("el resumen del semestre se actualiza al escribir notas", async ({
   await expect(dato(resumen, "Notas pendientes")).toHaveText("1");
 
   const calculo = page.getByRole("article").filter({ hasText: "Cálculo" });
-  await calculo.getByRole("button", { name: /Cálculo/ }).click();
+  await calculo.getByRole("button", { name: /^Cálculo/ }).click();
   await calculo.getByLabel("Examen").fill("8");
   // Iguales: una sola media.
   await expect(dato(resumen, "Media")).toHaveText("8,00");

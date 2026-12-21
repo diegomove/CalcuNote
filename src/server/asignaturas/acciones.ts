@@ -5,10 +5,11 @@ import * as z from "zod";
 
 import {
   aOtraEscala,
-  conNotasDe,
-  esquemaAsignatura,
   type Asignatura,
+  conNotasDe,
   type Escala,
+  esquemaAsignatura,
+  reordenar,
 } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
@@ -178,6 +179,37 @@ export async function borrarAsignatura(
   if (error || data.length === 0) return { ok: false };
   revalidatePath(`/semestres/${semestreId}`);
   revalidatePath("/");
+  revalidatePath("/carrera");
+  return { ok: true };
+}
+
+/**
+ * Mueve una asignatura dentro de su semestre, justo después de otra (o al
+ * principio, con null). Solo se reescribe su posición, salvo que haya que
+ * renumerar el semestre. RLS impide leer o mover asignaturas ajenas.
+ */
+export async function moverAsignatura(
+  semestreId: string,
+  id: string,
+  despuesDe: string | null,
+): Promise<{ ok: boolean }> {
+  const supabase = await crearClienteSupabase();
+  const { data: grupo, error } = await supabase
+    .from("asignaturas")
+    .select("id, posicion")
+    .eq("semestre_id", semestreId);
+  if (error) return { ok: false };
+
+  const cambios = reordenar(grupo, id, despuesDe);
+  if (cambios === null) return { ok: false };
+  for (const { id: fila, posicion } of cambios) {
+    const { error: alMover } = await supabase
+      .from("asignaturas")
+      .update({ posicion })
+      .eq("id", fila);
+    if (alMover) return { ok: false };
+  }
+  revalidatePath(`/semestres/${semestreId}`);
   revalidatePath("/carrera");
   return { ok: true };
 }

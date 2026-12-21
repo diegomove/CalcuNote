@@ -105,7 +105,7 @@ test("la regla del parcial: «si Parcial ≥ 4 … si no …» da 7,20 y no 8,80
   // se sabe si se cumple la condición.
   const cabecera = fisica.getByRole("heading", { level: 2 });
   await expect(cabecera).toContainText("Continua, si Parcial ≥ 4,00");
-  await fisica.getByRole("button", { name: /Física I/ }).click();
+  await fisica.getByRole("button", { name: /^Física I/ }).click();
   await fisica.getByLabel("Laboratorio").fill("8");
   await fisica.getByLabel("Parcial").fill("5");
   await fisica.getByLabel("Final").fill("9");
@@ -163,7 +163,7 @@ test("pesos distintos dentro de un bloque: «si Final ≥ 3,5, Parcial 40 y Fina
   await expect(editor).toBeHidden();
 
   const fisica = panel(page, "Física II");
-  await fisica.getByRole("button", { name: /Física II/ }).click();
+  await fisica.getByRole("button", { name: /^Física II/ }).click();
   await fisica.getByLabel("Laboratorio").fill("7");
   await fisica.getByLabel("Parcial").fill("6");
   await fisica.getByLabel("Final").fill("5");
@@ -190,7 +190,7 @@ test("con «la que yo elija», se cambia de forma en el panel y se guarda", asyn
   await expect(editor).toBeHidden();
 
   const quimica = panel(page, "Química");
-  await quimica.getByRole("button", { name: /Química/ }).click();
+  await quimica.getByRole("button", { name: /^Química/ }).click();
   await quimica.getByLabel("Laboratorio").fill("8");
   await quimica.getByLabel("Parcial").fill("5");
   await quimica.getByLabel("Final").fill("9");
@@ -251,7 +251,7 @@ test("cambiar a «la que yo elija» al editar muestra el desplegable sin recarga
   await expect(editor).toBeHidden();
 
   const programacion = panel(page, "Programación");
-  await programacion.getByRole("button", { name: /Programación/ }).click();
+  await programacion.getByRole("button", { name: /^Programación/ }).click();
   await expect(programacion.getByLabel("Forma de evaluar")).toHaveCount(0);
 
   // Solo cambia el modo: los elementos son los mismos.
@@ -262,7 +262,7 @@ test("cambiar a «la que yo elija» al editar muestra el desplegable sin recarga
   await expect(edicion).toBeHidden();
 
   await panel(page, "Programación")
-    .getByRole("button", { name: /Programación/ })
+    .getByRole("button", { name: /^Programación/ })
     .click();
   await expect(
     panel(page, "Programación").getByLabel("Forma de evaluar"),
@@ -310,7 +310,7 @@ test("la condición se da por cumplida en cuanto es segura, aunque falten notas"
   const fisica = panel(page, "Física III");
   const cabecera = fisica.getByRole("heading", { level: 2 });
   await expect(cabecera).toContainText("Continua, si Exámenes ≥ 3,50");
-  await fisica.getByRole("button", { name: /Física III/ }).click();
+  await fisica.getByRole("button", { name: /^Física III/ }).click();
   // Un 6 en el Final da 3 en Exámenes: aún no llega.
   await fisica.getByLabel("Final").fill("6");
   await expect(cabecera).toContainText("Continua, si Exámenes ≥ 3,50");

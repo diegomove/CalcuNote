@@ -290,5 +290,13 @@
       "guardar": "No se ha podido guardar la carrera. Inténtalo de nuevo.",
       "borrar": "No se ha podido eliminar la carrera. Inténtalo de nuevo."
     }
+  },
+  "Ordenar": {
+    "mover": "Mover {nombre}",
+    "instrucciones": "Para mover, pulsa Espacio o Intro, usa las flechas y vuelve a pulsar Espacio o Intro para soltar. Escape cancela.",
+    "cogido": "Has cogido {nombre}, en la posición {posicion} de {total}.",
+    "encima": "{nombre} pasaría a la posición {posicion} de {total}.",
+    "soltado": "{nombre} queda en la posición {posicion} de {total}.",
+    "cancelado": "{nombre} vuelve a su sitio."
   }
 }

@@ -3,7 +3,12 @@
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 
-import { esquemaAsignatura, esquemaSemestre, vaciarNotas } from "@/domain";
+import {
+  esquemaAsignatura,
+  esquemaSemestre,
+  reordenar,
+  vaciarNotas,
+} from "@/domain";
 
 import { asegurarUsuario, crearClienteSupabase } from "../supabase";
 import type { Json, TablesInsert } from "../tipos-bd";
@@ -126,13 +131,12 @@ async function traerAsignaturas(
     .from("asignaturas")
     .select("id, nombre, codigo, estructura")
     .in("id", ids)
-    .order("creado_en");
+    .order("posicion");
   if (error || data.length !== ids.length) return false;
 
-  // Una fecha distinta para cada una: así conservan el orden de la original.
-  const ahora = Date.now();
+  // En este orden: la base de datos las pone al final, una tras otra.
   const copias: TablesInsert<"asignaturas">[] = [];
-  for (const [i, a] of data.entries()) {
+  for (const a of data) {
     const estructura = esquemaAsignatura.safeParse(a.estructura);
     if (!estructura.success) return false;
     copias.push({
@@ -142,7 +146,6 @@ async function traerAsignaturas(
       // Asignatura es JSON válido; los tipos de Supabase no lo deducen.
       estructura: vaciarNotas(estructura.data) as NonNullable<Json>,
       repite_de: a.id,
-      creado_en: new Date(ahora + i).toISOString(),
     });
   }
   const { error: alCopiar } = await supabase.from("asignaturas").insert(copias);
@@ -182,4 +185,40 @@ function fallo(
   valores: EstadoCrearSemestre["valores"],
 ): EstadoCrearSemestre {
   return { creados: previo.creados, valores, errores: { general: "guardar" } };
+}
+
+/**
+ * Mueve un semestre dentro de su carrera, justo después de otro (o al
+ * principio, con null). Solo se reescribe su posición, salvo que haya que
+ * renumerar la carrera. RLS impide leer o mover semestres ajenos.
+ */
+export async function moverSemestre(
+  id: string,
+  despuesDe: string | null,
+): Promise<{ ok: boolean }> {
+  const supabase = await crearClienteSupabase();
+  const { data: movido } = await supabase
+    .from("semestres")
+    .select("carrera_id")
+    .eq("id", id)
+    .maybeSingle();
+  if (!movido) return { ok: false };
+  const { data: grupo, error } = await supabase
+    .from("semestres")
+    .select("id, posicion")
+    .eq("carrera_id", movido.carrera_id);
+  if (error) return { ok: false };
+
+  const cambios = reordenar(grupo, id, despuesDe);
+  if (cambios === null) return { ok: false };
+  for (const { id: fila, posicion } of cambios) {
+    const { error: alMover } = await supabase
+      .from("semestres")
+      .update({ posicion })
+      .eq("id", fila);
+    if (alMover) return { ok: false };
+  }
+  revalidatePath("/");
+  revalidatePath("/carrera");
+  return { ok: true };
 }

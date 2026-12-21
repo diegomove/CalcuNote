@@ -41,6 +41,7 @@ export type Database = {
           estructura: NonNullable<Json>;
           id: string;
           nombre: string;
+          posicion: number;
           repite_de: string | null;
           semestre_id: string;
           usuario_id: string;
@@ -52,6 +53,7 @@ export type Database = {
           estructura: NonNullable<Json>;
           id?: string;
           nombre: string;
+          posicion?: number;
           repite_de?: string | null;
           semestre_id: string;
           usuario_id?: string;
@@ -62,6 +64,7 @@ export type Database = {
           estructura?: NonNullable<Json>;
           id?: string;
           nombre?: string;
+          posicion?: number;
           repite_de?: string | null;
           semestre_id?: string;
           usuario_id?: string;
@@ -112,6 +115,7 @@ export type Database = {
           curso_academico: string | null;
           id: string;
           nombre: string;
+          posicion: number;
           usuario_id: string;
         };
         ComputedFields: never;
@@ -121,6 +125,7 @@ export type Database = {
           curso_academico?: string | null;
           id?: string;
           nombre: string;
+          posicion?: number;
           usuario_id?: string;
         };
         Update: {
@@ -129,6 +134,7 @@ export type Database = {
           curso_academico?: string | null;
           id?: string;
           nombre?: string;
+          posicion?: number;
           usuario_id?: string;
         };
         Relationships: [
