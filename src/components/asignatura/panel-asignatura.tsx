@@ -25,7 +25,8 @@ import {
   pesoEnNivel,
   type Heredados,
 } from "./arbol";
-import { Tira, type TrozoTira } from "./tira";
+import type { Trozo } from "./juntar-trozos";
+import { Tira } from "./tira";
 
 type Props = {
   nombre: string;
@@ -97,22 +98,24 @@ export function PanelAsignatura({
   const imposible = necesaria?.tipo === "imposible";
 
   /** Lo que se muestra en un hueco: la nota necesaria, o el mínimo si ya está asegurado. */
-  const textoHueco = (hojaId: string): string | null => {
-    if (necesaria?.tipo === "por_hueco") {
-      const n = necesaria.notas[hojaId];
-      return n == null ? null : fmt(n, "arriba");
-    }
-    if (necesaria?.tipo === "asegurado") return fmt(escala.min);
+  const necesariaHueco = (hojaId: string): number | null => {
+    if (necesaria?.tipo === "por_hueco") return necesaria.notas[hojaId] ?? null;
+    if (necesaria?.tipo === "asegurado") return escala.min;
     return null;
   };
+  const textoHueco = (hojaId: string): string | null => {
+    const n = necesariaHueco(hojaId);
+    if (n === null) return null;
+    return necesaria?.tipo === "asegurado" ? fmt(n) : fmt(n, "arriba");
+  };
 
-  const trozos: TrozoTira[] = hojasConPeso(asignatura, aplicadas)
+  const trozos: Trozo[] = hojasConPeso(asignatura, aplicadas)
     .filter((h) => h.peso > 0)
     .map((h) => ({
       id: h.id,
       nombre: h.nombre,
       peso: h.peso,
-      texto: h.nota != null ? fmt(h.nota) : (textoHueco(h.id) ?? "—"),
+      valor: h.nota ?? necesariaHueco(h.id),
       estado:
         h.nota != null ? "evaluado" : imposible ? "imposible" : "pendiente",
     }));
@@ -171,7 +174,20 @@ export function PanelAsignatura({
 
   return (
     <article className="flex flex-col overflow-hidden rounded-panel border border-linea bg-panel">
-      <Tira trozos={trozos} />
+      <Tira
+        trozos={trozos}
+        formatear={(t) =>
+          t.valor === null
+            ? "—"
+            : t.estado === "evaluado"
+              ? fmt(t.valor)
+              : // La necesaria, hacia arriba: sacar lo que dice siempre basta.
+                fmt(
+                  t.valor,
+                  necesaria?.tipo === "asegurado" ? "abajo" : "arriba",
+                )
+        }
+      />
       {/* Patrón de desplegable de WAI-ARIA: el encabezado envuelve al botón
           (un botón no puede contener un encabezado). */}
       {/* El asa, si la hay, a la izquierda del encabezado (fuera del botón:

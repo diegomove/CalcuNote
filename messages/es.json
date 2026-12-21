@@ -39,7 +39,8 @@
       "usar": "Usar {valor}",
       "mantener": "Mantener {valor}",
       "vacia": "sin nota"
-    }
+    },
+    "elementos": "{n} elementos"
   },
   "Semestres": {
     "titulo": "Tus semestres",
