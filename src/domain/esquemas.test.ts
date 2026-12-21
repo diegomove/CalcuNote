@@ -193,23 +193,28 @@ describe("esquemaSemestre", () => {
     });
   });
 
-  it("el curso académico son dos años seguidos con la forma 2026-27", () => {
+  it.each([
+    ["2026-27", "2026-27"],
+    [" 2026/2027 ", "2026-27"],
+    ["26-27", "2026-27"],
+    ["26/27", "2026-27"],
+    ["2026 – 2027", "2026-27"],
+    ["2099-00", "2099-00"],
+    ["2099/2100", "2099-00"],
+    // Lo que no son dos años seguidos se guarda tal cual.
+    ["2026", "2026"],
+    ["26-26", "26-26"],
+    ["Erasmus  2026", "Erasmus 2026"],
+  ])("el curso académico %j se guarda como %j", (escrito, guardado) => {
     expect(
-      esquemaSemestre.parse({ nombre: "A", cursoAcademico: " 2026-27 " }),
-    ).toEqual({ nombre: "A", cursoAcademico: "2026-27" });
-    for (const malo of ["2026/27", "2026-28", "26-27", "2099-00x"]) {
-      expect(
-        esquemaSemestre.safeParse({ nombre: "A", cursoAcademico: malo })
-          .success,
-        malo,
-      ).toBe(false);
-    }
+      esquemaSemestre.parse({ nombre: "A", cursoAcademico: escrito }),
+    ).toEqual({ nombre: "A", cursoAcademico: guardado });
   });
 
-  it("acepta el cambio de siglo: 2099-00", () => {
+  it("el curso académico tiene como mucho 20 caracteres", () => {
     expect(
-      esquemaSemestre.safeParse({ nombre: "A", cursoAcademico: "2099-00" })
+      esquemaSemestre.safeParse({ nombre: "A", cursoAcademico: "x".repeat(21) })
         .success,
-    ).toBe(true);
+    ).toBe(false);
   });
 });

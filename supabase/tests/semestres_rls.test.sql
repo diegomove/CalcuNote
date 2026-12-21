@@ -59,8 +59,8 @@ select throws_ok(
   '23514', null, 'el nombre no puede estar vacío'
 );
 select throws_ok(
-  $$ insert into public.semestres (nombre, curso_academico) values ('X', '2026/27') $$,
-  '23514', null, 'el curso académico tiene la forma 2026-27'
+  $$ insert into public.semestres (nombre, curso_academico) values ('X', repeat('x', 21)) $$,
+  '23514', null, 'el curso académico tiene como mucho 20 caracteres'
 );
 select lives_ok(
   $$ insert into public.semestres (nombre, curso_academico) values ('2º cuatrimestre', '2026-27') $$,

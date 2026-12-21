@@ -30,7 +30,8 @@ test("crear un semestre lo añade a la lista, sin pedir registro", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill("1er cuatrimestre");
-  await page.getByLabel("Curso académico").fill("2026-27");
+  // Dos años seguidos, escritos como sea, se guardan como 2026-27.
+  await page.getByLabel("Curso académico").fill("26/27");
   await page.getByRole("button", { name: "Crear semestre" }).click();
 
   const lista = page.getByRole("list", { name: "Tus semestres" });
@@ -53,12 +54,12 @@ test("un curso mal escrito muestra el error y conserva lo escrito", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Nuevo semestre" }).click();
   await page.getByLabel("Nombre").fill("2º cuatrimestre");
-  await page.getByLabel("Curso académico").fill("2026/27");
+  await page.getByLabel("Curso académico").fill("x".repeat(21));
   await page.getByRole("button", { name: "Crear semestre" }).click();
 
   const curso = page.getByLabel("Curso académico");
   await expect(curso).toHaveAttribute("aria-invalid", "true");
-  await expect(curso).toHaveAccessibleDescription(/2026-27/);
+  await expect(curso).toHaveAccessibleDescription(/20 caracteres/);
   await expect(page.getByLabel("Nombre")).toHaveValue("2º cuatrimestre");
 });
 
