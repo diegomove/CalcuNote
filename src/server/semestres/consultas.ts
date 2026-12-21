@@ -1,8 +1,11 @@
 import "server-only";
 
+import { cookies } from "next/headers";
+
 import * as z from "zod";
 
-import { esquemaAsignatura, type Asignatura } from "@/domain";
+import { COOKIE_CARRERA } from "@/components/carreras/cookie";
+import { carreraActual, esquemaAsignatura, type Asignatura } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
 
@@ -13,7 +16,40 @@ export type Semestre = {
 };
 
 /** Un semestre de la lista, con cuántas asignaturas tiene (para avisar al borrarlo). */
-export type SemestreDeLista = Semestre & { asignaturas: number };
+export type SemestreDeLista = Semestre & {
+  asignaturas: number;
+  carreraId: string;
+  creadoEn: string;
+};
+
+/** Una carrera del usuario, con cuántos semestres tiene (issue #47). */
+export type Carrera = {
+  id: string;
+  nombre: string;
+  creadoEn: string;
+  semestres: number;
+};
+
+/** Carreras del usuario por orden de creación. Sin sesión, ninguna. */
+export async function listarCarreras(): Promise<Carrera[]> {
+  const supabase = await crearClienteSupabase();
+  const { data: sesion } = await supabase.auth.getClaims();
+  if (!sesion?.claims) return [];
+
+  const { data, error } = await supabase
+    .from("carreras")
+    .select("id, nombre, creado_en, semestres (count)")
+    .order("creado_en");
+  if (error)
+    throw new Error(`No se pudieron leer las carreras: ${error.message}`);
+
+  return data.map((c) => ({
+    id: c.id,
+    nombre: c.nombre,
+    creadoEn: c.creado_en,
+    semestres: c.semestres[0]?.count ?? 0,
+  }));
+}
 
 /**
  * Semestres del usuario por orden de creación. Sin sesión, ninguno: quien
@@ -27,7 +63,9 @@ export async function listarSemestres(): Promise<SemestreDeLista[]> {
 
   const { data, error } = await supabase
     .from("semestres")
-    .select("id, nombre, curso_academico, asignaturas (count)")
+    .select(
+      "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (count)",
+    )
     .order("creado_en");
   if (error)
     throw new Error(`No se pudieron leer los semestres: ${error.message}`);
@@ -37,6 +75,8 @@ export async function listarSemestres(): Promise<SemestreDeLista[]> {
     nombre: s.nombre,
     cursoAcademico: s.curso_academico,
     asignaturas: s.asignaturas[0]?.count ?? 0,
+    carreraId: s.carrera_id,
+    creadoEn: s.creado_en,
   }));
 }
 
@@ -89,33 +129,63 @@ export async function obtenerSemestre(
   };
 }
 
-/**
- * Todos los semestres del usuario, en orden cronológico (el de la lista),
- * con sus asignaturas: lo que necesita «Mi carrera».
- */
-export async function obtenerCarrera(): Promise<SemestreConAsignaturas[]> {
-  const supabase = await crearClienteSupabase();
-  const { data: sesion } = await supabase.auth.getClaims();
-  if (!sesion?.claims) return [];
+export type Expediente = {
+  carreras: Carrera[];
+  /** La carrera que se muestra; null si el usuario no tiene ninguna. */
+  actual: Carrera | null;
+  /** Sus semestres, en orden cronológico (el de la lista). */
+  semestres: SemestreConAsignaturas[];
+};
 
+/** La última carrera consultada en «Mi carrera», si se recuerda. */
+export async function leerCarreraConsultada(): Promise<string | undefined> {
+  return (await cookies()).get(COOKIE_CARRERA)?.value;
+}
+
+/**
+ * Lo que necesita «Mi carrera»: las carreras del usuario y los semestres,
+ * con sus asignaturas, de la elegida (o, si no se elige, la reciente).
+ */
+export async function obtenerExpediente(
+  carreraId?: string,
+): Promise<Expediente> {
+  const carreras = await listarCarreras();
+  if (carreras.length === 0) return { carreras, actual: null, semestres: [] };
+
+  const supabase = await crearClienteSupabase();
   const { data, error } = await supabase
     .from("semestres")
     .select(
-      "id, nombre, curso_academico, asignaturas (id, nombre, codigo, estructura, creado_en)",
+      "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (id, nombre, codigo, estructura, creado_en)",
     )
     .order("creado_en")
     .order("creado_en", { referencedTable: "asignaturas" });
   if (error) throw new Error(`No se pudo leer la carrera: ${error.message}`);
 
-  return data.map((s) => ({
-    id: s.id,
-    nombre: s.nombre,
-    cursoAcademico: s.curso_academico,
-    asignaturas: s.asignaturas.map((a) => ({
-      id: a.id,
-      nombre: a.nombre,
-      codigo: a.codigo,
-      asignatura: esquemaAsignatura.parse(a.estructura),
-    })),
-  }));
+  const actual =
+    carreras.find((c) => c.id === carreraId) ??
+    carreraActual(
+      carreras,
+      data.map((s) => ({ carreraId: s.carrera_id, creadoEn: s.creado_en })),
+      await leerCarreraConsultada(),
+    ) ??
+    null;
+
+  return {
+    carreras,
+    actual,
+    semestres: data
+      .filter((s) => s.carrera_id === actual?.id)
+      .map((s) => ({
+        id: s.id,
+        nombre: s.nombre,
+        cursoAcademico: s.curso_academico,
+        asignaturas: s.asignaturas.map((a) => ({
+          id: a.id,
+          nombre: a.nombre,
+          codigo: a.codigo,
+          asignatura: esquemaAsignatura.parse(a.estructura),
+        })),
+      })),
+  };
 }

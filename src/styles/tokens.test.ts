@@ -76,8 +76,8 @@ const fondos = ["--fondo", "--panel"];
 
 /** Texto normal: 4,5:1 (criterio 1.4.3). */
 const textos: [string, string][] = [
-  ...["--texto", "--texto-suave", "--alerta", "--enlace"].flatMap((t) =>
-    fondos.map((f): [string, string] => [t, f]),
+  ...["--texto", "--texto-suave", "--alerta", "--aprobado", "--enlace"].flatMap(
+    (t) => fondos.map((f): [string, string] => [t, f]),
   ),
   // Nota escrita por el usuario dentro de la tira y nota necesaria de un hueco.
   ["--sobre-evaluado", "--evaluado"],

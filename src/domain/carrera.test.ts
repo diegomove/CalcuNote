@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  carreraActual,
+  carreraReciente,
   claveAsignatura,
   desnormalizar,
   escalasPredefinidas,
@@ -190,5 +192,46 @@ describe("desnormalizar", () => {
     expect(
       desnormalizar(5, { ...francia, min: 1, max: 10, aprobado: 5.5 }),
     ).toBeCloseTo(5.5, 9);
+  });
+});
+
+describe("la carrera reciente", () => {
+  const informatica = { id: "i", creadoEn: "2026-01-01T00:00:00Z" };
+  const derecho = { id: "d", creadoEn: "2026-03-01T00:00:00Z" };
+
+  it("es la del último semestre", () => {
+    expect(
+      carreraReciente(
+        [informatica, derecho],
+        [
+          { carreraId: "d", creadoEn: "2026-03-02T00:00:00Z" },
+          { carreraId: "i", creadoEn: "2026-05-01T00:00:00Z" },
+        ],
+      ),
+    ).toBe(informatica);
+  });
+
+  it("o una carrera recién creada, más nueva que ese semestre", () => {
+    expect(
+      carreraReciente(
+        [informatica, derecho],
+        [{ carreraId: "i", creadoEn: "2026-02-01T00:00:00Z" }],
+      ),
+    ).toBe(derecho);
+    expect(carreraReciente([], [])).toBeUndefined();
+  });
+});
+
+describe("la carrera actual", () => {
+  const informatica = { id: "i", creadoEn: "2026-01-01T00:00:00Z" };
+  const ia = { id: "ia", creadoEn: "2026-03-01T00:00:00Z" };
+
+  it("es la última consultada, aunque otra tenga más actividad", () => {
+    expect(carreraActual([informatica, ia], [], "i")).toBe(informatica);
+  });
+
+  it("sin consultada, o si ya no existe, es la reciente", () => {
+    expect(carreraActual([informatica, ia], [])).toBe(ia);
+    expect(carreraActual([informatica, ia], [], "borrada")).toBe(ia);
   });
 });

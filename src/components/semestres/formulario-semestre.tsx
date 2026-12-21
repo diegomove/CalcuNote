@@ -5,13 +5,19 @@ import {
   useActionState,
   useEffect,
   useId,
-  useRef,
   useState,
   useTransition,
   type ReactNode,
 } from "react";
 
-import { Boton, Campo, unir } from "@/components/ui";
+import {
+  Acciones,
+  Boton,
+  BotonLapiz,
+  Campo,
+  CampoSelector,
+  PanelHoja,
+} from "@/components/ui";
 import type { SemestreDeLista } from "@/server/semestres/consultas";
 import {
   borrarSemestre,
@@ -22,8 +28,18 @@ import {
 
 const inicial: EstadoCrearSemestre = { creados: 0 };
 
+/** Las carreras entre las que elegir (solo se pregunta si hay más de una). */
+type Carreras = { id: string; nombre: string }[];
+
 /** El botón «Nuevo semestre» y el panel que abre para crearlo. */
-export function NuevoSemestre() {
+export function NuevoSemestre({
+  carreras = [],
+  carreraPorDefecto,
+}: {
+  carreras?: Carreras;
+  /** La carrera reciente (issue #47): la que sale elegida. */
+  carreraPorDefecto?: string;
+}) {
   const t = useTranslations("Semestres");
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
@@ -31,15 +47,17 @@ export function NuevoSemestre() {
   return (
     <>
       <Boton onClick={() => setAbierto(true)}>{t("nuevo")}</Boton>
-      <PanelSemestre abierto={abierto} alCerrar={cerrar} titulo={t("nuevo")}>
+      <PanelHoja abierto={abierto} alCerrar={cerrar} titulo={t("nuevo")}>
         <FormularioSemestre
           accion={crearSemestre}
+          carreras={carreras}
+          carreraInicial={carreraPorDefecto}
           textoEnviar={t("crear")}
           textoEnviando={t("creando")}
           alGuardar={cerrar}
           alCancelar={cerrar}
         />
-      </PanelSemestre>
+      </PanelHoja>
     </>
   );
 }
@@ -50,9 +68,11 @@ export function NuevoSemestre() {
  */
 export function EditarSemestre({
   semestre,
+  carreras = [],
   className,
 }: {
   semestre: SemestreDeLista;
+  carreras?: Carreras;
   className?: string;
 }) {
   const t = useTranslations("Semestres");
@@ -75,27 +95,12 @@ export function EditarSemestre({
 
   return (
     <>
-      <button
-        type="button"
+      <BotonLapiz
+        etiqueta={t("editarDe", { nombre: semestre.nombre })}
         onClick={() => setAbierto(true)}
-        aria-label={t("editarDe", { nombre: semestre.nombre })}
-        className={unir(
-          "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover hover:text-texto",
-          className,
-        )}
-      >
-        <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4.5">
-          <path
-            d="M10.5 2.5l3 3L5.5 13.5 2 14l.5-3.5 8-8zM9 4l3 3"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </button>
-      <PanelSemestre
+        className={className}
+      />
+      <PanelHoja
         abierto={abierto}
         alCerrar={cerrar}
         titulo={
@@ -130,6 +135,8 @@ export function EditarSemestre({
           <FormularioSemestre
             accion={editarSemestre}
             id={semestre.id}
+            carreras={carreras}
+            carreraInicial={semestre.carreraId}
             valoresIniciales={{
               nombre: semestre.nombre,
               cursoAcademico: semestre.cursoAcademico ?? "",
@@ -149,72 +156,8 @@ export function EditarSemestre({
             }
           />
         )}
-      </PanelSemestre>
+      </PanelHoja>
     </>
-  );
-}
-
-/**
- * Panel de un semestre: un <dialog> nativo (atrapa el foco, Esc lo cierra).
- * En el móvil sale desde abajo; en escritorio, centrado. El contenido solo
- * existe mientras está abierto, así que cada vez empieza de cero.
- */
-function PanelSemestre({
-  abierto,
-  alCerrar,
-  titulo,
-  children,
-}: {
-  abierto: boolean;
-  alCerrar: () => void;
-  titulo: string;
-  children: ReactNode;
-}) {
-  const dialogo = useRef<HTMLDialogElement>(null);
-  const idTitulo = useId();
-
-  useEffect(() => {
-    const d = dialogo.current;
-    if (!d) return;
-    if (abierto && !d.open) d.showModal();
-    if (!abierto && d.open) d.close();
-  }, [abierto]);
-
-  return (
-    <dialog
-      ref={dialogo}
-      aria-labelledby={idTitulo}
-      onCancel={(e) => {
-        e.preventDefault();
-        alCerrar();
-      }}
-      // Un toque en el velo (fuera del panel) también lo cierra.
-      onClick={(e) => {
-        if (e.target === e.currentTarget) alCerrar();
-      }}
-      className={unir(
-        "mx-0 mt-auto mb-0 w-full max-w-none rounded-t-panel border-t border-linea bg-panel p-0 text-texto backdrop:bg-velo",
-        "sm:m-auto sm:max-w-md sm:rounded-panel sm:border",
-        "transition-[opacity,translate] duration-(--duracion-media) ease-salida starting:open:translate-y-4 starting:open:opacity-0",
-      )}
-    >
-      {abierto && (
-        <div className="px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-6">
-          <h2 id={idTitulo} className="mb-4 text-lg font-bold">
-            {titulo}
-          </h2>
-          {children}
-        </div>
-      )}
-    </dialog>
-  );
-}
-
-function Acciones({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
-      {children}
-    </div>
   );
 }
 
@@ -225,6 +168,8 @@ function Acciones({ children }: { children: ReactNode }) {
 function FormularioSemestre({
   accion,
   id,
+  carreras,
+  carreraInicial,
   valoresIniciales,
   textoEnviar,
   textoEnviando,
@@ -234,6 +179,8 @@ function FormularioSemestre({
 }: {
   accion: typeof crearSemestre;
   id?: string;
+  carreras: Carreras;
+  carreraInicial?: string;
   valoresIniciales?: { nombre: string; cursoAcademico: string };
   textoEnviar: string;
   textoEnviando: string;
@@ -276,6 +223,15 @@ function FormularioSemestre({
         // Sin inputMode="numeric": el teclado numérico del iPhone no tiene guion.
         autoComplete="off"
       />
+      {carreras.length > 1 && (
+        <CampoSelector
+          id={`${idCampos}-carrera`}
+          name="carreraId"
+          etiqueta={t("carreraCampo")}
+          defaultValue={carreraInicial}
+          opciones={carreras.map((c) => ({ valor: c.id, texto: c.nombre }))}
+        />
+      )}
       {errores?.general && (
         <p role="alert" className="text-md text-alerta">
           {t("errores.guardar")}

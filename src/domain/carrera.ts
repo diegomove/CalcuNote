@@ -12,6 +12,8 @@ export type IntentoCarrera = {
 
 /** Un semestre, con sus asignaturas; la lista va en orden cronológico. */
 export type SemestreCarrera = {
+  /** Si lo trae, pasa tal cual a porSemestre (para enlazarlo). */
+  id?: string;
   nombre: string;
   asignaturas: IntentoCarrera[];
 };
@@ -46,7 +48,7 @@ export type EstadisticasCarrera = {
     sobresaliente: number;
   };
   /** Media de cada semestre, en 0–10. */
-  porSemestre: { nombre: string; media: number | null }[];
+  porSemestre: { id?: string; nombre: string; media: number | null }[];
   /** La escala más común entre las asignaturas: la del gráfico. */
   escala: Escala;
 };
@@ -168,7 +170,11 @@ export function estadisticasCarrera(
     ),
     porSemestre: semestres.map((s) => {
       const e = estadisticasSemestre(s.asignaturas.map((a) => a.asignatura));
-      return { nombre: s.nombre, media: e.mediaPonderada ?? e.mediaSimple };
+      return {
+        id: s.id,
+        nombre: s.nombre,
+        media: e.mediaPonderada ?? e.mediaSimple,
+      };
     }),
   };
 }
@@ -190,4 +196,38 @@ function escalaMasComun(escalas: Escala[]): Escala {
   for (const c of cuenta.values())
     if (!mejor || c.veces > mejor.veces) mejor = c;
   return mejor?.escala ?? escalasPredefinidas.espana;
+}
+
+/**
+ * La carrera en la que se suele trabajar (issue #47): la del último semestre
+ * o, si una carrera es más nueva que él (se acaba de crear), esa. Las fechas
+ * son ISO 8601, que se ordenan bien como texto.
+ */
+export function carreraReciente<C extends { id: string; creadoEn: string }>(
+  carreras: C[],
+  semestres: { carreraId: string; creadoEn: string }[],
+): C | undefined {
+  const ultimaVez = (c: C) =>
+    semestres
+      .filter((s) => s.carreraId === c.id)
+      .reduce((max, s) => (s.creadoEn > max ? s.creadoEn : max), c.creadoEn);
+  return carreras.reduce<C | undefined>(
+    (mejor, c) => (!mejor || ultimaVez(c) > ultimaVez(mejor) ? c : mejor),
+    undefined,
+  );
+}
+
+/**
+ * La carrera actual: la última que se consultó en «Mi carrera» o, si no hay
+ * ninguna (o ya no existe), la de actividad más reciente.
+ */
+export function carreraActual<C extends { id: string; creadoEn: string }>(
+  carreras: C[],
+  semestres: { carreraId: string; creadoEn: string }[],
+  consultadaId?: string,
+): C | undefined {
+  return (
+    carreras.find((c) => c.id === consultadaId) ??
+    carreraReciente(carreras, semestres)
+  );
 }

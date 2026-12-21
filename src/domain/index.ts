@@ -1,5 +1,7 @@
 export { calcularAsignatura } from "./calculo";
 export {
+  carreraActual,
+  carreraReciente,
   claveAsignatura,
   estadisticasCarrera,
   type EstadisticasCarrera,
@@ -9,6 +11,7 @@ export {
 } from "./carrera";
 export {
   esquemaAsignatura,
+  esquemaCarrera,
   esquemaComponente,
   esquemaEscala,
   esquemaOpcionesEvaluacion,

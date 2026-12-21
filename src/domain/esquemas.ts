@@ -327,4 +327,9 @@ function normalizarCurso(curso: string): string {
     : curso;
 }
 
+/** Datos de una carrera que escribe el usuario (issue #47). */
+export const esquemaCarrera = z.object({
+  nombre: z.string().trim().min(1).max(80),
+});
+
 export type SemestreNuevo = z.infer<typeof esquemaSemestre>;

@@ -124,6 +124,8 @@ export function PanelAsignatura({
           ),
         }));
   const suspensa = calculado?.estado === "suspensa";
+  // Saque lo que saque en lo que queda, ya no puede suspender.
+  const aprobada = calculado?.estado === "aprobada";
 
   const cambiarNota = (hojaId: string, nota: number | null) => {
     const nueva = conNota(asignatura, hojaId, nota);
@@ -188,6 +190,7 @@ export function PanelAsignatura({
             className={unir(
               "text-nota font-medium tracking-tight",
               suspensa && "text-alerta",
+              aprobada && "text-aprobado",
             )}
           >
             {calculado ? (

@@ -4,13 +4,18 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { GraficoMedias } from "@/components/carrera/grafico-medias";
+import {
+  EditarCarrera,
+  NuevaCarrera,
+} from "@/components/carreras/paneles-carrera";
+import { RecordarCarrera } from "@/components/carreras/recordar-carrera";
 import { EnlaceBoton } from "@/components/ui";
 import {
   escalasPredefinidas,
   estadisticasCarrera,
   formatearNota,
 } from "@/domain";
-import { obtenerCarrera } from "@/server/semestres/consultas";
+import { obtenerExpediente } from "@/server/semestres/consultas";
 
 export const metadata: Metadata = { title: "Mi carrera · CalcuNote" };
 
@@ -19,11 +24,21 @@ const nota = (n: number) => formatearNota(n, escalasPredefinidas.espana);
 const numero = (n: number) => new Intl.NumberFormat("es-ES").format(n);
 
 /** Mi carrera: el expediente de todos los semestres (issue #42). */
-export default async function PaginaCarrera() {
+export default async function PaginaCarrera({
+  searchParams,
+}: PageProps<"/carrera">) {
   const t = await getTranslations("Carrera");
-  const semestres = await obtenerCarrera();
+  const tc = await getTranslations("Carreras");
+  const { carrera } = await searchParams;
+  const { carreras, actual, semestres } = await obtenerExpediente(
+    typeof carrera === "string" ? carrera : undefined,
+  );
   const e = estadisticasCarrera(
-    semestres.map((s) => ({ nombre: s.nombre, asignaturas: s.asignaturas })),
+    semestres.map((s) => ({
+      id: s.id,
+      nombre: s.nombre,
+      asignaturas: s.asignaturas,
+    })),
   );
   const vacia = semestres.every((s) => s.asignaturas.length === 0);
 
@@ -35,7 +50,28 @@ export default async function PaginaCarrera() {
       >
         {t("volver")}
       </Link>
-      <h1 className="mt-2 text-xl font-bold tracking-tight">{t("titulo")}</h1>
+      {/* Con varias carreras (issue #47), se elige aquí cuál ver. */}
+      {carreras.length > 1 && (
+        <nav aria-label={tc("elegir")} className="mt-3 flex flex-wrap gap-2">
+          {carreras.map((c) => (
+            <Link
+              key={c.id}
+              href={`/carrera?carrera=${c.id}`}
+              aria-current={c.id === actual?.id ? "page" : undefined}
+              className="inline-flex min-h-11 items-center rounded-control border border-borde-control px-3.5 text-md transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover aria-[current=page]:border-accion aria-[current=page]:bg-accion aria-[current=page]:text-sobre-accion"
+            >
+              {c.nombre}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <div className="mt-2 flex items-center gap-1">
+        <h1 className="min-w-0 text-xl font-bold tracking-tight break-words">
+          {actual?.nombre ?? t("titulo")}
+        </h1>
+        {actual && <EditarCarrera carrera={actual} />}
+        {actual && <RecordarCarrera id={actual.id} />}
+      </div>
 
       {vacia ? (
         <div className="mt-2 flex flex-col items-start gap-6">
@@ -98,6 +134,11 @@ export default async function PaginaCarrera() {
           <Seccion titulo={t("porSemestre")}>
             <GraficoMedias semestres={e.porSemestre} escala={e.escala} />
           </Seccion>
+        </div>
+      )}
+      {actual && (
+        <div className="mt-10">
+          <NuevaCarrera />
         </div>
       )}
     </main>

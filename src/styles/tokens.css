@@ -8,7 +8,8 @@
  * 3. De componente: se declaran junto a cada componente y leen la capa 2.
  *
  * Paleta Grafito: base neutra, lo evaluado en grafito y lo pendiente en azul,
- * que es el único color. El rojo solo aparece cuando ya no se puede aprobar.
+ * que es el único color. El rojo solo aparece cuando ya no se puede aprobar,
+ * y el verde, cuando ya no se puede suspender.
  *
  * El contraste de las parejas texto/fondo se comprueba en tokens.test.ts.
  * Los comentarios "primitivos", "tema claro" y "tema oscuro" los usa ese test
@@ -43,6 +44,9 @@
 
   --rojo-700: #b42318;
   --rojo-noche-300: #ff8b7e;
+
+  --verde-700: #13733f;
+  --verde-noche-300: #6fd49a;
 
   /* Movimiento: rápido al empezar, suave al acabar. */
   --duracion-rapida: 120ms;
@@ -82,6 +86,7 @@
   --enlace: var(--azul-700);
   --foco: var(--azul-700);
   --alerta: var(--rojo-700);
+  --aprobado: var(--verde-700);
   /* Fondo oscurecido detrás de una ventana emergente. */
   --velo: rgb(17 18 22 / 0.45);
 }
@@ -111,6 +116,7 @@
     --enlace: var(--azul-noche-300);
     --foco: var(--azul-noche-300);
     --alerta: var(--rojo-noche-300);
+    --aprobado: var(--verde-noche-300);
     --velo: rgb(0 0 0 / 0.6);
   }
 }

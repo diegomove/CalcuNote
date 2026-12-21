@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { unir } from "@/components/ui";
 import { desnormalizar, formatearNota, type Escala } from "@/domain";
@@ -7,14 +8,14 @@ import { desnormalizar, formatearNota, type Escala } from "@/domain";
  * La media de cada semestre en columnas, en orden cronológico. El eje Y es
  * la escala más común de las asignaturas (las medias llegan en 0–10 y se
  * pasan a ella). Cada columna lleva su valor encima; al pasar el ratón o
- * tocarla sale el nombre completo. Debajo, para lectores
+ * tocarla sale el nombre completo, y un clic lleva al semestre. Debajo, para lectores
  * de pantalla, la misma información en una tabla.
  */
 export function GraficoMedias({
   semestres,
   escala,
 }: {
-  semestres: { nombre: string; media: number | null }[];
+  semestres: { id?: string; nombre: string; media: number | null }[];
   escala: Escala;
 }) {
   const t = useTranslations("Carrera.grafico");
@@ -23,6 +24,8 @@ export function GraficoMedias({
   const alto = (n: number) =>
     ((n - escala.min) / (escala.max - escala.min)) * 100;
   const marcas = [escala.max, escala.aprobado, escala.min];
+  const barra =
+    "peer absolute inset-x-0 bottom-0 mx-auto block w-full max-w-12 rounded-t-[4px] bg-evaluado transition-opacity duration-(--duracion-rapida) outline-none hover:opacity-80 focus:opacity-80";
 
   return (
     <figure>
@@ -63,17 +66,26 @@ export function GraficoMedias({
                       className="relative h-full min-w-0 flex-1"
                     >
                       {/* Columna y valor, medidos sobre la zona del gráfico. */}
-                      {valor !== null && (
+                      {valor !== null &&
                         // Solo la barra cuenta: el ratón encima o un toque
                         // (recibe el foco, pero no entra en el recorrido
-                        // del tabulador: para los lectores de pantalla está
-                        // la tabla de debajo) enseñan la etiqueta.
-                        <span
-                          tabIndex={-1}
-                          className="peer absolute inset-x-0 bottom-0 mx-auto w-full max-w-12 rounded-t-[4px] bg-evaluado transition-opacity duration-(--duracion-rapida) outline-none hover:opacity-80 focus:opacity-80"
-                          style={{ height: `${Math.max(alto(valor), 0.5)}%` }}
-                        />
-                      )}
+                        // del tabulador: para los lectores de pantalla y el
+                        // teclado está la tabla de debajo) enseñan la
+                        // etiqueta, y un clic abre el semestre.
+                        (s.id ? (
+                          <Link
+                            href={`/semestres/${s.id}`}
+                            tabIndex={-1}
+                            className={barra}
+                            style={{ height: `${Math.max(alto(valor), 0.5)}%` }}
+                          />
+                        ) : (
+                          <span
+                            tabIndex={-1}
+                            className={barra}
+                            style={{ height: `${Math.max(alto(valor), 0.5)}%` }}
+                          />
+                        ))}
                       <span
                         className="absolute inset-x-0 mb-1 text-center text-sm font-semibold tabular-nums"
                         style={{
@@ -132,7 +144,13 @@ export function GraficoMedias({
         <tbody>
           {semestres.map((s, i) => (
             <tr key={`${i}-${s.nombre}`}>
-              <th scope="row">{s.nombre}</th>
+              <th scope="row">
+                {s.id ? (
+                  <Link href={`/semestres/${s.id}`}>{s.nombre}</Link>
+                ) : (
+                  s.nombre
+                )}
+              </th>
               <td>
                 {s.media === null
                   ? t("sinNotas")

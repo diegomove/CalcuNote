@@ -61,3 +61,35 @@ export function Campo({
     </div>
   );
 }
+
+/** Un desplegable con su etiqueta, con el mismo aspecto que un campo. */
+export function CampoSelector({
+  id,
+  etiqueta,
+  opciones,
+  className,
+  ...props
+}: ComponentProps<"select"> & {
+  id: string;
+  etiqueta: string;
+  opciones: { valor: string; texto: string }[];
+}) {
+  return (
+    <div className={unir("flex flex-col gap-1.5", className)}>
+      <label htmlFor={id} className="text-md font-semibold text-texto">
+        {etiqueta}
+      </label>
+      <select
+        id={id}
+        className="min-h-11 rounded-control border border-borde-control bg-panel px-3 text-base text-texto transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto"
+        {...props}
+      >
+        {opciones.map((o) => (
+          <option key={o.valor} value={o.valor}>
+            {o.texto}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
