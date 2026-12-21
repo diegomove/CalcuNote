@@ -160,3 +160,24 @@ function tieneNotas(asignatura: Asignatura): boolean {
     en(asignatura.componentes)
   );
 }
+
+/**
+ * Borra una asignatura. RLS impide borrar una ajena: no encontraría ninguna
+ * fila. Sus repeticiones se quedan, sin enlace (repite_de pasa a null).
+ */
+export async function borrarAsignatura(
+  semestreId: string,
+  asignaturaId: string,
+): Promise<{ ok: boolean }> {
+  const supabase = await crearClienteSupabase();
+  const { data, error } = await supabase
+    .from("asignaturas")
+    .delete()
+    .eq("id", asignaturaId)
+    .select("id");
+  if (error || data.length === 0) return { ok: false };
+  revalidatePath(`/semestres/${semestreId}`);
+  revalidatePath("/");
+  revalidatePath("/carrera");
+  return { ok: true };
+}
