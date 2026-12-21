@@ -41,6 +41,13 @@ type Props = {
   aviso?: string | null;
   /** El asa para reordenar las asignaturas del semestre (issue #12). */
   asa?: ReactNode;
+  /**
+   * Notas que llegan de fuera (guardadas en otro sitio, issue #10): cada vez
+   * que cambia, el panel pasa a mostrarla.
+   */
+  externa?: Asignatura | null;
+  /** Bajo el panel, p. ej. la pregunta de un conflicto. */
+  debajo?: ReactNode;
 };
 
 type Calculado = Extract<ResultadoAsignatura, { valida: true }>;
@@ -63,10 +70,19 @@ export function PanelAsignatura({
   pie,
   aviso,
   asa,
+  externa = null,
+  debajo,
 }: Props) {
   const t = useTranslations("Asignatura");
   const id = useId();
   const [asignatura, setAsignatura] = useState(inicial);
+  // Lo que llega de fuera sustituye a lo que se ve (sin volver a montar el
+  // panel: se queda abierto y con el foco donde estaba).
+  const [deFuera, setDeFuera] = useState(externa);
+  if (externa !== deFuera) {
+    setDeFuera(externa);
+    if (externa) setAsignatura(externa);
+  }
   const [abierta, setAbierta] = useState(abiertaAlEmpezar);
 
   const resultado = useMemo(() => calcularAsignatura(asignatura), [asignatura]);
@@ -259,6 +275,7 @@ export function PanelAsignatura({
           {aviso}
         </p>
       )}
+      {debajo}
     </article>
   );
 }
@@ -412,6 +429,17 @@ function FilaNota({
     nota == null ? "" : formatearNota(nota, escala),
   );
   const [invalida, setInvalida] = useState(false);
+  // Si la nota cambia desde fuera (otro sitio, issue #10), el texto también;
+  // si es la que se está escribiendo aquí, el texto se queda como está.
+  const [notaVista, setNotaVista] = useState(nota);
+  if (nota !== notaVista) {
+    setNotaVista(nota);
+    const escrita = leerTexto(texto);
+    if (escrita !== nota) {
+      setTexto(nota == null ? "" : formatearNota(nota, escala));
+      setInvalida(false);
+    }
+  }
   const recienEnfocado = useRef(false);
   const hueco = nota == null;
   const necesaria = hueco ? textoHueco(id) : null;
@@ -603,4 +631,13 @@ function SelectorForma({
       </select>
     </div>
   );
+}
+
+/** La nota que dice un texto del campo; undefined si está a medias o no vale. */
+function leerTexto(texto: string): number | null | undefined {
+  const limpio = texto.trim().replace(",", ".");
+  if (limpio === "") return null;
+  if (/[.]$/.test(limpio)) return undefined;
+  const n = Number(limpio);
+  return Number.isFinite(n) ? n : undefined;
 }

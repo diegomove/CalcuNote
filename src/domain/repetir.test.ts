@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  firmaEstructura,
   notasPendientes,
   sinAprobar,
   vaciarNotas,
@@ -96,5 +97,39 @@ describe("qué se ofrece traer", () => {
       { id: "c", nombre: "En curso", suspensa: false },
       { id: "x", nombre: "A medias", suspensa: false },
     ]);
+  });
+});
+
+describe("la firma de la estructura (issue #10)", () => {
+  const base = asignatura([
+    { id: "e", nombre: "Examen", peso: 100, nota: null },
+  ]);
+
+  it("no cambia con las notas", () => {
+    const conNota = asignatura([
+      { id: "e", nombre: "Examen", peso: 100, nota: 7 },
+    ]);
+    expect(firmaEstructura("A", null, conNota)).toBe(
+      firmaEstructura("A", null, base),
+    );
+  });
+
+  it("cambia con la evaluación, el nombre o el código", () => {
+    const otroPeso = asignatura([
+      { id: "e", nombre: "Examen", peso: 90, nota: null },
+    ]);
+    const firma = firmaEstructura("A", null, base);
+    expect(firmaEstructura("A", null, otroPeso)).not.toBe(firma);
+    expect(firmaEstructura("B", null, base)).not.toBe(firma);
+    expect(firmaEstructura("A", "COD", base)).not.toBe(firma);
+  });
+
+  it("no depende del orden de las claves", () => {
+    const desordenada = JSON.parse(
+      JSON.stringify(base, Object.keys(base).reverse()),
+    ) as typeof base;
+    expect(firmaEstructura("A", null, { ...desordenada, ...base })).toBe(
+      firmaEstructura("A", null, base),
+    );
   });
 });

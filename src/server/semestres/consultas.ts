@@ -145,6 +145,8 @@ export type AsignaturaGuardada = {
   nombre: string;
   codigo: string | null;
   asignatura: Asignatura;
+  /** Para el bloqueo optimista del editor (issue #10). */
+  version: number;
 };
 
 export type SemestreConAsignaturas = Semestre & {
@@ -166,7 +168,7 @@ export async function obtenerSemestre(
   const { data, error } = await supabase
     .from("semestres")
     .select(
-      "id, nombre, curso_academico, asignaturas (id, nombre, codigo, estructura, creado_en)",
+      "id, nombre, curso_academico, asignaturas (id, nombre, codigo, estructura, version, creado_en)",
     )
     .eq("id", id)
     .order("posicion", { referencedTable: "asignaturas" })
@@ -185,6 +187,7 @@ export async function obtenerSemestre(
       // Lo que hay en la base de datos también se valida: el tipo de la
       // columna es JSON genérico y el CHECK de SQL solo mira la forma básica.
       asignatura: esquemaAsignatura.parse(a.estructura),
+      version: a.version,
     })),
   };
 }
@@ -216,7 +219,7 @@ export async function obtenerExpediente(
   const { data, error } = await supabase
     .from("semestres")
     .select(
-      "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (id, nombre, codigo, estructura, repite_de, creado_en)",
+      "id, nombre, curso_academico, carrera_id, creado_en, asignaturas (id, nombre, codigo, estructura, version, repite_de, creado_en)",
     )
     .order("posicion")
     .order("posicion", { referencedTable: "asignaturas" });
@@ -246,6 +249,7 @@ export async function obtenerExpediente(
           codigo: a.codigo,
           repiteDe: a.repite_de,
           asignatura: esquemaAsignatura.parse(a.estructura),
+          version: a.version,
         })),
       })),
   };

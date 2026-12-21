@@ -27,5 +27,5 @@ Una asignatura tiene dos tipos de cambios con frecuencias muy distintas:
 ## Consecuencias
 
 - Hay dos caminos de escritura: `guardarAsignatura` (editor) y `guardarNotas` (panel). Los dos validan el árbol con el mismo esquema Zod.
-- Hasta el bloqueo optimista (issue #10), dos pestañas abiertas pueden pisarse: gana el último guardado.
+- ~~Hasta el bloqueo optimista (issue #10), dos pestañas abiertas pueden pisarse: gana el último guardado.~~ Resuelto en ADR-0018.
 - Cerrar el editor sin guardar descarta el borrador sin preguntar. Si resulta molesto, se añadirá una confirmación.

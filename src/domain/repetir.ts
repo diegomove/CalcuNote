@@ -40,3 +40,30 @@ export function sinAprobar(
     return [{ id, nombre, suspensa: r.valida && r.estado === "suspensa" }];
   });
 }
+
+/**
+ * Lo que identifica la estructura de una asignatura, sin lo que cambia el
+ * panel (notas y forma elegida): si dos firmas coinciden, nadie ha tocado
+ * su evaluación, nombre ni código (issue #10). Con las claves ordenadas, para
+ * que no dependa del orden en que llegan del JSON.
+ */
+export function firmaEstructura(
+  nombre: string,
+  codigo: string | null,
+  asignatura: Asignatura,
+): string {
+  const ordenado = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(ordenado)
+      : v !== null && typeof v === "object"
+        ? Object.fromEntries(
+            Object.entries(v)
+              .filter(([k, x]) => k !== "elegida" && x !== undefined)
+              .sort(([a], [b]) => (a < b ? -1 : 1))
+              .map(([k, x]) => [k, ordenado(x)]),
+          )
+        : v;
+  return JSON.stringify(
+    ordenado({ nombre, codigo, estructura: vaciarNotas(asignatura) }),
+  );
+}
