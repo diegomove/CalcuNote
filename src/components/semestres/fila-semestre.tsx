@@ -5,7 +5,7 @@ import type { SemestreDeLista } from "@/server/semestres/consultas";
 import { EditarSemestre } from "./formulario-semestre";
 
 /**
- * Una fila de la lista de semestres. Con el ratón encima (o el foco dentro),
+ * Una fila de la lista de semestres. Con el ratón encima (o el foco de teclado dentro),
  * el lápiz entra por la derecha y empuja el curso. En pantallas táctiles,
  * donde no hay «encima», se ve siempre.
  */
@@ -28,7 +28,7 @@ export function FilaSemestre({ semestre }: { semestre: SemestreDeLista }) {
       <div
         className={
           "flex w-0 justify-end overflow-hidden opacity-0 transition-[width,opacity] duration-(--duracion-media) ease-salida motion-reduce:transition-none " +
-          "group-focus-within:w-12 group-focus-within:opacity-100 group-hover:w-12 group-hover:opacity-100 " +
+          "group-hover:w-12 group-hover:opacity-100 group-has-focus-visible:w-12 group-has-focus-visible:opacity-100 " +
           "[@media(hover:none)]:w-12 [@media(hover:none)]:opacity-100"
         }
       >

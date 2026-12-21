@@ -91,3 +91,36 @@ test("en escritorio el lápiz solo aparece al pasar por encima", async ({
   await expect(caja).toHaveCSS("opacity", "1");
   await expect(caja).toHaveCSS("width", "48px");
 });
+
+test("al cancelar con el ratón, el lápiz se vuelve a ocultar", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "En pantallas táctiles se ve siempre.");
+  await page.goto("/");
+  await crearSemestre(page, "Cancelado");
+  const fila = page.getByRole("listitem").filter({ hasText: "Cancelado" });
+  const caja = fila
+    .getByRole("button", { name: "Editar Cancelado" })
+    .locator("..");
+  await fila.hover();
+  await fila.getByRole("button", { name: "Editar Cancelado" }).click();
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await page.mouse.move(0, 0);
+  await expect(caja).toHaveCSS("opacity", "0");
+});
+
+test("con el teclado, el lápiz aparece al llegar a él", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "En pantallas táctiles se ve siempre.");
+  await page.goto("/");
+  await crearSemestre(page, "Teclado");
+  const lapiz = page.getByRole("button", { name: "Editar Teclado" });
+  await page.mouse.move(0, 0);
+  await page.getByRole("link", { name: /Teclado/ }).focus();
+  await page.keyboard.press("Tab");
+  await expect(lapiz).toBeFocused();
+  await expect(lapiz.locator("..")).toHaveCSS("opacity", "1");
+});
