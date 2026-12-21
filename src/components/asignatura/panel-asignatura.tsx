@@ -220,7 +220,15 @@ export function PanelAsignatura({
               )}
             >
               {calculado ? (
-                <Nota>{fmt(calculado.notaActual)}</Nota>
+                <>
+                  <Nota>{fmt(calculado.notaActual)}</Nota>
+                  {/* El verde y el rojo, también para quien no ve el color. */}
+                  {(aprobada || suspensa) && (
+                    <span className="sr-only">
+                      {t(aprobada ? "estadoAprobada" : "estadoSuspensa")}
+                    </span>
+                  )}
+                </>
               ) : (
                 <span className="text-texto-suave">—</span>
               )}

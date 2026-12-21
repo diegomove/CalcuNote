@@ -77,8 +77,8 @@ Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) y [ADR-0013](./adr/0013-aclaraci
 - **Estado**: _aprobada_ (ya no puede bajar del aprobado), _suspensa_ (ya no puede llegar) o _en curso_.
 - **Casos límite**:
   - Todo evaluado → no se muestra nota necesaria.
-  - Objetivo inalcanzable → "Ya no es posible llegar a un 7".
-  - Objetivo garantizado → "Aprobado asegurado".
+  - Objetivo inalcanzable → "Ni con la nota máxima en lo que falta llegas al 5" y la nota en rojo.
+  - Objetivo garantizado → la nota en verde, y los huecos piden el mínimo de la escala. Sin texto aparte (issue #7); el lector de pantalla dice «aprobada» o «suspensa».
 - **Sin redondeo**: el aprobado se compara con la nota exacta. Las notas se **muestran truncadas** a los decimales de la escala (4,96 → 4,9), para que lo mostrado nunca contradiga el estado de aprobado o suspenso. Las notas necesarias se muestran **redondeadas hacia arriba** (4,91 → 5,0), para que sacar lo mostrado siempre baste.
 - El cálculo se ejecuta en el **navegador** (respuesta instantánea) con un módulo de dominio puro.
 

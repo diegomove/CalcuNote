@@ -39,7 +39,9 @@
       "usar": "Usar {valor}",
       "mantener": "Mantener {valor}",
       "vacia": "sin nota"
-    }
+    },
+    "estadoAprobada": ", aprobada",
+    "estadoSuspensa": ", suspensa"
   },
   "Semestres": {
     "titulo": "Tus semestres",
