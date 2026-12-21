@@ -1,5 +1,13 @@
 export { calcularAsignatura } from "./calculo";
 export {
+  claveAsignatura,
+  estadisticasCarrera,
+  type EstadisticasCarrera,
+  type IntentoCarrera,
+  type NotaDestacada,
+  type SemestreCarrera,
+} from "./carrera";
+export {
   esquemaAsignatura,
   esquemaComponente,
   esquemaEscala,
@@ -16,6 +24,7 @@ export {
   estadisticasSemestre,
   mediaSemestre,
   normalizar,
+  notasPendientes,
   type EstadisticasSemestre,
 } from "./semestre";
 export type {

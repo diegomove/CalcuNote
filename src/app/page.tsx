@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { FilaSemestre } from "@/components/semestres/fila-semestre";
 import { NuevoSemestre } from "@/components/semestres/formulario-semestre";
+import { EnlaceBoton } from "@/components/ui";
 import { listarSemestres } from "@/server/semestres/consultas";
 
 /** Inicio: los semestres del usuario y el botón para crear otro. */
@@ -23,8 +24,11 @@ export default async function Inicio() {
         </ul>
       )}
 
-      <div className="mt-8">
+      <div className="mt-8 flex flex-wrap gap-3">
         <NuevoSemestre />
+        {semestres.length > 0 && (
+          <EnlaceBoton href="/carrera">{t("carrera")}</EnlaceBoton>
+        )}
       </div>
     </main>
   );
