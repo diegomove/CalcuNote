@@ -41,6 +41,7 @@ export type Database = {
           estructura: NonNullable<Json>;
           id: string;
           nombre: string;
+          repite_de: string | null;
           semestre_id: string;
           usuario_id: string;
         };
@@ -51,6 +52,7 @@ export type Database = {
           estructura: NonNullable<Json>;
           id?: string;
           nombre: string;
+          repite_de?: string | null;
           semestre_id: string;
           usuario_id?: string;
         };
@@ -60,10 +62,18 @@ export type Database = {
           estructura?: NonNullable<Json>;
           id?: string;
           nombre?: string;
+          repite_de?: string | null;
           semestre_id?: string;
           usuario_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "asignaturas_repite_de_fkey";
+            columns: ["repite_de"];
+            isOneToOne: false;
+            referencedRelation: "asignaturas";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "asignaturas_semestre_id_fkey";
             columns: ["semestre_id"];
@@ -136,6 +146,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      es_mi_asignatura: { Args: { asignatura: string }; Returns: boolean };
       es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
       es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
     };

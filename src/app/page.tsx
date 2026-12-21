@@ -8,6 +8,7 @@ import {
   leerCarreraConsultada,
   listarCarreras,
   listarSemestres,
+  sinAprobarPorCarrera,
 } from "@/server/semestres/consultas";
 
 /**
@@ -18,10 +19,11 @@ import {
  */
 export default async function Inicio() {
   const t = await getTranslations("Semestres");
-  const [semestres, carreras, consultada] = await Promise.all([
+  const [semestres, carreras, consultada, paraTraer] = await Promise.all([
     listarSemestres(),
     listarCarreras(),
     leerCarreraConsultada(),
+    sinAprobarPorCarrera(),
   ]);
   const actual = carreraActual(carreras, semestres, consultada);
   const ordenadas = actual
@@ -65,7 +67,11 @@ export default async function Inicio() {
       )}
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <NuevoSemestre carreras={opciones} carreraPorDefecto={actual?.id} />
+        <NuevoSemestre
+          carreras={opciones}
+          carreraPorDefecto={actual?.id}
+          paraTraer={paraTraer}
+        />
         {semestres.length > 0 && (
           <EnlaceBoton href="/carrera">{t("carrera")}</EnlaceBoton>
         )}

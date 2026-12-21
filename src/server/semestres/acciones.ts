@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 
-import { esquemaSemestre } from "@/domain";
+import { esquemaAsignatura, esquemaSemestre, vaciarNotas } from "@/domain";
 
 import { asegurarUsuario, crearClienteSupabase } from "../supabase";
-import type { TablesInsert } from "../tipos-bd";
+import type { Json, TablesInsert } from "../tipos-bd";
 
 export type EstadoCrearSemestre = {
   /** Cambia con cada semestre guardado: el formulario lo usa para cerrarse. */
@@ -24,6 +24,8 @@ export type EstadoCrearSemestre = {
 /**
  * Crea un semestre (ADR-0004): valida con Zod, asegura la sesión y escribe.
  * Si el usuario aún no tiene cuenta, se crea aquí una anónima (ADR-0002).
+ * Con las asignaturas marcadas para traer (issue #43), les hace una copia
+ * sin notas, enlazada con la original.
  */
 export async function crearSemestre(
   previo: EstadoCrearSemestre,
@@ -44,8 +46,22 @@ export async function crearSemestre(
     curso_academico: datos.cursoAcademico ?? null,
     ...(carreraId ? { carrera_id: carreraId } : {}),
   } as TablesInsert<"semestres">;
-  const { error } = await supabase.from("semestres").insert(fila);
+  const { data: creado, error } = await supabase
+    .from("semestres")
+    .insert(fila)
+    .select("id")
+    .single();
   if (error) return fallo(previo, valores);
+
+  const traer = formulario
+    .getAll("traer")
+    .map(String)
+    .filter((id) => z.uuid().safeParse(id).success);
+  if (traer.length > 0 && !(await traerAsignaturas(creado.id, traer))) {
+    // Sin las copias, el semestre a medias no sirve: se deshace.
+    await supabase.from("semestres").delete().eq("id", creado.id);
+    return fallo(previo, valores);
+  }
 
   revalidatePath("/");
   revalidatePath("/carrera");
@@ -95,6 +111,42 @@ export async function borrarSemestre(id: string): Promise<{ ok: boolean }> {
   revalidatePath("/");
   revalidatePath("/carrera");
   return { ok: true };
+}
+
+/**
+ * Copia en el semestre las asignaturas indicadas, sin notas y enlazadas con
+ * su original (repite_de). RLS solo deja leer y enlazar las propias.
+ */
+async function traerAsignaturas(
+  semestreId: string,
+  ids: string[],
+): Promise<boolean> {
+  const supabase = await crearClienteSupabase();
+  const { data, error } = await supabase
+    .from("asignaturas")
+    .select("id, nombre, codigo, estructura")
+    .in("id", ids)
+    .order("creado_en");
+  if (error || data.length !== ids.length) return false;
+
+  // Una fecha distinta para cada una: así conservan el orden de la original.
+  const ahora = Date.now();
+  const copias: TablesInsert<"asignaturas">[] = [];
+  for (const [i, a] of data.entries()) {
+    const estructura = esquemaAsignatura.safeParse(a.estructura);
+    if (!estructura.success) return false;
+    copias.push({
+      semestre_id: semestreId,
+      nombre: a.nombre,
+      codigo: a.codigo,
+      // Asignatura es JSON válido; los tipos de Supabase no lo deducen.
+      estructura: vaciarNotas(estructura.data) as NonNullable<Json>,
+      repite_de: a.id,
+      creado_en: new Date(ahora + i).toISOString(),
+    });
+  }
+  const { error: alCopiar } = await supabase.from("asignaturas").insert(copias);
+  return !alCopiar;
 }
 
 /** La carrera elegida en el formulario, si la hay (solo con varias). */

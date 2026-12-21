@@ -5,6 +5,10 @@ import type { Asignatura, Escala } from "./tipos";
 
 /** Una asignatura cursada (un intento), con su nombre y código. */
 export type IntentoCarrera = {
+  /** Con id y repiteDe, una repetición se reconoce aunque cambie de nombre. */
+  id?: string;
+  /** El intento del que es repetición (issue #43), si se trajo de otro. */
+  repiteDe?: string | null;
   nombre: string;
   codigo: string | null;
   asignatura: Asignatura;
@@ -58,8 +62,8 @@ const EPSILON = 1e-9;
 /**
  * Lo que identifica una asignatura entre semestres, para reconocer que se
  * repite: su código, o, sin código, su nombre sin mayúsculas, tildes ni
- * espacios de más. (Cuando existan, mandarán la plantilla de la librería y
- * el enlace al traer una suspendida: #19, #43.)
+ * espacios de más. Por encima de esto manda el enlace de una repetición
+ * (repiteDe, #43) y, cuando exista, la plantilla de la librería (#19).
  */
 export function claveAsignatura({
   nombre,
@@ -92,18 +96,39 @@ type Intento = {
 const media = (notas: number[]) =>
   notas.length === 0 ? null : notas.reduce((a, b) => a + b, 0) / notas.length;
 
+/**
+ * La clave de cada intento siguiendo los enlaces de repetición: una copia
+ * toma la de su original (y esta, la de la suya). Si la original ya no está,
+ * vale su código o su nombre.
+ */
+function claveConRepeticiones(semestres: SemestreCarrera[]) {
+  const porId = new Map<string, IntentoCarrera>();
+  for (const s of semestres)
+    for (const a of s.asignaturas) if (a.id) porId.set(a.id, a);
+  const clave = (a: IntentoCarrera, vistos: Set<string>): string => {
+    const original = a.repiteDe ? porId.get(a.repiteDe) : undefined;
+    // `vistos` corta un ciclo, que no debería existir pero no colgaría.
+    if (original?.id && !vistos.has(original.id))
+      return clave(original, vistos.add(original.id));
+    return claveAsignatura(a);
+  };
+  return (a: IntentoCarrera) => clave(a, new Set(a.id ? [a.id] : []));
+}
+
 /** El expediente de toda la carrera (issue #42). */
 export function estadisticasCarrera(
   semestres: SemestreCarrera[],
 ): EstadisticasCarrera {
+  const clave = claveConRepeticiones(semestres);
   // Solo los intentos con una nota válida (los pesos cuadran).
   const intentos: Intento[] = semestres.flatMap((s) =>
-    s.asignaturas.flatMap(({ nombre, codigo, asignatura }) => {
+    s.asignaturas.flatMap((intento) => {
+      const { nombre, asignatura } = intento;
       const r = calcularAsignatura(asignatura);
       if (!r.valida) return [];
       return [
         {
-          clave: claveAsignatura({ nombre, codigo }),
+          clave: clave(intento),
           nombre,
           semestre: s.nombre,
           ects: asignatura.creditos ?? 0,

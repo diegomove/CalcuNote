@@ -18,7 +18,7 @@ import {
   CampoSelector,
   PanelHoja,
 } from "@/components/ui";
-import type { SemestreDeLista } from "@/server/semestres/consultas";
+import type { ParaTraer, SemestreDeLista } from "@/server/semestres/consultas";
 import {
   borrarSemestre,
   crearSemestre,
@@ -35,10 +35,13 @@ type Carreras = { id: string; nombre: string }[];
 export function NuevoSemestre({
   carreras = [],
   carreraPorDefecto,
+  paraTraer = {},
 }: {
   carreras?: Carreras;
-  /** La carrera reciente (issue #47): la que sale elegida. */
+  /** La carrera actual (issue #47): la que sale elegida. */
   carreraPorDefecto?: string;
+  /** Por carrera, lo que se puede traer de su último semestre (#43). */
+  paraTraer?: Record<string, ParaTraer>;
 }) {
   const t = useTranslations("Semestres");
   const [abierto, setAbierto] = useState(false);
@@ -52,6 +55,7 @@ export function NuevoSemestre({
           accion={crearSemestre}
           carreras={carreras}
           carreraInicial={carreraPorDefecto}
+          paraTraer={paraTraer}
           textoEnviar={t("crear")}
           textoEnviando={t("creando")}
           alGuardar={cerrar}
@@ -170,6 +174,7 @@ function FormularioSemestre({
   id,
   carreras,
   carreraInicial,
+  paraTraer = {},
   valoresIniciales,
   textoEnviar,
   textoEnviando,
@@ -181,6 +186,7 @@ function FormularioSemestre({
   id?: string;
   carreras: Carreras;
   carreraInicial?: string;
+  paraTraer?: Record<string, ParaTraer>;
   valoresIniciales?: { nombre: string; cursoAcademico: string };
   textoEnviar: string;
   textoEnviando: string;
@@ -194,6 +200,9 @@ function FormularioSemestre({
   const { errores } = estado;
   const valores = estado.valores ?? valoresIniciales;
   const idCampos = useId();
+  // La carrera elegida decide qué se ofrece traer.
+  const [carrera, setCarrera] = useState(carreraInicial);
+  const traer = carrera ? paraTraer[carrera] : undefined;
 
   // Guardado: se cierra el panel (la lista ya lo muestra).
   useEffect(() => {
@@ -228,9 +237,36 @@ function FormularioSemestre({
           id={`${idCampos}-carrera`}
           name="carreraId"
           etiqueta={t("carreraCampo")}
-          defaultValue={carreraInicial}
+          value={carrera}
+          onChange={(e) => setCarrera(e.target.value)}
           opciones={carreras.map((c) => ({ valor: c.id, texto: c.nombre }))}
         />
+      )}
+      {traer && (
+        // Una clave por carrera: al cambiarla, las casillas empiezan de cero.
+        <fieldset key={carrera} className="flex flex-col">
+          <legend className="text-md font-semibold text-texto">
+            {t("traer.titulo", { semestre: traer.semestre })}
+          </legend>
+          <p className="mt-1 mb-1 text-sm text-texto-suave">
+            {t("traer.ayuda")}
+          </p>
+          {traer.asignaturas.map((a) => (
+            <label key={a.id} className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                name="traer"
+                value={a.id}
+                defaultChecked={a.suspensa}
+                className="size-4.5 shrink-0 accent-accion"
+              />
+              <span className="min-w-0 flex-1 break-words">{a.nombre}</span>
+              <span className="text-sm text-texto-suave">
+                {a.suspensa ? t("traer.suspendida") : t("traer.enCurso")}
+              </span>
+            </label>
+          ))}
+        </fieldset>
       )}
       {errores?.general && (
         <p role="alert" className="text-md text-alerta">
