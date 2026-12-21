@@ -170,14 +170,20 @@ export function PanelAsignatura({
   };
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-panel border border-linea bg-panel">
+    <article className="group/panel flex flex-col overflow-hidden rounded-panel border border-linea bg-panel">
       <Tira trozos={trozos} />
       {/* Patrón de desplegable de WAI-ARIA: el encabezado envuelve al botón
           (un botón no puede contener un encabezado). */}
       {/* El asa, si la hay, a la izquierda del encabezado (fuera del botón:
-          un botón no puede contener otro). */}
+          un botón no puede contener otro). Con el ratón encima del panel, o
+          el foco de teclado dentro, entra por la izquierda y empuja el nombre;
+          en táctil, donde no hay «encima», se ve siempre y más ancha. */}
       <div className="flex items-center">
-        {asa && <div className="self-start pt-2 pl-1.5">{asa}</div>}
+        {asa && (
+          <div className="flex w-0 shrink-0 overflow-hidden pl-0 opacity-0 transition-[width,opacity,padding] duration-(--duracion-media) ease-salida group-hover/panel:w-9 group-hover/panel:pl-2 group-hover/panel:opacity-100 group-has-focus-visible/panel:w-9 group-has-focus-visible/panel:pl-2 group-has-focus-visible/panel:opacity-100 motion-reduce:transition-none [@media(hover:none)]:w-13 [@media(hover:none)]:pl-2 [@media(hover:none)]:opacity-100">
+            {asa}
+          </div>
+        )}
         <h2 className="min-w-0 flex-1">
           <button
             type="button"
@@ -185,8 +191,10 @@ export function PanelAsignatura({
             aria-controls={`${id}-detalle`}
             onClick={() => setAbierta((a) => !a)}
             className={unir(
-              "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 pt-3.5 pr-4.5 pb-4 text-left transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover",
-              asa ? "pl-1" : "pl-4.5",
+              "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-4.5 pt-3.5 pb-4 text-left transition-[background-color,padding] duration-(--duracion-media) ease-salida hover:bg-hover motion-reduce:transition-none",
+              // Con el asa fuera, el nombre se arrima a ella.
+              Boolean(asa) &&
+                "group-hover/panel:pl-1.5 group-has-focus-visible/panel:pl-1.5 [@media(hover:none)]:pl-1.5",
             )}
           >
             <span className="flex min-w-0 flex-col">

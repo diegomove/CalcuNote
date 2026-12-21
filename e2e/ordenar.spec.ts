@@ -74,6 +74,10 @@ test("las asignaturas se reordenan arrastrando el asa", async ({ page }) => {
   // Química, encima de Álgebra.
   const asa = page.getByRole("button", { name: "Mover Química" });
   await asa.scrollIntoViewIfNeeded();
+  // Con ratón, el asa sale al pasar por encima del panel: se espera a que
+  // acabe de entrar (la transición) para medirla.
+  await page.getByRole("article").filter({ hasText: "Química" }).hover();
+  await page.waitForTimeout(300);
   const desde = await asa.boundingBox();
   const hasta = await page.getByRole("article").first().boundingBox();
   if (!desde || !hasta) throw new Error("sin cajas");
