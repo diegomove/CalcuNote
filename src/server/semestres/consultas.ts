@@ -1,8 +1,11 @@
 import "server-only";
 
+import { cookies } from "next/headers";
+
 import * as z from "zod";
 
-import { carreraReciente, esquemaAsignatura, type Asignatura } from "@/domain";
+import { COOKIE_CARRERA } from "@/components/carreras/cookie";
+import { carreraActual, esquemaAsignatura, type Asignatura } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
 
@@ -134,6 +137,11 @@ export type Expediente = {
   semestres: SemestreConAsignaturas[];
 };
 
+/** La última carrera consultada en «Mi carrera», si se recuerda. */
+export async function leerCarreraConsultada(): Promise<string | undefined> {
+  return (await cookies()).get(COOKIE_CARRERA)?.value;
+}
+
 /**
  * Lo que necesita «Mi carrera»: las carreras del usuario y los semestres,
  * con sus asignaturas, de la elegida (o, si no se elige, la reciente).
@@ -156,9 +164,10 @@ export async function obtenerExpediente(
 
   const actual =
     carreras.find((c) => c.id === carreraId) ??
-    carreraReciente(
+    carreraActual(
       carreras,
       data.map((s) => ({ carreraId: s.carrera_id, creadoEn: s.creado_en })),
+      await leerCarreraConsultada(),
     ) ??
     null;
 

@@ -216,3 +216,18 @@ export function carreraReciente<C extends { id: string; creadoEn: string }>(
     undefined,
   );
 }
+
+/**
+ * La carrera actual: la última que se consultó en «Mi carrera» o, si no hay
+ * ninguna (o ya no existe), la de actividad más reciente.
+ */
+export function carreraActual<C extends { id: string; creadoEn: string }>(
+  carreras: C[],
+  semestres: { carreraId: string; creadoEn: string }[],
+  consultadaId?: string,
+): C | undefined {
+  return (
+    carreras.find((c) => c.id === consultadaId) ??
+    carreraReciente(carreras, semestres)
+  );
+}

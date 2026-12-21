@@ -1,5 +1,6 @@
 export { calcularAsignatura } from "./calculo";
 export {
+  carreraActual,
   carreraReciente,
   claveAsignatura,
   estadisticasCarrera,

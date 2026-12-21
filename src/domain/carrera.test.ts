@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  carreraActual,
   carreraReciente,
   claveAsignatura,
   desnormalizar,
@@ -218,5 +219,19 @@ describe("la carrera reciente", () => {
       ),
     ).toBe(derecho);
     expect(carreraReciente([], [])).toBeUndefined();
+  });
+});
+
+describe("la carrera actual", () => {
+  const informatica = { id: "i", creadoEn: "2026-01-01T00:00:00Z" };
+  const ia = { id: "ia", creadoEn: "2026-03-01T00:00:00Z" };
+
+  it("es la última consultada, aunque otra tenga más actividad", () => {
+    expect(carreraActual([informatica, ia], [], "i")).toBe(informatica);
+  });
+
+  it("sin consultada, o si ya no existe, es la reciente", () => {
+    expect(carreraActual([informatica, ia], [])).toBe(ia);
+    expect(carreraActual([informatica, ia], [], "borrada")).toBe(ia);
   });
 });

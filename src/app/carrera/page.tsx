@@ -8,6 +8,7 @@ import {
   EditarCarrera,
   NuevaCarrera,
 } from "@/components/carreras/paneles-carrera";
+import { RecordarCarrera } from "@/components/carreras/recordar-carrera";
 import { EnlaceBoton } from "@/components/ui";
 import {
   escalasPredefinidas,
@@ -69,6 +70,7 @@ export default async function PaginaCarrera({
           {actual?.nombre ?? t("titulo")}
         </h1>
         {actual && <EditarCarrera carrera={actual} />}
+        {actual && <RecordarCarrera id={actual.id} />}
       </div>
 
       {vacia ? (

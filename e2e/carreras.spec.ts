@@ -118,3 +118,37 @@ test("eliminar una carrera pide confirmación y borra sus semestres", async ({
   const lista = page.getByRole("list", { name: "Tus semestres" });
   await expect(lista.getByRole("listitem")).toHaveText(["Se queda"]);
 });
+
+test("la portada pone primero la última carrera consultada", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await nuevoSemestre(page, "I1");
+  await page.getByRole("link", { name: "Mi carrera" }).click();
+  await page.getByRole("button", { name: "Añadir otra carrera" }).click();
+  await page.getByRole("dialog").getByLabel("Nombre").fill("AI");
+  await page.getByRole("button", { name: "Crear carrera" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "AI" }),
+  ).toBeVisible();
+
+  const carreras = page.getByRole("heading", { level: 2 });
+  await page.getByRole("link", { name: "Tus semestres", exact: true }).click();
+  await expect(carreras).toHaveText(["AI", "Mi carrera"]);
+
+  await page.getByRole("link", { name: "Mi carrera" }).click();
+  await page
+    .getByRole("navigation", { name: "Tus carreras" })
+    .getByRole("link", { name: "Mi carrera" })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Mi carrera" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Tus semestres", exact: true }).click();
+  await expect(carreras).toHaveText(["Mi carrera", "AI"]);
+  // Y «Mi carrera», sin elegir, abre esa misma.
+  await page.getByRole("link", { name: "Mi carrera" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Mi carrera" }),
+  ).toBeVisible();
+});

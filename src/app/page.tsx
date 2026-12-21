@@ -3,20 +3,30 @@ import { getTranslations } from "next-intl/server";
 import { FilaSemestre } from "@/components/semestres/fila-semestre";
 import { NuevoSemestre } from "@/components/semestres/formulario-semestre";
 import { EnlaceBoton } from "@/components/ui";
-import { carreraReciente } from "@/domain";
-import { listarCarreras, listarSemestres } from "@/server/semestres/consultas";
+import { carreraActual } from "@/domain";
+import {
+  leerCarreraConsultada,
+  listarCarreras,
+  listarSemestres,
+} from "@/server/semestres/consultas";
 
 /**
  * Inicio: los semestres del usuario y el botón para crear otro. Con más de
  * una carrera (issue #47), los semestres van agrupados por carrera; con una
- * sola, la carrera no se ve.
+ * sola, la carrera no se ve. La carrera actual (la última consultada en «Mi
+ * carrera») va primero; las demás, por orden de creación.
  */
 export default async function Inicio() {
   const t = await getTranslations("Semestres");
-  const [semestres, carreras] = await Promise.all([
+  const [semestres, carreras, consultada] = await Promise.all([
     listarSemestres(),
     listarCarreras(),
+    leerCarreraConsultada(),
   ]);
+  const actual = carreraActual(carreras, semestres, consultada);
+  const ordenadas = actual
+    ? [actual, ...carreras.filter((c) => c !== actual)]
+    : carreras;
   const varias = carreras.length > 1;
   const opciones = varias
     ? carreras.map((c) => ({ id: c.id, nombre: c.nombre }))
@@ -35,7 +45,7 @@ export default async function Inicio() {
       <h1 className="text-xl font-bold tracking-tight">{t("titulo")}</h1>
 
       {varias ? (
-        carreras.map((c) => {
+        ordenadas.map((c) => {
           const suyos = semestres.filter((s) => s.carreraId === c.id);
           return (
             <section key={c.id} aria-label={c.nombre} className="mt-8">
@@ -55,10 +65,7 @@ export default async function Inicio() {
       )}
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <NuevoSemestre
-          carreras={opciones}
-          carreraPorDefecto={carreraReciente(carreras, semestres)?.id}
-        />
+        <NuevoSemestre carreras={opciones} carreraPorDefecto={actual?.id} />
         {semestres.length > 0 && (
           <EnlaceBoton href="/carrera">{t("carrera")}</EnlaceBoton>
         )}
