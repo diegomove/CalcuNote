@@ -73,8 +73,31 @@ export type Database = {
           },
         ];
       };
+      carreras: {
+        Row: {
+          creado_en: string;
+          id: string;
+          nombre: string;
+          usuario_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          creado_en?: string;
+          id?: string;
+          nombre: string;
+          usuario_id?: string;
+        };
+        Update: {
+          creado_en?: string;
+          id?: string;
+          nombre?: string;
+          usuario_id?: string;
+        };
+        Relationships: [];
+      };
       semestres: {
         Row: {
+          carrera_id: string;
           creado_en: string;
           curso_academico: string | null;
           id: string;
@@ -83,6 +106,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          carrera_id: string;
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
@@ -90,19 +114,29 @@ export type Database = {
           usuario_id?: string;
         };
         Update: {
+          carrera_id?: string;
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
           nombre?: string;
           usuario_id?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "semestres_carrera_id_fkey";
+            columns: ["carrera_id"];
+            isOneToOne: false;
+            referencedRelation: "carreras";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
       es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
     };
     Enums: {

@@ -191,3 +191,22 @@ function escalaMasComun(escalas: Escala[]): Escala {
     if (!mejor || c.veces > mejor.veces) mejor = c;
   return mejor?.escala ?? escalasPredefinidas.espana;
 }
+
+/**
+ * La carrera en la que se suele trabajar (issue #47): la del último semestre
+ * o, si una carrera es más nueva que él (se acaba de crear), esa. Las fechas
+ * son ISO 8601, que se ordenan bien como texto.
+ */
+export function carreraReciente<C extends { id: string; creadoEn: string }>(
+  carreras: C[],
+  semestres: { carreraId: string; creadoEn: string }[],
+): C | undefined {
+  const ultimaVez = (c: C) =>
+    semestres
+      .filter((s) => s.carreraId === c.id)
+      .reduce((max, s) => (s.creadoEn > max ? s.creadoEn : max), c.creadoEn);
+  return carreras.reduce<C | undefined>(
+    (mejor, c) => (!mejor || ultimaVez(c) > ultimaVez(mejor) ? c : mejor),
+    undefined,
+  );
+}

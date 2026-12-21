@@ -9,7 +9,14 @@ import { EditarSemestre } from "./formulario-semestre";
  * el lápiz entra por la derecha y empuja el curso. En pantallas táctiles,
  * donde no hay «encima», se ve siempre.
  */
-export function FilaSemestre({ semestre }: { semestre: SemestreDeLista }) {
+export function FilaSemestre({
+  semestre,
+  carreras,
+}: {
+  semestre: SemestreDeLista;
+  /** Las carreras entre las que moverlo (vacío si solo hay una). */
+  carreras: { id: string; nombre: string }[];
+}) {
   return (
     <li className="group flex items-center border-b border-linea transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover">
       <Link
@@ -32,7 +39,7 @@ export function FilaSemestre({ semestre }: { semestre: SemestreDeLista }) {
           "[@media(hover:none)]:w-12 [@media(hover:none)]:opacity-100"
         }
       >
-        <EditarSemestre semestre={semestre} />
+        <EditarSemestre semestre={semestre} carreras={carreras} />
       </div>
     </li>
   );

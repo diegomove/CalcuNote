@@ -59,7 +59,9 @@
     "confirmarTexto": "{asignaturas, plural, =0 {No tiene asignaturas.} one {Se borrará también su asignatura, con sus notas.} other {Se borrarán también sus # asignaturas, con sus notas.}} No se puede deshacer.",
     "eliminar": "Eliminar",
     "eliminando": "Eliminando…",
-    "carrera": "Mi carrera"
+    "carrera": "Mi carrera",
+    "carreraVacia": "Aún no tiene semestres.",
+    "carreraCampo": "Carrera"
   },
   "Error": {
     "titulo": "No se ha podido cargar la página",
@@ -251,6 +253,30 @@
       "media": "Media",
       "sinNotas": "sin notas",
       "tabla": "Media de cada semestre, de {min} a {max}"
+    }
+  },
+  "Carreras": {
+    "editar": "Editar carrera",
+    "editarDe": "Editar {nombre}",
+    "nueva": "Nueva carrera",
+    "anadir": "Añadir otra carrera",
+    "nombre": "Nombre",
+    "nombreAyuda": "Por ejemplo, Ingeniería Informática.",
+    "crear": "Crear carrera",
+    "creando": "Creando…",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar",
+    "eliminarCarrera": "Eliminar carrera",
+    "confirmarTitulo": "¿Eliminar «{nombre}»?",
+    "confirmarTexto": "{semestres, plural, =0 {No tiene semestres.} one {Se borrará también su semestre, con sus asignaturas y notas.} other {Se borrarán también sus # semestres, con sus asignaturas y notas.}} No se puede deshacer.",
+    "eliminar": "Eliminar",
+    "eliminando": "Eliminando…",
+    "elegir": "Tus carreras",
+    "errores": {
+      "nombre": "Escribe un nombre de hasta 80 caracteres.",
+      "guardar": "No se ha podido guardar la carrera. Inténtalo de nuevo.",
+      "borrar": "No se ha podido eliminar la carrera. Inténtalo de nuevo."
     }
   }
 }

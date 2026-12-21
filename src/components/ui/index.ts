@@ -1,4 +1,6 @@
 export { Boton, EnlaceBoton } from "./boton";
-export { Campo } from "./campo";
+export { BotonLapiz } from "./boton-lapiz";
+export { Campo, CampoSelector } from "./campo";
 export { Nota } from "./nota";
 export { unir } from "./unir";
+export { Acciones, PanelHoja } from "./panel";
