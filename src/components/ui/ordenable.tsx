@@ -204,7 +204,7 @@ function Elemento({
         {...attributes}
         {...listeners}
         className={unir(
-          "flex size-11 shrink-0 touch-none items-center justify-center rounded-control text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover hover:text-texto",
+          "flex h-11 w-full min-w-0 shrink-0 touch-none items-center justify-center rounded-control text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover hover:text-texto",
           isDragging ? "cursor-grabbing" : "cursor-grab",
         )}
       >

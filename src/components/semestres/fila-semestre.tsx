@@ -44,9 +44,7 @@ export function FilaSemestre({
         ordenable?.arrastrando && "bg-panel shadow-md",
       )}
     >
-      {asa && (
-        <div className={unir(aparece, ancho11, "justify-start")}>{asa}</div>
-      )}
+      {asa && <div className={unir(aparece, ancho11)}>{asa}</div>}
       <Link
         href={`/semestres/${semestre.id}`}
         className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-4 px-1 py-3"
