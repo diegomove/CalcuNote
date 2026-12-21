@@ -301,19 +301,30 @@ export const esquemaSemestre = z.object({
   // Un campo de formulario vacío llega como "": se trata como si no estuviera.
   cursoAcademico: z
     .string()
-    .trim()
-    .transform((curso) => curso || undefined)
-    .pipe(
-      z
-        .string()
-        .regex(/^\d{4}-\d{2}$/)
-        .refine((curso) => {
-          const inicio = Number(curso.slice(0, 4));
-          return Number(curso.slice(5)) === (inicio + 1) % 100;
-        })
-        .optional(),
-    )
+    .transform((curso) => curso.trim().replace(/\s+/g, " ") || undefined)
+    .pipe(z.string().max(20).transform(normalizarCurso).optional())
     .optional(),
 });
+
+/**
+ * Dos años seguidos, escritos como sea ("2026/2027", "26-27", "26/27"…), se
+ * guardan como "2026-27". Lo demás ("2026", "Erasmus 2026"…), tal cual.
+ */
+function normalizarCurso(curso: string): string {
+  const partes = /^(\d{2}|\d{4}) ?[-/–— ] ?(\d{2}|\d{4})$/.exec(curso);
+  if (!partes) return curso;
+  const anio = (texto: string) =>
+    texto.length === 2 ? 2000 + Number(texto) : Number(texto);
+  const inicio = anio(partes[1] ?? "");
+  const fin = partes[2] ?? "";
+  const siguiente = inicio + 1;
+  const seguidos =
+    fin.length === 4
+      ? Number(fin) === siguiente
+      : Number(fin) === siguiente % 100;
+  return seguidos
+    ? `${inicio}-${String(siguiente % 100).padStart(2, "0")}`
+    : curso;
+}
 
 export type SemestreNuevo = z.infer<typeof esquemaSemestre>;

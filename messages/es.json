@@ -45,7 +45,7 @@
     "creando": "Creando…",
     "errores": {
       "nombre": "Escribe un nombre de hasta 80 caracteres.",
-      "cursoAcademico": "Escribe dos años seguidos, como 2026-27.",
+      "cursoAcademico": "Escribe como mucho 20 caracteres.",
       "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo."
     },
     "cancelar": "Cancelar"
