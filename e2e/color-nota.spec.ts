@@ -37,8 +37,11 @@ test("la nota sale en verde si ya no se puede suspender y en rojo si ya no se pu
   const examen = panel.getByLabel("Examen");
   await examen.fill("7");
   await expect(nota).toHaveCSS("color", verde);
+  // No solo con el color: el lector de pantalla lo dice.
+  await expect(boton).toHaveAccessibleName(/aprobada$/);
   await examen.fill("3");
   await expect(nota).toHaveCSS("color", rojo);
+  await expect(boton).toHaveAccessibleName(/suspensa$/);
   await examen.fill("");
   await expect(nota).not.toHaveCSS("color", verde);
   await expect(nota).not.toHaveCSS("color", rojo);
