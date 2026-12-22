@@ -5,11 +5,13 @@ import Link from "next/link";
 import {
   BotonCerrarSesion,
   BotonGoogle,
+  BotonGoogleOficial,
   ElegirAlias,
   PreguntaTraspaso,
 } from "@/components/cuenta/cuenta";
 import { sugerirAlias } from "@/domain";
 import { leerCuenta, semestresParaTraer } from "@/server/cuenta/consultas";
+import { leerEntorno } from "@/server/entorno";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Cuenta");
@@ -27,6 +29,9 @@ export default async function PaginaCuenta({
   const { error } = await searchParams;
   const cuenta = await leerCuenta();
   const paraTraer = cuenta.tipo === "real" ? await semestresParaTraer() : 0;
+  // El botón oficial de Google si hay cliente de Google (staging, producción);
+  // si no (en local y en la CI), por redirección (ADR-0019).
+  const { GOOGLE_CLIENT_ID } = leerEntorno();
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pt-6 pb-16 sm:px-8 sm:pt-10">
@@ -47,7 +52,11 @@ export default async function PaginaCuenta({
       {cuenta.tipo === "sin_cuenta" ? (
         <div className="mt-4 flex flex-col gap-6">
           <p className="text-md text-texto-suave">{t("explicacion")}</p>
-          <BotonGoogle />
+          {GOOGLE_CLIENT_ID ? (
+            <BotonGoogleOficial clientId={GOOGLE_CLIENT_ID} />
+          ) : (
+            <BotonGoogle />
+          )}
         </div>
       ) : (
         <>
