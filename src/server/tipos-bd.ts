@@ -194,6 +194,7 @@ export type Database = {
     };
     Functions: {
       anonimo_de_traspaso: { Args: { p_traspaso: string }; Returns: string };
+      borrar_anonimas_inactivas: { Args: { dias?: number }; Returns: number };
       es_cuenta_real: { Args: Record<PropertyKey, never>; Returns: boolean };
       es_mi_asignatura: { Args: { asignatura: string }; Returns: boolean };
       es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
