@@ -4,14 +4,23 @@ import { useTranslations } from "next-intl";
 import Script from "next/script";
 import { useActionState, useId, useRef, useState, useTransition } from "react";
 
-import { Acciones, Boton, BotonLapiz, Campo, PanelHoja } from "@/components/ui";
+import {
+  Acciones,
+  Boton,
+  BotonLapiz,
+  Campo,
+  ComprobacionHumana,
+  PanelHoja,
+} from "@/components/ui";
 import {
   cerrarSesion,
   continuarConGoogle,
+  entrarConEmail,
   entrarConTokenDeGoogle,
   guardarAlias,
   resolverTraspaso,
   type EstadoAlias,
+  type EstadoEmail,
 } from "@/server/cuenta/acciones";
 
 /** «Continuar con Google»: enlaza Google a la cuenta anónima, o entra. */
@@ -147,6 +156,81 @@ export function BotonGoogleOficial({ clientId }: { clientId: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * Entrar con el email (issue #14): se pide un código, que llega con un
+ * enlace, y se escribe aquí. «Usar otro email» empieza de cero.
+ */
+export function EntrarConEmail() {
+  const [intento, setIntento] = useState(0);
+  return (
+    <FormularioEmail key={intento} alCambiar={() => setIntento((n) => n + 1)} />
+  );
+}
+
+function FormularioEmail({ alCambiar }: { alCambiar: () => void }) {
+  const t = useTranslations("Cuenta.email");
+  const [estado, enviar, enviando] = useActionState<EstadoEmail, FormData>(
+    entrarConEmail,
+    { paso: "email" },
+  );
+  const id = useId();
+  const error = estado.error && (
+    <p role="alert" className="text-md text-alerta">
+      {t(`errores.${estado.error}`)}
+    </p>
+  );
+
+  if (estado.paso === "codigo") {
+    return (
+      <form action={enviar} className="flex flex-col gap-4" noValidate>
+        <p className="text-md">{t("enviado", { email: estado.email ?? "" })}</p>
+        <Campo
+          id={`${id}-codigo`}
+          name="codigo"
+          etiqueta={t("codigo")}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={10}
+          numerico
+          error={estado.error === "codigo" ? t("errores.codigo") : undefined}
+          autoFocus
+        />
+        {estado.error !== "codigo" && error}
+        <div className="flex flex-wrap gap-3">
+          <Boton type="submit" disabled={enviando}>
+            {enviando ? t("entrando") : t("entrar")}
+          </Boton>
+          <Boton variante="secundario" onClick={alCambiar}>
+            {t("otro")}
+          </Boton>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form action={enviar} className="flex flex-col gap-4" noValidate>
+      <p className="text-md text-texto-suave">{t("o")}</p>
+      <Campo
+        id={`${id}-email`}
+        name="email"
+        type="email"
+        etiqueta={t("campo")}
+        defaultValue={estado.email}
+        autoComplete="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        error={estado.error === "email" ? t("errores.email") : undefined}
+      />
+      <ComprobacionHumana reinicio={estado} siempre />
+      {estado.error !== "email" && error}
+      <Boton type="submit" className="self-start" disabled={enviando}>
+        {enviando ? t("pidiendo") : t("pedir")}
+      </Boton>
+    </form>
   );
 }
 

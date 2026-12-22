@@ -56,6 +56,7 @@
       "nombre": "Escribe un nombre de hasta 80 caracteres.",
       "cursoAcademico": "Escribe como mucho 20 caracteres.",
       "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo.",
+      "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
       "borrar": "No se ha podido eliminar el semestre. Inténtalo de nuevo."
     },
     "cancelar": "Cancelar",
@@ -303,6 +304,7 @@
     "errores": {
       "nombre": "Escribe un nombre de hasta 80 caracteres.",
       "guardar": "No se ha podido guardar la carrera. Inténtalo de nuevo.",
+      "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
       "borrar": "No se ha podido eliminar la carrera. Inténtalo de nuevo."
     }
   },
@@ -318,16 +320,35 @@
     "titulo": "Cuenta",
     "volver": "Tus semestres",
     "entrar": "Entrar",
-    "explicacion": "Entra con Google para guardar tus notas en tu cuenta y verlas en otros dispositivos. No pierdes lo que ya has apuntado.",
+    "explicacion": "Entra para guardar tus notas en tu cuenta y verlas en otros dispositivos. No pierdes lo que ya has apuntado.",
     "continuarGoogle": "Continuar con Google",
     "yendo": "Yendo a Google…",
     "entrando": "Entrando…",
     "errorGoogle": "No se ha podido entrar con Google. Inténtalo de nuevo.",
+    "errorEnlace": "El enlace no vale o ha caducado. Pide otro código.",
+    "email": {
+      "o": "o con tu email",
+      "campo": "Email",
+      "pedir": "Enviarme un código",
+      "pidiendo": "Enviando…",
+      "enviado": "Te hemos enviado un código a {email}. Escríbelo aquí o entra con el enlace del email.",
+      "codigo": "Código",
+      "entrar": "Entrar",
+      "entrando": "Entrando…",
+      "otro": "Usar otro email",
+      "errores": {
+        "email": "Escribe un email válido.",
+        "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
+        "espera": "Has pedido demasiados códigos. Espera unos minutos y vuelve a intentarlo.",
+        "enviar": "No se ha podido enviar el código. Inténtalo de nuevo.",
+        "codigo": "El código no es correcto o ha caducado."
+      }
+    },
     "alias": "Alias",
     "aliasAyuda": "Es público: firmará las plantillas que compartas. De 3 a 20 letras sin tilde, números, «.», «_» o «-».",
     "elegirAlias": "Elige tu alias",
     "cambiarAlias": "Cambiar el alias",
-    "google": "Google",
+    "correo": "Email",
     "cerrarSesion": "Cerrar sesión",
     "cancelar": "Cancelar",
     "guardar": "Guardar",

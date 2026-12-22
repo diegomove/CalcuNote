@@ -20,7 +20,7 @@ export type EstadoCrearSemestre = {
   errores?: {
     nombre?: "nombre";
     cursoAcademico?: "cursoAcademico";
-    general?: "guardar";
+    general?: "guardar" | "robot";
   };
   /** Lo escrito, para no perderlo si hay un error. */
   valores?: { nombre: string; cursoAcademico: string };
@@ -40,7 +40,11 @@ export async function crearSemestre(
   if (invalido) return invalido;
 
   const supabase = await crearClienteSupabase();
-  if (!(await asegurarUsuario(supabase))) return fallo(previo, valores);
+  const usuario = await asegurarUsuario(
+    supabase,
+    String(formulario.get("captcha") ?? ""),
+  );
+  if (usuario !== "ok") return fallo(previo, valores, usuario);
 
   const carreraId = leerCarrera(formulario);
   // Sin carrera elegida, el trigger de la base de datos le pone la que toca
@@ -183,8 +187,13 @@ function leer(previo: EstadoCrearSemestre, formulario: FormData) {
 function fallo(
   previo: EstadoCrearSemestre,
   valores: EstadoCrearSemestre["valores"],
+  motivo: "robot" | "fallo" = "fallo",
 ): EstadoCrearSemestre {
-  return { creados: previo.creados, valores, errores: { general: "guardar" } };
+  return {
+    creados: previo.creados,
+    valores,
+    errores: { general: motivo === "robot" ? "robot" : "guardar" },
+  };
 }
 
 /**

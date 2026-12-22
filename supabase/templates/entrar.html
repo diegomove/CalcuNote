@@ -1,0 +1,14 @@
+<!-- Entrar con el email en CalcuNote (issue #14, ADR-0020). Se usa para el
+     enlace mágico y para confirmar una cuenta nueva. El código sirve desde
+     cualquier dispositivo; el enlace entra en el navegador donde se abra. -->
+<h2>Tu código para entrar en CalcuNote</h2>
+<p style="font-size: 32px; font-weight: bold; letter-spacing: 6px">
+  {{ .Token }}
+</p>
+<p>Escríbelo en la página donde lo pediste. O entra con este enlace:</p>
+<p>
+  <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email"
+    >Entrar en CalcuNote</a
+  >
+</p>
+<p>Caduca en una hora. Si no lo has pedido tú, ignora este correo.</p>

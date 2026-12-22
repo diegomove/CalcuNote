@@ -12,6 +12,7 @@ import {
 
 import {
   Acciones,
+  ComprobacionHumana,
   Boton,
   BotonLapiz,
   Campo,
@@ -268,9 +269,10 @@ function FormularioSemestre({
           ))}
         </fieldset>
       )}
+      <ComprobacionHumana reinicio={estado} />
       {errores?.general && (
         <p role="alert" className="text-md text-alerta">
-          {t("errores.guardar")}
+          {t(`errores.${errores.general}`)}
         </p>
       )}
       <Acciones>

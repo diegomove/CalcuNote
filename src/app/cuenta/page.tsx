@@ -7,6 +7,7 @@ import {
   BotonGoogle,
   BotonGoogleOficial,
   ElegirAlias,
+  EntrarConEmail,
   PreguntaTraspaso,
 } from "@/components/cuenta/cuenta";
 import { sugerirAlias } from "@/domain";
@@ -45,7 +46,7 @@ export default async function PaginaCuenta({
 
       {error && (
         <p role="alert" className="mt-4 text-md text-alerta">
-          {t("errorGoogle")}
+          {t(error === "enlace" ? "errorEnlace" : "errorGoogle")}
         </p>
       )}
 
@@ -57,6 +58,7 @@ export default async function PaginaCuenta({
           ) : (
             <BotonGoogle />
           )}
+          <EntrarConEmail />
         </div>
       ) : (
         <>
@@ -76,7 +78,7 @@ export default async function PaginaCuenta({
             </div>
             {cuenta.email && (
               <div className="flex min-h-14 items-center justify-between gap-4 border-b border-linea py-2">
-                <dt className="text-md text-texto-suave">{t("google")}</dt>
+                <dt className="text-md text-texto-suave">{t("correo")}</dt>
                 <dd className="min-w-0 truncate">{cuenta.email}</dd>
               </div>
             )}

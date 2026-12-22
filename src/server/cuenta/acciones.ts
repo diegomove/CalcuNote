@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import * as z from "zod";
 
 import { aliasValido } from "@/domain";
 
@@ -69,6 +70,87 @@ export async function entrarConTokenDeGoogle(
   if (error) return { ok: false };
   revalidatePath("/", "layout");
   redirect("/cuenta");
+}
+
+export type EstadoEmail = {
+  /** Ya se ha mandado el código a `email`: se pide el código. */
+  paso: "email" | "codigo";
+  email?: string;
+  /** Con qué se comprueba el código: cambio de email (convertir la cuenta
+   * anónima) o entrar. */
+  tipo?: "email" | "email_change";
+  /** Claves de mensaje (namespace Cuenta.email.errores). Ninguna dice si el
+   * email ya tiene cuenta. */
+  error?: "email" | "robot" | "espera" | "enviar" | "codigo";
+};
+
+const esquemaEmail = z.email().max(254);
+
+/** El error de Supabase al pedir el código, sin decir si el email existe. */
+function motivo(error: {
+  code?: string;
+  status?: number;
+}): EstadoEmail["error"] {
+  if (error.code === "captcha_failed") return "robot";
+  if (error.status === 429 || error.code?.startsWith("over_")) return "espera";
+  return "enviar";
+}
+
+/**
+ * Entrar con el email (issue #14), en dos pasos: pedir el código (que llega
+ * con un enlace) y escribirlo. Como con Google (ADR-0019, ADR-0020): con una
+ * cuenta anónima, se le pone el email (sigue siendo el mismo usuario, con sus
+ * datos); si ese email ya tenía cuenta, se apunta el traspaso y se manda el
+ * código para entrar en ella; sin sesión, se entra (o se registra). Siempre
+ * se responde igual, exista o no el email.
+ */
+export async function entrarConEmail(
+  previo: EstadoEmail,
+  formulario: FormData,
+): Promise<EstadoEmail> {
+  const supabase = await crearClienteSupabase();
+
+  if (previo.paso === "codigo" && previo.email && previo.tipo) {
+    const codigo = String(formulario.get("codigo") ?? "").replace(/\s/g, "");
+    if (!/^\d{6,10}$/.test(codigo)) return { ...previo, error: "codigo" };
+    const { error } = await supabase.auth.verifyOtp({
+      email: previo.email,
+      token: codigo,
+      type: previo.tipo,
+    });
+    if (error) return { ...previo, error: "codigo" };
+    revalidatePath("/", "layout");
+    redirect("/cuenta");
+  }
+
+  const datos = esquemaEmail.safeParse(
+    String(formulario.get("email") ?? "")
+      .trim()
+      .toLowerCase(),
+  );
+  if (!datos.success) return { paso: "email", error: "email" };
+  const email = datos.data;
+  const vuelta = await urlDeVuelta();
+
+  const { data: sesion } = await supabase.auth.getUser();
+  if (sesion.user?.is_anonymous) {
+    const { error } = await supabase.auth.updateUser(
+      { email },
+      { emailRedirectTo: vuelta },
+    );
+    if (!error) return { paso: "codigo", email, tipo: "email_change" };
+    if (error.code !== "email_exists")
+      return { paso: "email", email, error: motivo(error) };
+    await apuntarTraspaso(supabase, vuelta.startsWith("https:"));
+  }
+
+  const captcha = String(formulario.get("captcha") ?? "");
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: vuelta, captchaToken: captcha || undefined },
+  });
+  if (error) return { paso: "email", email, error: motivo(error) };
+  return { paso: "codigo", email, tipo: "email" };
 }
 
 export type EstadoAlias = {

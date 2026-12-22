@@ -5,7 +5,7 @@ import { apuntarTraspaso } from "@/server/cuenta/traspaso";
 import { crearClienteSupabase } from "@/server/supabase";
 
 /**
- * La vuelta de Google (issue #13). Con un código, se cambia por la sesión y
+ * La vuelta de Google (issue #13) y del enlace del email (issue #14). Con un código, se cambia por la sesión y
  * se va a la cuenta, donde se elige el alias. Si ese Google ya tenía cuenta
  * (no se puede enlazar a la anónima), se apunta la cuenta anónima en un
  * traspaso y se entra en la de Google: allí se preguntará si traer lo
@@ -24,6 +24,17 @@ export async function GET(request: NextRequest) {
     });
     if (data.url) redirect(data.url);
     redirect("/cuenta?error=google");
+  }
+
+  // El enlace del email (issue #14): vale en el navegador donde se abra.
+  const tokenHash = url.searchParams.get("token_hash");
+  const tipo = url.searchParams.get("type");
+  if (tokenHash && (tipo === "email" || tipo === "email_change")) {
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash: tokenHash,
+      type: tipo,
+    });
+    redirect(error ? "/cuenta?error=enlace" : "/cuenta");
   }
 
   const codigo = url.searchParams.get("code");
