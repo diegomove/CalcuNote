@@ -252,12 +252,15 @@
       "web3": 30
     },
 
-    // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // CAPTCHA invisible (Cloudflare Turnstile, issue #14): lo piden las cuentas
+    // anónimas nuevas y pedir un código por email. Aquí, la clave secreta de
+    // PRUEBA que Cloudflare publica (siempre acepta): no es un secreto. En los
+    // proyectos de la nube, la real se pone en su panel, nunca en el repo.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "1x0000000000000000000000000000000AA"
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
@@ -267,7 +270,9 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // Activado (issue #14): sin confirmar, a una cuenta se le podría poner
+      // el email de otra persona. Igual que en la nube, donde viene activado.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -291,13 +296,21 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Con código y enlace (issue #14). En la nube se copian en su panel.
+      "template": {
+        "magic_link": {
+          "subject": "Tu código para entrar en CalcuNote",
+          "content_path": "./supabase/templates/entrar.html"
+        },
+        "confirmation": {
+          "subject": "Tu código para entrar en CalcuNote",
+          "content_path": "./supabase/templates/entrar.html"
+        },
+        "email_change": {
+          "subject": "Tu código para entrar en CalcuNote",
+          "content_path": "./supabase/templates/cambio-email.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

@@ -69,10 +69,11 @@ jobs:
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
 
-      # Supabase local en Docker con lo que usa la app: base de datos, API y
-      # autenticación. Los E2E nunca tocan el proyecto de staging.
+      # Supabase local en Docker con lo que usa la app: base de datos, API,
+      # autenticación y Mailpit (los E2E leen ahí el código que llega por
+      # email). Los E2E nunca tocan el proyecto de staging.
       - name: Arrancar Supabase
-        run: npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,mailpit,supavisor,postgres-meta
+        run: npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,realtime,storage-api,supavisor,postgres-meta
 
       # Son las claves de demostración de cualquier Supabase local: no son secretos.
       - name: Pasar la URL y la clave de Supabase a la app
@@ -81,6 +82,9 @@ jobs:
 
       - name: Tests E2E
         run: npm run test:e2e
+        env:
+          # La clave pública de PRUEBA de Cloudflare Turnstile: siempre acepta.
+          TURNSTILE_SITE_KEY: 1x00000000000000000000AA
 
       - name: Guardar el informe si falla
         if: failure()

@@ -11,7 +11,14 @@ import {
   type ReactNode,
 } from "react";
 
-import { Acciones, Boton, BotonLapiz, Campo, PanelHoja } from "@/components/ui";
+import {
+  Acciones,
+  Boton,
+  BotonLapiz,
+  Campo,
+  ComprobacionHumana,
+  PanelHoja,
+} from "@/components/ui";
 import {
   borrarCarrera,
   crearCarrera,
@@ -186,9 +193,10 @@ function FormularioCarrera({
         maxLength={80}
         required
       />
-      {estado.error === "guardar" && (
+      <ComprobacionHumana reinicio={estado} />
+      {(estado.error === "guardar" || estado.error === "robot") && (
         <p role="alert" className="text-md text-alerta">
-          {t("errores.guardar")}
+          {t(`errores.${estado.error}`)}
         </p>
       )}
       <Acciones>

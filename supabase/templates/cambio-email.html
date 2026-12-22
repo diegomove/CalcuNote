@@ -1,0 +1,13 @@
+<!-- Poner el email a una cuenta de CalcuNote (issue #14, ADR-0020): convierte
+     la cuenta sin registrar en una real, con sus datos. -->
+<h2>Tu código para entrar en CalcuNote</h2>
+<p style="font-size: 32px; font-weight: bold; letter-spacing: 6px">
+  {{ .Token }}
+</p>
+<p>Escríbelo en la página donde lo pediste. O entra con este enlace:</p>
+<p>
+  <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email_change"
+    >Entrar en CalcuNote</a
+  >
+</p>
+<p>Caduca en una hora. Si no lo has pedido tú, ignora este correo.</p>

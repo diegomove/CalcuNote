@@ -31,3 +31,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0016](0016-editor-en-ventana-y-autoguardado-de-notas.md)         | Editor de asignatura en ventana emergente y autoguardado de notas | Aceptado                   |
 | [0018](0018-bloqueo-optimista.md)                                 | Bloqueo optimista: notas que se juntan y estructura que avisa     | Aceptado                   |
 | [0019](0019-cuenta-real-con-google.md)                            | Cuenta real con Google, alias y traspaso                          | Aceptado                   |
+| [0020](0020-email-captcha-y-limites.md)                           | Entrar con el email, CAPTCHA y límites                            | Aceptado                   |

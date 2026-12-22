@@ -10,7 +10,7 @@ export type EstadoCarrera = {
   /** La carrera guardada: el formulario lo usa para cerrarse (y navegar). */
   guardadaId?: string;
   /** Claves de mensaje (namespace Carreras.errores), no textos. */
-  error?: "nombre" | "guardar";
+  error?: "nombre" | "guardar" | "robot";
   /** Lo escrito, para no perderlo si hay un error. */
   nombre?: string;
 };
@@ -28,7 +28,12 @@ export async function crearCarrera(
   if (!datos.success) return { error: "nombre", nombre };
 
   const supabase = await crearClienteSupabase();
-  if (!(await asegurarUsuario(supabase))) return { error: "guardar", nombre };
+  const usuario = await asegurarUsuario(
+    supabase,
+    String(formulario.get("captcha") ?? ""),
+  );
+  if (usuario !== "ok")
+    return { error: usuario === "robot" ? "robot" : "guardar", nombre };
   const { data, error } = await supabase
     .from("carreras")
     .insert({ nombre: datos.data.nombre })
