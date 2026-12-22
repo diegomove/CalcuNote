@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Chivo, Chivo_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { connection } from "next/server";
 import { ProveedorComprobacion } from "@/components/ui";
 import { leerEntorno } from "@/server/entorno";
 import { haySesion } from "@/server/supabase";
@@ -33,7 +34,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   // La comprobación de que no es un bot (issue #14): para crear una cuenta
-  // anónima (sin sesión) y para pedir un código por email.
+  // anónima (sin sesión) y para pedir un código por email. Depende de cada
+  // petición: sin esperarla, Next intentaría pintarlo al compilar, cuando las
+  // variables de entorno pueden no estar.
+  await connection();
   const { TURNSTILE_SITE_KEY } = leerEntorno();
   const conSesion = TURNSTILE_SITE_KEY ? await haySesion() : true;
 
