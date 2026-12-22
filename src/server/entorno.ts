@@ -9,6 +9,12 @@ import * as z from "zod";
 const esquemaEntorno = z.object({
   SUPABASE_URL: z.url(),
   SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  // El cliente OAuth de Google (no es secreto: va en la página). Sin él (en
+  // local y en la CI, donde Google es de mentira) se entra por redirección.
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .regex(/\.apps\.googleusercontent\.com$/)
+    .optional(),
 });
 
 let entorno: z.infer<typeof esquemaEntorno> | undefined;
@@ -17,6 +23,7 @@ export function leerEntorno() {
   entorno ??= esquemaEntorno.parse({
     SUPABASE_URL: process.env.SUPABASE_URL,
     SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || undefined,
   });
   return entorno;
 }

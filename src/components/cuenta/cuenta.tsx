@@ -1,12 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useId, useState, useTransition } from "react";
+import Script from "next/script";
+import { useActionState, useId, useRef, useState, useTransition } from "react";
 
 import { Acciones, Boton, BotonLapiz, Campo, PanelHoja } from "@/components/ui";
 import {
   cerrarSesion,
   continuarConGoogle,
+  entrarConTokenDeGoogle,
   guardarAlias,
   resolverTraspaso,
   type EstadoAlias,
@@ -32,6 +34,113 @@ export function BotonGoogle() {
       >
         {yendo ? t("yendo") : t("continuarGoogle")}
       </Boton>
+      {fallo && (
+        <p role="alert" className="text-md text-alerta">
+          {t("errorGoogle")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Lo poco que se usa de la librería de Google (Google Identity Services). */
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize(opciones: {
+            client_id: string;
+            callback: (respuesta: { credential: string }) => void;
+            nonce: string;
+            context: "signin";
+            use_fedcm_for_button: boolean;
+          }): void;
+          renderButton(
+            caja: HTMLElement,
+            opciones: {
+              type: "standard";
+              theme: "outline";
+              size: "large";
+              text: "continue_with";
+              shape: "rectangular";
+              logo_alignment: "left";
+              locale: string;
+            },
+          ): void;
+        };
+      };
+    };
+  }
+}
+
+async function resumenSha256(texto: string): Promise<string> {
+  const bytes = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(texto),
+  );
+  return Array.from(new Uint8Array(bytes), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+/**
+ * El botón oficial de Google. Google enseña el nombre de esta página (no el
+ * dominio de Supabase) y le da un token que se le pasa a Supabase. El nonce:
+ * a Google se le da resumido y a Supabase sin resumir, que comprueba que
+ * coinciden; así un token robado de otra página no sirve aquí.
+ */
+export function BotonGoogleOficial({ clientId }: { clientId: string }) {
+  const t = useTranslations("Cuenta");
+  const caja = useRef<HTMLDivElement>(null);
+  const [entrando, empezar] = useTransition();
+  const [fallo, setFallo] = useState(false);
+
+  async function pintar() {
+    const google = window.google;
+    if (!google || !caja.current) return;
+    const nonce = crypto.randomUUID();
+    google.accounts.id.initialize({
+      client_id: clientId,
+      nonce: await resumenSha256(nonce),
+      context: "signin",
+      use_fedcm_for_button: true,
+      callback: ({ credential }) =>
+        empezar(async () => {
+          // Si va bien, lleva a la cuenta y no vuelve aquí.
+          const r = await entrarConTokenDeGoogle(credential, nonce);
+          setFallo(!r.ok);
+        }),
+    });
+    google.accounts.id.renderButton(caja.current, {
+      type: "standard",
+      theme: "outline",
+      size: "large",
+      text: "continue_with",
+      shape: "rectangular",
+      logo_alignment: "left",
+      locale: "es",
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <Script
+        src="https://accounts.google.com/gsi/client"
+        strategy="afterInteractive"
+        onReady={() => void pintar()}
+      />
+      {/* Google pinta aquí su botón (40 px de alto; la caja llega a 44). */}
+      <div
+        ref={caja}
+        className="flex min-h-11 items-center self-start"
+        hidden={entrando}
+      />
+      {entrando && (
+        <p className="flex min-h-11 items-center text-md text-texto-suave">
+          {t("entrando")}
+        </p>
+      )}
       {fallo && (
         <p role="alert" className="text-md text-alerta">
           {t("errorGoogle")}

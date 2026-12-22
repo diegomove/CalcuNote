@@ -8,14 +8,19 @@ import { aliasValido } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
 import { COOKIE_TRASPASO } from "./cookie";
+import { apuntarTraspaso } from "./traspaso";
+
+async function origen(): Promise<string> {
+  const h = await headers();
+  return (
+    h.get("origin") ??
+    `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`
+  );
+}
 
 /** Adónde vuelve Google: la ruta que recoge la sesión (`/auth/callback`). */
 export async function urlDeVuelta(): Promise<string> {
-  const h = await headers();
-  const origen =
-    h.get("origin") ??
-    `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
-  return `${origen}/auth/callback`;
+  return `${await origen()}/auth/callback`;
 }
 
 /**
@@ -36,6 +41,34 @@ export async function continuarConGoogle(): Promise<{ ok: false }> {
     : await supabase.auth.signInWithOAuth(opciones);
   if (error || !data.url) return { ok: false };
   redirect(data.url);
+}
+
+/**
+ * El botón oficial de Google: Google le da a la página un token que dice quién
+ * es, y aquí se le pasa a Supabase, que lo comprueba. Igual que por
+ * redirección: con una cuenta anónima se le enlaza Google (conserva sus
+ * datos); si ese Google ya tenía cuenta, se apunta el traspaso y se entra en
+ * ella; sin sesión, se entra. `nonce` es el valor sin resumir que se le dio a
+ * Google resumido: así el token solo vale para esta página.
+ */
+export async function entrarConTokenDeGoogle(
+  token: string,
+  nonce: string,
+): Promise<{ ok: false }> {
+  const supabase = await crearClienteSupabase();
+  const { data: sesion } = await supabase.auth.getUser();
+  const credencial = { provider: "google" as const, token, nonce };
+
+  let { error } = sesion.user?.is_anonymous
+    ? await supabase.auth.linkIdentity(credencial)
+    : await supabase.auth.signInWithIdToken(credencial);
+  if (error?.code === "identity_already_exists") {
+    await apuntarTraspaso(supabase, (await origen()).startsWith("https:"));
+    ({ error } = await supabase.auth.signInWithIdToken(credencial));
+  }
+  if (error) return { ok: false };
+  revalidatePath("/", "layout");
+  redirect("/cuenta");
 }
 
 export type EstadoAlias = {
