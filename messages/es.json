@@ -313,5 +313,35 @@
     "encima": "{nombre} pasaría a la posición {posicion} de {total}.",
     "soltado": "{nombre} queda en la posición {posicion} de {total}.",
     "cancelado": "{nombre} vuelve a su sitio."
+  },
+  "Cuenta": {
+    "titulo": "Cuenta",
+    "volver": "Tus semestres",
+    "entrar": "Entrar",
+    "explicacion": "Entra con Google para guardar tus notas en tu cuenta y verlas en otros dispositivos. No pierdes lo que ya has apuntado.",
+    "continuarGoogle": "Continuar con Google",
+    "yendo": "Yendo a Google…",
+    "errorGoogle": "No se ha podido entrar con Google. Inténtalo de nuevo.",
+    "alias": "Alias",
+    "aliasAyuda": "Es público: firmará las plantillas que compartas. De 3 a 20 letras sin tilde, números, «.», «_» o «-».",
+    "elegirAlias": "Elige tu alias",
+    "cambiarAlias": "Cambiar el alias",
+    "google": "Google",
+    "cerrarSesion": "Cerrar sesión",
+    "cancelar": "Cancelar",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "errores": {
+      "formato": "De 3 a 20 letras sin tilde, números, «.», «_» o «-», empezando por letra o número.",
+      "ocupado": "Ese alias ya lo tiene otra persona. Prueba con otro.",
+      "guardar": "No se ha podido guardar. Inténtalo de nuevo."
+    },
+    "traspaso": {
+      "titulo": "Ya tenías una cuenta",
+      "texto": "En este navegador apuntaste {semestres, plural, one {# semestre} other {# semestres}} sin cuenta. ¿Los traes a tu cuenta?",
+      "traer": "Traerlos",
+      "descartar": "Descartarlos",
+      "error": "No se ha podido. Inténtalo de nuevo."
+    }
   }
 }

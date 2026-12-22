@@ -62,3 +62,4 @@ export type {
 } from "./tipos";
 export { firmaEstructura, sinAprobar, vaciarNotas } from "./repetir";
 export { posicionEntre, reordenar } from "./posicion";
+export { aliasValido, FORMATO_ALIAS, sugerirAlias } from "./alias";
