@@ -111,6 +111,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      perfiles: {
+        Row: {
+          alias: string;
+          creado_en: string;
+          usuario_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alias: string;
+          creado_en?: string;
+          usuario_id?: string;
+        };
+        Update: {
+          alias?: string;
+          creado_en?: string;
+          usuario_id?: string;
+        };
+        Relationships: [];
+      };
       semestres: {
         Row: {
           carrera_id: string;
@@ -150,14 +169,40 @@ export type Database = {
           },
         ];
       };
+      traspasos: {
+        Row: {
+          anonimo: string;
+          creado_en: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          anonimo?: string;
+          creado_en?: string;
+          id?: string;
+        };
+        Update: {
+          anonimo?: string;
+          creado_en?: string;
+          id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      anonimo_de_traspaso: { Args: { p_traspaso: string }; Returns: string };
+      es_cuenta_real: { Args: Record<PropertyKey, never>; Returns: boolean };
       es_mi_asignatura: { Args: { asignatura: string }; Returns: boolean };
       es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
       es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
+      resolver_traspaso: {
+        Args: { p_traer: boolean; p_traspaso: string };
+        Returns: undefined;
+      };
+      semestres_de_traspaso: { Args: { p_traspaso: string }; Returns: number };
     };
     Enums: {
       [_ in never]: never;
