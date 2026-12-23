@@ -114,7 +114,7 @@ describe("preparar los grados", () => {
       "2026-12-23",
     );
     expect(sql).toContain(
-      "('001', 'Universidad de L''Exemple', '{uvic,ucc}', true)",
+      "('001', 'Universidad de L''Exemple', '{uvic,ucc}'::text[])",
     );
     expect(sql).toContain("('001', 'Història de l''Art', '{1,2}')");
   });

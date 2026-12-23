@@ -14,8 +14,6 @@ export async function GET(request: NextRequest) {
     q: p.get("q"),
   });
   if (!datos) return Response.json(null, { status: 404 });
-  // Cambia una vez al año: al borrar una letra no hace falta volver a pedirlo.
-  return Response.json(datos, {
-    headers: { "Cache-Control": "private, max-age=300" },
-  });
+  // Sin caché: lo que alguien acaba de añadir (#17) tiene que verse.
+  return Response.json(datos, { headers: { "Cache-Control": "no-store" } });
 }

@@ -386,6 +386,35 @@
     "cerrar": "Cerrar",
     "error": "No se ha podido cargar.",
     "reintentar": "Reintentar",
-    "encontrados": "{universidades, plural, one {# universidad} other {# universidades}} y {grados, plural, one {# grado} other {# grados}}"
+    "encontrados": "{universidades, plural, one {# universidad} other {# universidades}} y {grados, plural, one {# grado} other {# grados}}",
+    "sinVerificar": "sin verificar",
+    "anadir": {
+      "universidad": "Añadir universidad",
+      "grado": "Añadir grado",
+      "asignatura": "Añadir asignatura",
+      "nombre": "Nombre",
+      "codigo": "Código",
+      "codigoAyuda": "Opcional. El de tu guía docente.",
+      "ayuda": {
+        "universidad": "El nombre completo, sin siglas.",
+        "grado": "Por ejemplo, Biotecnología.",
+        "asignatura": "Como aparece en tu guía docente."
+      },
+      "parecidas": "¿Te refieres a…?",
+      "hayParecidas": "{cuantas, plural, one {Hay # opción parecida} other {Hay # opciones parecidas}}",
+      "boton": "Añadir",
+      "ninguna": "Añadir de todos modos",
+      "anadiendo": "Añadiendo…",
+      "hecho": "Se ha añadido al catálogo.",
+      "sinCuenta": "Para añadir al catálogo necesitas una cuenta.",
+      "entrar": "Entrar"
+    },
+    "errores": {
+      "nombre": "Escribe un nombre con letras.",
+      "codigo": "Escribe como mucho 20 caracteres.",
+      "existe": "Ya está en el catálogo.",
+      "limite": "Has llegado al límite de un día. Sigue mañana.",
+      "guardar": "No se ha podido guardar. Inténtalo de nuevo."
+    }
   }
 }

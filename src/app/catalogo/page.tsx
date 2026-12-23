@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ListaCatalogo, Volver } from "@/components/catalogo/lista";
 import { AbrirCatalogo } from "@/components/catalogo/ventana";
 import { listarUniversidades } from "@/server/catalogo/consultas";
+import { aliasParaCabecera } from "@/server/cuenta/consultas";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Catalogo");
@@ -16,7 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function PaginaCatalogo() {
   const t = await getTranslations("Catalogo");
-  const universidades = await listarUniversidades();
+  const [universidades, { conCuenta }] = await Promise.all([
+    listarUniversidades(),
+    aliasParaCabecera(),
+  ]);
 
   return (
     <>
@@ -24,7 +28,7 @@ export default async function PaginaCatalogo() {
       <h1 className="mt-2 mb-5 text-xl font-bold tracking-tight">
         {t("titulo")}
       </h1>
-      <AbrirCatalogo />
+      <AbrirCatalogo conCuenta={conCuenta} />
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-bold">{t("universidades")}</h2>
         <ListaCatalogo

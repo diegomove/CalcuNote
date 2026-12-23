@@ -94,6 +94,7 @@ export type Database = {
           busqueda: string;
           codigo: string | null;
           creado_en: string;
+          creado_por: string | null;
           grado_id: string;
           id: string;
           nombre: string;
@@ -104,6 +105,7 @@ export type Database = {
           busqueda?: never;
           codigo?: string | null;
           creado_en?: string;
+          creado_por?: string | null;
           grado_id: string;
           id?: string;
           nombre: string;
@@ -113,6 +115,7 @@ export type Database = {
           busqueda?: never;
           codigo?: string | null;
           creado_en?: string;
+          creado_por?: string | null;
           grado_id?: string;
           id?: string;
           nombre?: string;
@@ -155,6 +158,7 @@ export type Database = {
           busqueda: string;
           codigos_ruct: string[];
           creado_en: string;
+          creado_por: string | null;
           id: string;
           nombre: string;
           universidad_id: string;
@@ -165,6 +169,7 @@ export type Database = {
           busqueda?: never;
           codigos_ruct?: string[];
           creado_en?: string;
+          creado_por?: string | null;
           id?: string;
           nombre: string;
           universidad_id: string;
@@ -174,6 +179,7 @@ export type Database = {
           busqueda?: never;
           codigos_ruct?: string[];
           creado_en?: string;
+          creado_por?: string | null;
           id?: string;
           nombre?: string;
           universidad_id?: string;
@@ -271,6 +277,7 @@ export type Database = {
           busqueda: string;
           codigo_ruct: string | null;
           creado_en: string;
+          creado_por: string | null;
           id: string;
           nombre: string;
           siglas: string[];
@@ -281,6 +288,7 @@ export type Database = {
           busqueda?: never;
           codigo_ruct?: string | null;
           creado_en?: string;
+          creado_por?: string | null;
           id?: string;
           nombre: string;
           siglas?: string[];
@@ -290,6 +298,7 @@ export type Database = {
           busqueda?: never;
           codigo_ruct?: string | null;
           creado_en?: string;
+          creado_por?: string | null;
           id?: string;
           nombre?: string;
           siglas?: string[];
@@ -303,6 +312,15 @@ export type Database = {
     };
     Functions: {
       anonimo_de_traspaso: { Args: { p_traspaso: string }; Returns: string };
+      asignaturas_parecidas: {
+        Args: { codigo?: string; grado: string; texto: string };
+        Returns: {
+          codigo_asignatura: string;
+          id: string;
+          nombre: string;
+          verificada: boolean;
+        }[];
+      };
       borrar_anonimas_inactivas: { Args: { dias?: number }; Returns: number };
       buscar_grados: {
         Args: { texto: string };
@@ -310,6 +328,7 @@ export type Database = {
           id: string;
           nombre: string;
           universidad: string;
+          verificada: boolean;
         }[];
       };
       buscar_universidades: {
@@ -317,19 +336,41 @@ export type Database = {
         Returns: {
           id: string;
           nombre: string;
+          verificada: boolean;
         }[];
       };
       es_cuenta_real: { Args: Record<PropertyKey, never>; Returns: boolean };
       es_mi_asignatura: { Args: { asignatura: string }; Returns: boolean };
       es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
       es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
+      grados_parecidos: {
+        Args: { texto: string; universidad: string };
+        Returns: {
+          id: string;
+          nombre: string;
+          verificada: boolean;
+        }[];
+      };
       normalizar_texto: { Args: { texto: string }; Returns: string };
       palabras_busqueda: { Args: { texto: string }; Returns: string[] };
+      puede_crear_en_catalogo: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       resolver_traspaso: {
         Args: { p_traer: boolean; p_traspaso: string };
         Returns: undefined;
       };
       semestres_de_traspaso: { Args: { p_traspaso: string }; Returns: number };
+      texto_comparable: { Args: { texto: string }; Returns: string };
+      universidades_parecidas: {
+        Args: { texto: string };
+        Returns: {
+          id: string;
+          nombre: string;
+          verificada: boolean;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;

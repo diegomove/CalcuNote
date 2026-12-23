@@ -164,8 +164,22 @@ export function generarSeed(
 -- Registro de Universidades, Centros y Títulos (RUCT). Consultado el ${fecha}.
 -- Se puede ejecutar varias veces: actualiza lo que hay y no borra nada (ADR-0022).
 
-insert into public.universidades (codigo_ruct, nombre, siglas, verificada) values
-${universidades.map((u) => `  (${literal(u.codigo)}, ${literal(u.nombre)}, '{${u.siglas.map(clave).join(",")}}', true)`).join(",\n")}
+-- Si un usuario ya había añadido una de estas universidades (#17), se le pone
+-- el código y pasa a ser la oficial, con lo que cuelgue de ella.
+with ruct (codigo, nombre, siglas) as (values
+${universidades.map((u) => `  (${literal(u.codigo)}, ${literal(u.nombre)}, '{${u.siglas.map(clave).join(",")}}'::text[])`).join(",\n")}
+), adoptadas as (
+  update public.universidades u
+  set codigo_ruct = r.codigo, nombre = r.nombre, siglas = r.siglas, verificada = true
+  from ruct r
+  where u.codigo_ruct is null
+    and u.busqueda = public.normalizar_texto(r.nombre)
+    and not exists (select from public.universidades o where o.codigo_ruct = r.codigo)
+  returning u.codigo_ruct
+)
+insert into public.universidades (codigo_ruct, nombre, siglas, verificada)
+select codigo, nombre, siglas, true from ruct
+where codigo not in (select codigo_ruct from adoptadas)
 on conflict (codigo_ruct) do update
   set nombre = excluded.nombre, siglas = excluded.siglas, verificada = true
   where (universidades.nombre, universidades.siglas, universidades.verificada)

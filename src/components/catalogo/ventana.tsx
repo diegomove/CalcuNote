@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { Boton, Campo, PanelHoja } from "@/components/ui";
 import type { ContenidoCatalogo } from "@/server/catalogo/consultas";
 
-import { ListaCatalogo } from "./lista";
+import { Anadir, type Destino } from "./anadir";
+import { ListaCatalogo, SinVerificar } from "./lista";
 
 /** Lo que se espera desde la última tecla antes de buscar. */
 const ESPERA_MS = 200;
@@ -14,7 +15,12 @@ const ESPERA_MS = 200;
 type Nivel = { tipo: "universidad" | "grado"; id: string };
 
 /** El botón que abre el catálogo en una ventana (issue #16). */
-export function AbrirCatalogo() {
+export function AbrirCatalogo({
+  conCuenta,
+}: {
+  /** Con cuenta real se puede añadir lo que falte (issue #17). */
+  conCuenta: boolean;
+}) {
   const t = useTranslations("Catalogo");
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
@@ -22,7 +28,7 @@ export function AbrirCatalogo() {
     <>
       <Boton onClick={() => setAbierto(true)}>{t("abrirBuscador")}</Boton>
       <PanelHoja abierto={abierto} alCerrar={cerrar} titulo={t("titulo")}>
-        <Catalogo alCerrar={cerrar} />
+        <Catalogo conCuenta={conCuenta} alCerrar={cerrar} />
       </PanelHoja>
     </>
   );
@@ -33,11 +39,20 @@ export function AbrirCatalogo() {
  * en universidades y grados sin salir de ella. Solo se desplaza la lista; el
  * buscador y el botón de cerrar están siempre a la vista.
  */
-function Catalogo({ alCerrar }: { alCerrar: () => void }) {
+function Catalogo({
+  conCuenta,
+  alCerrar,
+}: {
+  conCuenta: boolean;
+  alCerrar: () => void;
+}) {
   const t = useTranslations("Catalogo");
   const [texto, setTexto] = useState("");
   // Por dónde se ha entrado, para poder volver: vacío, la búsqueda.
   const [camino, setCamino] = useState<Nivel[]>([]);
+  // El formulario para añadir algo aquí mismo, en lugar de la lista.
+  const [anadiendo, setAnadiendo] = useState(false);
+  const [aviso, setAviso] = useState("");
   const [intento, setIntento] = useState(0);
   const [cargado, setCargado] = useState<{
     ruta: string;
@@ -78,26 +93,46 @@ function Catalogo({ alCerrar }: { alCerrar: () => void }) {
 
   /** El botón pulsado desaparece: el foco pasa a la lista, no se pierde. */
   function irA(nuevo: Nivel[]) {
+    setAnadiendo(false);
+    setAviso("");
     setCamino(nuevo);
     zona.current?.focus();
+  }
+
+  const destino: Destino = !nivel
+    ? { tipo: "universidad" }
+    : nivel.tipo === "universidad"
+      ? { tipo: "grado", universidad: nivel.id }
+      : { tipo: "asignatura", grado: nivel.id };
+
+  /** Tras elegir o crear una: se entra en ella. En una asignatura no hay dónde. */
+  function alTenerla(id: string) {
+    irA(
+      destino.tipo === "asignatura"
+        ? camino
+        : [...camino, { tipo: destino.tipo, id }],
+    );
   }
 
   const contenido = cargado?.contenido;
   return (
     <div className="flex h-[min(40rem,calc(100dvh-8rem))] flex-col gap-4">
-      <Campo
-        id="buscar-en-catalogo"
-        type="search"
-        etiqueta={t("buscar")}
-        value={texto}
-        onChange={(e) => {
-          setTexto(e.target.value);
-          setCamino([]);
-        }}
-        maxLength={200}
-        autoComplete="off"
-        autoFocus
-      />
+      {!anadiendo && (
+        <Campo
+          id="buscar-en-catalogo"
+          type="search"
+          etiqueta={t("buscar")}
+          value={texto}
+          onChange={(e) => {
+            setTexto(e.target.value);
+            setCamino([]);
+            setAviso("");
+          }}
+          maxLength={200}
+          autoComplete="off"
+          autoFocus={camino.length === 0}
+        />
+      )}
       <div
         ref={zona}
         role="region"
@@ -106,16 +141,29 @@ function Catalogo({ alCerrar }: { alCerrar: () => void }) {
         tabIndex={-1}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2 outline-none"
       >
-        {nivel && (
+        {(nivel || anadiendo) && (
           <button
             type="button"
-            onClick={() => irA(camino.slice(0, -1))}
+            onClick={() => irA(anadiendo ? camino : camino.slice(0, -1))}
             className="mb-1 inline-flex min-h-11 items-center text-md text-enlace underline-offset-4 hover:underline"
           >
             {t("atras")}
           </button>
         )}
-        {cargado && !contenido && (
+        {anadiendo && (
+          <Anadir
+            destino={destino}
+            nombreInicial={nivel ? "" : texto.trim()}
+            conCuenta={conCuenta}
+            alElegir={alTenerla}
+            alCrear={(id) => {
+              alTenerla(id);
+              setIntento((n) => n + 1);
+              setAviso(t("anadir.hecho"));
+            }}
+          />
+        )}
+        {!anadiendo && cargado && !contenido && (
           <div className="flex flex-col items-start gap-3">
             <p role="alert" className="text-md text-alerta">
               {t("error")}
@@ -128,7 +176,7 @@ function Catalogo({ alCerrar }: { alCerrar: () => void }) {
             </Boton>
           </div>
         )}
-        {contenido && (
+        {!anadiendo && contenido && (
           <Contenido
             contenido={contenido}
             alEntrar={(n) => irA([...camino, n])}
@@ -136,15 +184,35 @@ function Catalogo({ alCerrar }: { alCerrar: () => void }) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {contenido?.tipo === "busqueda" &&
-          t("encontrados", {
-            universidades: contenido.universidades.length,
-            grados: contenido.grados.length,
-          })}
+        {aviso ||
+          (!anadiendo &&
+            contenido?.tipo === "busqueda" &&
+            t("encontrados", {
+              universidades: contenido.universidades.length,
+              grados: contenido.grados.length,
+            }))}
       </p>
-      <Boton variante="secundario" onClick={alCerrar} className="sm:self-end">
-        {t("cerrar")}
-      </Boton>
+      <div className="flex gap-3 sm:justify-end">
+        {!anadiendo && (
+          <Boton
+            variante="anadir"
+            onClick={() => {
+              setAviso("");
+              setAnadiendo(true);
+            }}
+            className="min-w-0 flex-1 sm:flex-none"
+          >
+            {t(`anadir.${destino.tipo}`)}
+          </Boton>
+        )}
+        <Boton
+          variante="secundario"
+          onClick={alCerrar}
+          className={anadiendo ? "flex-1 sm:flex-none" : undefined}
+        >
+          {t("cerrar")}
+        </Boton>
+      </div>
     </div>
   );
 }
@@ -165,6 +233,7 @@ function Contenido({
       <>
         <h3 className="mb-3 text-lg font-bold break-words">
           {contenido.nombre}
+          {contenido.sinVerificar && <SinVerificar />}
         </h3>
         {contenido.grados.length > 0 ? (
           <ListaCatalogo entradas={contenido.grados} alElegir={aGrado} />
@@ -177,8 +246,13 @@ function Contenido({
   if (contenido.tipo === "grado")
     return (
       <>
-        <h3 className="text-lg font-bold break-words">{contenido.nombre}</h3>
-        <p className="mb-3 text-sm text-texto-suave">{contenido.universidad}</p>
+        <h3 className="text-lg font-bold break-words">
+          {contenido.nombre}
+          {contenido.sinVerificar && <SinVerificar />}
+        </h3>
+        <p className="mb-3 text-sm text-texto-suave">
+          {contenido.universidad.nombre}
+        </p>
         {contenido.asignaturas.length > 0 ? (
           <ListaCatalogo entradas={contenido.asignaturas} />
         ) : (
