@@ -10,9 +10,12 @@ import {
   EntrarConEmail,
   PreguntaTraspaso,
 } from "@/components/cuenta/cuenta";
+import { MisPlantillas } from "@/components/plantilla/mis-plantillas";
 import { sugerirAlias } from "@/domain";
 import { leerCuenta, semestresParaTraer } from "@/server/cuenta/consultas";
 import { leerEntorno } from "@/server/entorno";
+import { listarMisPlantillas } from "@/server/plantillas/consultas";
+import { listarSemestres } from "@/server/semestres/consultas";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Cuenta");
@@ -30,6 +33,10 @@ export default async function PaginaCuenta({
   const { error } = await searchParams;
   const cuenta = await leerCuenta();
   const paraTraer = cuenta.tipo === "real" ? await semestresParaTraer() : 0;
+  const [plantillas, semestres] =
+    cuenta.tipo === "real"
+      ? await Promise.all([listarMisPlantillas(), listarSemestres()])
+      : [[], []];
   // El botón oficial de Google si hay cliente de Google (staging, producción);
   // si no (en local y en la CI), por redirección (ADR-0019).
   const { GOOGLE_CLIENT_ID } = leerEntorno();
@@ -83,6 +90,9 @@ export default async function PaginaCuenta({
               </div>
             )}
           </dl>
+          {plantillas.length > 0 && (
+            <MisPlantillas plantillas={plantillas} semestres={semestres} />
+          )}
           <div className="mt-8">
             <BotonCerrarSesion />
           </div>

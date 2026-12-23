@@ -124,8 +124,8 @@ test("se publica desde el editor, sin notas, y la ve cualquiera", async ({
   expect(html).not.toMatch(/7[.,]77|8[.,]88|objetivo\W+9/);
   await fuera.close();
 
-  // Otra vez, el mismo curso: se lleva a la que ya hay. Se recuerda el grado.
-  // Cerrar la ventana con Esc deja el editor abierto.
+  // Otra vez: propone la versión siguiente de la misma, pero sin cambios no
+  // hay nada que publicar. Cerrar la ventana con Esc deja el editor abierto.
   await page.goBack();
   await editor.getByRole("button", { name: "Publicar", exact: true }).click();
   await expect(ventana).toBeVisible();
@@ -133,11 +133,27 @@ test("se publica desde el editor, sin notas, y la ve cualquiera", async ({
   await expect(ventana).toBeHidden();
   await expect(editor).toBeVisible();
   await editor.getByRole("button", { name: "Publicar", exact: true }).click();
+  await ventana.getByRole("button", { name: "Publicar versión 2" }).click();
+  await expect(ventana.getByText(/No hay cambios/)).toBeVisible();
+
+  // Como otra plantilla del mismo curso, tampoco: lleva a la que ya hay. Se
+  // recuerda el grado.
+  await ventana
+    .getByRole("button", { name: "Publicar otra plantilla" })
+    .click();
   await ventana.getByRole("button", { name: /Cálculo I/ }).click();
   await ventana.getByRole("button", { name: "Publicar", exact: true }).click();
-  await expect(ventana.getByText(/Ya publicaste esta/)).toBeVisible();
   await expect(
-    ventana.getByRole("link", { name: "Ver la plantilla" }),
+    ventana.getByRole("button", { name: "Publicar versión 2" }),
+  ).toBeVisible();
+
+  // Con un cambio, sí.
+  await page.keyboard.press("Escape");
+  await editor.getByLabel("ECTS").fill("9");
+  await editor.getByRole("button", { name: "Publicar", exact: true }).click();
+  await ventana.getByRole("button", { name: "Publicar versión 2" }).click();
+  await expect(
+    ventana.getByText("Ya está publicada la versión 2."),
   ).toBeVisible();
 });
 

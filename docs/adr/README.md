@@ -37,3 +37,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0023](0023-anadir-al-catalogo.md)                                | Añadir al catálogo lo que falta                                   | Aceptado                   |
 | [0024](0024-publicar-plantillas.md)                               | Publicar una asignatura como plantilla                            | Aceptado                   |
 | [0025](0025-buscar-y-copiar-plantillas.md)                        | Buscar plantillas y copiarlas a un semestre                       | Aceptado                   |
+| [0026](0026-versiones-y-retirar-plantillas.md)                    | Versiones nuevas y retirar plantillas                             | Aceptado                   |

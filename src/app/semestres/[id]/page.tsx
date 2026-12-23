@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { EditorAsignatura } from "@/components/asignatura/editor-asignatura";
 import { AsignaturasSemestre } from "@/components/semestres/asignaturas-semestre";
 import { aliasParaCabecera } from "@/server/cuenta/consultas";
+import { listarMisPlantillas } from "@/server/plantillas/consultas";
 import { obtenerSemestre } from "@/server/semestres/consultas";
 
 export async function generateMetadata({
@@ -23,9 +24,10 @@ export default async function PaginaSemestre({
   const { id } = await params;
   const semestre = await obtenerSemestre(id);
   if (!semestre) notFound();
-  const [t, cuenta] = await Promise.all([
+  const [t, cuenta, plantillas] = await Promise.all([
     getTranslations("Semestre"),
     aliasParaCabecera(),
+    listarMisPlantillas(),
   ]);
 
   return (
@@ -63,6 +65,7 @@ export default async function PaginaSemestre({
             alias: cuenta.conCuenta ? cuenta.alias : null,
             conCuenta: cuenta.conCuenta,
             curso: semestre.cursoAcademico ?? "",
+            plantillas,
           }}
         />
       </Suspense>

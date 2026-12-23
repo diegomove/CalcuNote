@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
+import { ListaCatalogo } from "@/components/catalogo/lista";
 import {
   Catalogo,
   type AsignaturaElegida,
@@ -11,15 +12,25 @@ import {
 import { Acciones, Boton, Campo, PanelHoja } from "@/components/ui";
 import {
   publicarPlantilla,
+  publicarVersion,
   type ResultadoPublicar,
 } from "@/server/plantillas/acciones";
+import type { MiPlantilla } from "@/server/plantillas/consultas";
 
 /** Quién publica y de qué curso es el semestre. */
 export type DatosPublicar = {
   conCuenta: boolean;
   alias: string | null;
   curso: string;
+  /** Las que ya ha publicado: de ellas se pueden sacar versiones (issue #20). */
+  plantillas: MiPlantilla[];
 };
+
+/** Una plantilla propia de la que publicar la versión siguiente. */
+type Actualizable = Pick<
+  MiPlantilla,
+  "id" | "asignatura" | "grado" | "universidad" | "curso" | "version"
+>;
 
 /** El grado de la última vez: lo normal es publicar varias del mismo. */
 const CLAVE_GRADO = "calcunote:grado-publicar";
@@ -63,18 +74,67 @@ export function VentanaPublicar({
   alCerrar: () => void;
 }) {
   const t = useTranslations("Publicar");
-  const [elegida, setElegida] = useState<AsignaturaElegida>();
   const { conCuenta, alias } = datos;
+  // Las que salieron de esta asignatura, tal como estaban al abrir.
+  const [suyas] = useState(() =>
+    datos.plantillas.filter(
+      (p) => p.origen?.asignaturaId === asignatura.asignaturaId,
+    ),
+  );
+  // Con una, se propone su versión siguiente; con varias, se elige cuál.
+  const [actualizar, setActualizar] = useState<Actualizable | undefined>(
+    suyas.length === 1 ? suyas[0] : undefined,
+  );
+  const [otra, setOtra] = useState(suyas.length === 0);
+  const [elegida, setElegida] = useState<AsignaturaElegida>();
   const listo = conCuenta && alias !== null && asignatura.completa;
 
   return (
     <PanelHoja
       abierto
       alCerrar={alCerrar}
-      titulo={listo && !elegida ? t("elegir") : t("titulo")}
+      titulo={
+        !listo || elegida
+          ? t("titulo")
+          : actualizar
+            ? t("tituloVersion")
+            : otra
+              ? t("elegir")
+              : t("elegirSuya")
+      }
     >
       {!listo ? (
         <Falta conCuenta={conCuenta} alias={alias} alCerrar={alCerrar} />
+      ) : actualizar ? (
+        <ConfirmarVersion
+          asignaturaId={asignatura.asignaturaId}
+          plantilla={actualizar}
+          alPublicarOtra={() => {
+            setActualizar(undefined);
+            setElegida(undefined);
+            setOtra(true);
+          }}
+          alCerrar={alCerrar}
+        />
+      ) : !otra ? (
+        <div className="flex flex-col gap-4">
+          <ListaCatalogo
+            entradas={suyas.map((p) => ({
+              id: p.id,
+              nombre: p.asignatura,
+              detalle: detalleDe(p, t("version", { version: p.version })),
+            }))}
+            alElegir={(id) => setActualizar(suyas.find((p) => p.id === id))}
+          />
+          <Acciones>
+            <Boton variante="secundario" onClick={alCerrar}>
+              {t("cancelar")}
+            </Boton>
+            <Boton variante="secundario" onClick={() => setOtra(true)}>
+              {t("publicarOtra")}
+            </Boton>
+          </Acciones>
+        </div>
       ) : elegida ? (
         <Confirmar
           asignaturaId={asignatura.asignaturaId}
@@ -82,6 +142,16 @@ export function VentanaPublicar({
           alias={alias}
           elegida={elegida}
           alVolver={() => setElegida(undefined)}
+          alExistir={(id, version, curso) =>
+            setActualizar({
+              id,
+              version,
+              curso: curso.trim() || null,
+              asignatura: elegida.nombre,
+              grado: elegida.grado,
+              universidad: elegida.universidad,
+            })
+          }
           alCerrar={alCerrar}
         />
       ) : (
@@ -100,6 +170,170 @@ export function VentanaPublicar({
         />
       )}
     </PanelHoja>
+  );
+}
+
+/** Lo que ha pasado al actualizar una plantilla desde «Mis plantillas». */
+export function VentanaActualizada({
+  resultado,
+  alCerrar,
+}: {
+  resultado: ResultadoPublicar;
+  alCerrar: () => void;
+}) {
+  const t = useTranslations("Publicar");
+  return (
+    <PanelHoja
+      abierto
+      alCerrar={alCerrar}
+      titulo={t(resultado.ok ? "tituloActualizada" : "tituloSinActualizar")}
+    >
+      {resultado.ok ? (
+        <Hecho
+          id={resultado.id}
+          version={resultado.version}
+          alCerrar={alCerrar}
+        />
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Fallo resultado={resultado} />
+          <Acciones>
+            <Boton variante="secundario" onClick={alCerrar}>
+              {t("cerrar")}
+            </Boton>
+          </Acciones>
+        </div>
+      )}
+    </PanelHoja>
+  );
+}
+
+/** De dónde es una plantilla y, debajo, su curso y su versión. */
+function detalleDe(p: Actualizable, version: string) {
+  return (
+    <>
+      {p.grado}, {p.universidad}
+      <br />
+      {[p.curso, version].filter(Boolean).join(" · ")}
+    </>
+  );
+}
+
+/** Publicar la versión siguiente de una plantilla propia (issue #20). */
+function ConfirmarVersion({
+  asignaturaId,
+  plantilla: p,
+  alPublicarOtra,
+  alCerrar,
+}: {
+  asignaturaId: string;
+  plantilla: Actualizable;
+  alPublicarOtra: () => void;
+  alCerrar: () => void;
+}) {
+  const t = useTranslations("Publicar");
+  const [resultado, setResultado] = useState<ResultadoPublicar>();
+  const [publicando, empezar] = useTransition();
+  const siguiente = p.version + 1;
+
+  if (resultado?.ok)
+    return (
+      <Hecho
+        id={resultado.id}
+        version={resultado.version}
+        alCerrar={alCerrar}
+      />
+    );
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <p className="text-lg font-bold break-words">{p.asignatura}</p>
+        <p className="text-sm text-texto-suave">
+          {detalleDe(p, t("version", { version: p.version }))}
+        </p>
+        <button
+          type="button"
+          onClick={alPublicarOtra}
+          className="inline-flex min-h-11 items-center text-md text-enlace underline-offset-4 hover:underline"
+        >
+          {t("publicarOtra")}
+        </button>
+      </div>
+      <p className="text-md">{t("queVersion", { version: siguiente })}</p>
+      {resultado && <Fallo resultado={resultado} />}
+      <Acciones>
+        <Boton variante="secundario" onClick={alCerrar}>
+          {t("cancelar")}
+        </Boton>
+        <Boton
+          variante="publicar"
+          disabled={publicando}
+          onClick={() =>
+            empezar(async () =>
+              setResultado(
+                await publicarVersion(p.id, asignaturaId).catch(
+                  (): ResultadoPublicar => ({ ok: false, error: "guardar" }),
+                ),
+              ),
+            )
+          }
+        >
+          {publicando
+            ? t("publicando")
+            : t("publicarVersion", { version: siguiente })}
+        </Boton>
+      </Acciones>
+    </div>
+  );
+}
+
+function Hecho({
+  id,
+  version,
+  alCerrar,
+}: {
+  id: string;
+  version: number;
+  alCerrar: () => void;
+}) {
+  const t = useTranslations("Publicar");
+  return (
+    <div className="flex flex-col gap-3">
+      <p role="status" className="text-md">
+        {version === 1 ? t("hecho") : t("hechoVersion", { version })}
+      </p>
+      <Link
+        href={`/plantillas/${id}`}
+        className="inline-flex min-h-11 items-center self-start text-md font-semibold text-enlace underline-offset-4 hover:underline"
+      >
+        {t("ver")}
+      </Link>
+      <Acciones>
+        <Boton variante="secundario" onClick={alCerrar}>
+          {t("cerrar")}
+        </Boton>
+      </Acciones>
+    </div>
+  );
+}
+
+/** Por qué no se ha publicado. El del curso va en su campo. */
+function Fallo({ resultado }: { resultado: ResultadoPublicar }) {
+  const t = useTranslations("Publicar");
+  if (
+    resultado.ok ||
+    resultado.error === "curso" ||
+    resultado.error === "existe"
+  )
+    return null;
+  return (
+    <p role="alert" className="text-md text-alerta">
+      {resultado.error === "cuenta"
+        ? t("sinCuenta")
+        : resultado.error === "alias"
+          ? t("sinAlias")
+          : t(`errores.${resultado.error}`)}
+    </p>
   );
 }
 
@@ -147,6 +381,7 @@ function Confirmar({
   alias,
   elegida,
   alVolver,
+  alExistir,
   alCerrar,
 }: {
   asignaturaId: string;
@@ -154,6 +389,8 @@ function Confirmar({
   alias: string;
   elegida: AsignaturaElegida;
   alVolver: () => void;
+  /** Ya la publicó para ese curso: se pasa a su versión siguiente. */
+  alExistir: (id: string, version: number, curso: string) => void;
   alCerrar: () => void;
 }) {
   const t = useTranslations("Publicar");
@@ -164,17 +401,11 @@ function Confirmar({
 
   if (resultado?.ok)
     return (
-      <div className="flex flex-col gap-3">
-        <p role="status" className="text-md">
-          {t("hecho")}
-        </p>
-        <VerPlantilla id={resultado.id} />
-        <Acciones>
-          <Boton variante="secundario" onClick={alCerrar}>
-            {t("cerrar")}
-          </Boton>
-        </Acciones>
-      </div>
+      <Hecho
+        id={resultado.id}
+        version={resultado.version}
+        alCerrar={alCerrar}
+      />
     );
 
   return (
@@ -182,18 +413,15 @@ function Confirmar({
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        empezar(async () =>
-          setResultado(
-            await publicarPlantilla({
-              asignaturaId,
-              catalogoId: elegida.id,
-              curso,
-            }).catch((): ResultadoPublicar => ({
-              ok: false,
-              error: "guardar",
-            })),
-          ),
-        );
+        empezar(async () => {
+          const r = await publicarPlantilla({
+            asignaturaId,
+            catalogoId: elegida.id,
+            curso,
+          }).catch((): ResultadoPublicar => ({ ok: false, error: "guardar" }));
+          if (!r.ok && r.error === "existe") alExistir(r.id, r.version, curso);
+          else setResultado(r);
+        });
       }}
     >
       <div>
@@ -223,20 +451,7 @@ function Confirmar({
         autoComplete="off"
       />
       <p className="text-md">{t("que", { alias })}</p>
-      {error && error !== "curso" && (
-        <div role="alert">
-          <p className="text-md text-alerta">
-            {error === "cuenta"
-              ? t("sinCuenta")
-              : error === "alias"
-                ? t("sinAlias")
-                : t(`errores.${error}`)}
-          </p>
-          {resultado && !resultado.ok && resultado.error === "existe" && (
-            <VerPlantilla id={resultado.id} />
-          )}
-        </div>
-      )}
+      {resultado && <Fallo resultado={resultado} />}
       <Acciones>
         <Boton variante="secundario" onClick={alCerrar}>
           {t("cancelar")}
@@ -246,17 +461,5 @@ function Confirmar({
         </Boton>
       </Acciones>
     </form>
-  );
-}
-
-function VerPlantilla({ id }: { id: string }) {
-  const t = useTranslations("Publicar");
-  return (
-    <Link
-      href={`/plantillas/${id}`}
-      className="inline-flex min-h-11 items-center self-start text-md font-semibold text-enlace underline-offset-4 hover:underline"
-    >
-      {t("ver")}
-    </Link>
   );
 }
