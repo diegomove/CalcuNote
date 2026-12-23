@@ -195,7 +195,6 @@ function Catalogo({
       <div className="flex gap-3 sm:justify-end">
         {!anadiendo && (
           <Boton
-            variante="anadir"
             onClick={() => {
               setAviso("");
               setAnadiendo(true);
