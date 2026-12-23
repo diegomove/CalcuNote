@@ -89,6 +89,45 @@ export type Database = {
           },
         ];
       };
+      asignaturas_catalogo: {
+        Row: {
+          busqueda: string;
+          codigo: string | null;
+          creado_en: string;
+          grado_id: string;
+          id: string;
+          nombre: string;
+          verificada: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          busqueda?: never;
+          codigo?: string | null;
+          creado_en?: string;
+          grado_id: string;
+          id?: string;
+          nombre: string;
+          verificada?: boolean;
+        };
+        Update: {
+          busqueda?: never;
+          codigo?: string | null;
+          creado_en?: string;
+          grado_id?: string;
+          id?: string;
+          nombre?: string;
+          verificada?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "asignaturas_catalogo_grado_id_fkey";
+            columns: ["grado_id"];
+            isOneToOne: false;
+            referencedRelation: "grados";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       carreras: {
         Row: {
           creado_en: string;
@@ -110,6 +149,45 @@ export type Database = {
           usuario_id?: string;
         };
         Relationships: [];
+      };
+      grados: {
+        Row: {
+          busqueda: string;
+          codigos_ruct: string[];
+          creado_en: string;
+          id: string;
+          nombre: string;
+          universidad_id: string;
+          verificado: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          busqueda?: never;
+          codigos_ruct?: string[];
+          creado_en?: string;
+          id?: string;
+          nombre: string;
+          universidad_id: string;
+          verificado?: boolean;
+        };
+        Update: {
+          busqueda?: never;
+          codigos_ruct?: string[];
+          creado_en?: string;
+          id?: string;
+          nombre?: string;
+          universidad_id?: string;
+          verificado?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "grados_universidad_id_fkey";
+            columns: ["universidad_id"];
+            isOneToOne: false;
+            referencedRelation: "universidades";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       perfiles: {
         Row: {
@@ -188,6 +266,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      universidades: {
+        Row: {
+          busqueda: string;
+          codigo_ruct: string | null;
+          creado_en: string;
+          id: string;
+          nombre: string;
+          siglas: string[];
+          verificada: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          busqueda?: never;
+          codigo_ruct?: string | null;
+          creado_en?: string;
+          id?: string;
+          nombre: string;
+          siglas?: string[];
+          verificada?: boolean;
+        };
+        Update: {
+          busqueda?: never;
+          codigo_ruct?: string | null;
+          creado_en?: string;
+          id?: string;
+          nombre?: string;
+          siglas?: string[];
+          verificada?: boolean;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -195,10 +304,27 @@ export type Database = {
     Functions: {
       anonimo_de_traspaso: { Args: { p_traspaso: string }; Returns: string };
       borrar_anonimas_inactivas: { Args: { dias?: number }; Returns: number };
+      buscar_grados: {
+        Args: { texto: string };
+        Returns: {
+          id: string;
+          nombre: string;
+          universidad: string;
+        }[];
+      };
+      buscar_universidades: {
+        Args: { texto: string };
+        Returns: {
+          id: string;
+          nombre: string;
+        }[];
+      };
       es_cuenta_real: { Args: Record<PropertyKey, never>; Returns: boolean };
       es_mi_asignatura: { Args: { asignatura: string }; Returns: boolean };
       es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
       es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
+      normalizar_texto: { Args: { texto: string }; Returns: string };
+      palabras_busqueda: { Args: { texto: string }; Returns: string[] };
       resolver_traspaso: {
         Args: { p_traer: boolean; p_traspaso: string };
         Returns: undefined;
