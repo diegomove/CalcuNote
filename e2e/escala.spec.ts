@@ -20,6 +20,7 @@ const panel = (page: Page, nombre: string) =>
 /** Asignatura con un solo elemento al 100 %, con mínimo 4 y ECTS. */
 async function crear(page: Page, nombre: string) {
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill(nombre);
   await editor.getByLabel("ECTS").fill("4,5");

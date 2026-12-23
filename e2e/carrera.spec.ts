@@ -16,6 +16,7 @@ async function semestreCon(
   await page.getByRole("link", { name: new RegExp(nombre) }).click();
   for (const [asignatura, nota] of asignaturas) {
     await page.getByRole("button", { name: "Añadir asignatura" }).click();
+    await page.getByRole("button", { name: "Crear desde cero" }).click();
     const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
     await editor.getByLabel("Nombre de la asignatura").fill(asignatura);
     await editor.getByLabel("ECTS").fill("6");

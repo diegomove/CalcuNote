@@ -11,6 +11,7 @@ async function crearAsignatura(page: Page, semestre: string) {
   await page.getByRole("link", { name: new RegExp(`^${semestre}`) }).click();
 
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Álgebra");
   const uno = editor.getByRole("group", { name: "Elemento 1", exact: true });

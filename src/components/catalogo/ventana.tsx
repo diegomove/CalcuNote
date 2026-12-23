@@ -4,13 +4,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
 import { Boton, Campo, PanelHoja } from "@/components/ui";
+import { useConsulta } from "@/components/usar-consulta";
 import type { ContenidoCatalogo } from "@/server/catalogo/consultas";
 
 import { Anadir, type Destino } from "./anadir";
 import { ListaCatalogo, SinVerificar } from "./lista";
-
-/** Lo que se espera desde la última tecla antes de buscar. */
-const ESPERA_MS = 200;
 
 type Nivel = { tipo: "universidad" | "grado"; id: string };
 
@@ -73,44 +71,22 @@ export function Catalogo({
   // El formulario para añadir algo aquí mismo, en lugar de la lista.
   const [anadiendo, setAnadiendo] = useState(false);
   const [aviso, setAviso] = useState("");
-  const [intento, setIntento] = useState(0);
-  const [cargado, setCargado] = useState<{
-    ruta: string;
-    contenido: ContenidoCatalogo | null;
-  }>();
   const zona = useRef<HTMLDivElement>(null);
 
-  const contenido = cargado?.contenido;
   const nivel = camino.at(-1);
   const ruta = `/api/catalogo?${new URLSearchParams(
     nivel ? { [nivel.tipo]: nivel.id } : { q: texto.trim() },
   )}`;
-  const esperar = !nivel && texto.trim() !== "";
+  const { cargado, cargando, repetir } = useConsulta<ContenidoCatalogo>(
+    ruta,
+    !nivel && texto.trim() !== "",
+  );
+  const contenido = cargado?.datos;
 
+  // Al llegar otra lista, desde el principio.
   useEffect(() => {
-    // Al seguir escribiendo se cancela lo anterior: una respuesta lenta nunca
-    // tapa a otra más reciente.
-    const control = new AbortController();
-    const temporizador = setTimeout(
-      async () => {
-        let contenido: ContenidoCatalogo | null = null;
-        try {
-          const respuesta = await fetch(ruta, { signal: control.signal });
-          if (respuesta.ok) contenido = await respuesta.json();
-        } catch {
-          // Sin conexión: se avisa y se puede reintentar.
-        }
-        if (control.signal.aborted) return;
-        setCargado({ ruta, contenido });
-        zona.current?.scrollTo({ top: 0 });
-      },
-      esperar ? ESPERA_MS : 0,
-    );
-    return () => {
-      clearTimeout(temporizador);
-      control.abort();
-    };
-  }, [ruta, esperar, intento]);
+    zona.current?.scrollTo({ top: 0 });
+  }, [cargado]);
 
   /** El botón pulsado desaparece: el foco pasa a la lista, no se pierde. */
   function irA(nuevo: Nivel[]) {
@@ -163,7 +139,7 @@ export function Catalogo({
         ref={zona}
         role="region"
         aria-label={t("resultados")}
-        aria-busy={cargado?.ruta !== ruta}
+        aria-busy={cargando}
         tabIndex={-1}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2 outline-none"
       >
@@ -191,7 +167,7 @@ export function Catalogo({
             alElegir={alTenerla}
             alCrear={(id, nombre) => {
               alTenerla(id, nombre);
-              setIntento((n) => n + 1);
+              repetir();
               setAviso(t("anadir.hecho"));
             }}
           />
@@ -201,10 +177,7 @@ export function Catalogo({
             <p role="alert" className="text-md text-alerta">
               {t("error")}
             </p>
-            <Boton
-              variante="secundario"
-              onClick={() => setIntento((n) => n + 1)}
-            >
+            <Boton variante="secundario" onClick={repetir}>
               {t("reintentar")}
             </Boton>
           </div>

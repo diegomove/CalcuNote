@@ -36,6 +36,7 @@ async function rellenar(
 /** Crea Cálculo I, el ejemplo del PRD. */
 async function crearCalculo(page: Page) {
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await expect(editor).toBeVisible();
   await editor.getByLabel("Nombre de la asignatura").fill("Cálculo I");
@@ -91,6 +92,7 @@ test("guardar sin rellenar marca los errores y lleva el foco al primero", async 
 }) => {
   await entrarEnSemestreNuevo(page);
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByRole("button", { name: "Guardar" }).click();
 
@@ -135,6 +137,7 @@ test("el botón atrás cierra el editor sin salir del semestre", async ({
   await entrarEnSemestreNuevo(page);
   const url = page.url();
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("dialog")).toBeHidden();

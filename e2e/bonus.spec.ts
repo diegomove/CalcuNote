@@ -22,6 +22,7 @@ test("bonus sobre la nota final, solo si ya apruebas sin él", async ({
 }) => {
   await entrarEnSemestreNuevo(page);
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Química");
   await fila(editor, "Elemento 1")
@@ -92,6 +93,7 @@ test("bonus sobre un bloque, con la nota necesaria en el bonus", async ({
 }) => {
   await entrarEnSemestreNuevo(page);
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Física IV");
   await fila(editor, "Elemento 1")

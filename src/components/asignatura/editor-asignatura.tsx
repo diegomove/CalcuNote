@@ -91,11 +91,11 @@ let abiertoDesdeLaApp = false;
 
 /** Abre el editor: "nueva" o el id de una asignatura. */
 export function useAbrirEditor() {
-  const router = useRouter();
-  const ruta = usePathname();
   return (valor: string) => {
     abiertoDesdeLaApp = true;
-    router.push(`${ruta}?${PARAMETRO}=${valor}`, { scroll: false });
+    // Sin pasar por el servidor: los datos ya están en la página, y así se
+    // abre al momento aunque la red falle.
+    window.history.pushState(null, "", `?${PARAMETRO}=${valor}`);
   };
 }
 

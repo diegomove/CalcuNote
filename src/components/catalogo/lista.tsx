@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 /**
  * Una lista del catálogo: de enlaces (con `href`), de botones (con `alElegir`,
@@ -14,7 +15,7 @@ export function ListaCatalogo({
   entradas: {
     id: string;
     nombre: string;
-    detalle?: string;
+    detalle?: ReactNode;
     sinVerificar?: boolean;
     href?: string;
   }[];

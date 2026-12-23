@@ -10,6 +10,7 @@ async function nuevoSemestre(page: Page, nombre: string) {
 /** Una asignatura con un examen del 100 %; la nota, o vacía. */
 async function asignatura(page: Page, nombre: string, nota: string) {
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill(nombre);
   const hoja = editor.getByRole("group", { name: "Elemento 1", exact: true });

@@ -41,11 +41,13 @@ export type Database = {
           estructura: NonNullable<Json>;
           id: string;
           nombre: string;
+          plantilla_origen: string | null;
           posicion: number;
           repite_de: string | null;
           semestre_id: string;
           usuario_id: string;
           version: number;
+          version_origen: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -54,11 +56,13 @@ export type Database = {
           estructura: NonNullable<Json>;
           id?: string;
           nombre: string;
+          plantilla_origen?: string | null;
           posicion?: number;
           repite_de?: string | null;
           semestre_id: string;
           usuario_id?: string;
           version?: number;
+          version_origen?: number | null;
         };
         Update: {
           codigo?: string | null;
@@ -66,13 +70,22 @@ export type Database = {
           estructura?: NonNullable<Json>;
           id?: string;
           nombre?: string;
+          plantilla_origen?: string | null;
           posicion?: number;
           repite_de?: string | null;
           semestre_id?: string;
           usuario_id?: string;
           version?: number;
+          version_origen?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "asignaturas_plantilla_origen_fkey";
+            columns: ["plantilla_origen"];
+            isOneToOne: false;
+            referencedRelation: "plantillas";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "asignaturas_repite_de_fkey";
             columns: ["repite_de"];
@@ -221,6 +234,7 @@ export type Database = {
           creado_en: string;
           curso_academico: string | null;
           id: string;
+          usos: number;
         };
         ComputedFields: never;
         Insert: {
@@ -229,6 +243,7 @@ export type Database = {
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
+          usos?: number;
         };
         Update: {
           asignatura_catalogo_id?: string;
@@ -236,6 +251,7 @@ export type Database = {
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
+          usos?: number;
         };
         Relationships: [
           {
@@ -394,6 +410,19 @@ export type Database = {
           verificada: boolean;
         }[];
       };
+      buscar_plantillas: {
+        Args: { texto: string };
+        Returns: {
+          alias: string;
+          asignatura: string;
+          codigo: string;
+          curso_academico: string;
+          grado: string;
+          id: string;
+          universidad: string;
+          usos: number;
+        }[];
+      };
       buscar_universidades: {
         Args: { texto: string };
         Returns: {
@@ -401,6 +430,10 @@ export type Database = {
           nombre: string;
           verificada: boolean;
         }[];
+      };
+      copiar_plantilla: {
+        Args: { p_plantilla: string; p_semestre: string; p_version: number };
+        Returns: string;
       };
       es_cuenta_real: { Args: Record<PropertyKey, never>; Returns: boolean };
       es_mi_asignatura: { Args: { asignatura: string }; Returns: boolean };

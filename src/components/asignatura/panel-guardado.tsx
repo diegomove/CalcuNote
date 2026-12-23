@@ -175,17 +175,3 @@ function nombresDeValores(asignatura: Asignatura): Map<string, string> {
   formas(asignatura.evaluacion);
   return nombres;
 }
-
-export function BotonAnadirAsignatura() {
-  const t = useTranslations("Semestre");
-  const abrirEditor = useAbrirEditor();
-  return (
-    <button
-      type="button"
-      onClick={() => abrirEditor("nueva")}
-      className="inline-flex min-h-11 items-center justify-center self-start rounded-control border border-dashed border-borde-control px-4 text-md font-semibold text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:border-texto hover:text-texto"
-    >
-      {t("anadir")}
-    </button>
-  );
-}

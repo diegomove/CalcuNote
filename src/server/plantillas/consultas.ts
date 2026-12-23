@@ -32,3 +32,34 @@ export const obtenerPlantilla = cache(async (id: string) => {
     estructura: estructura.data,
   };
 });
+
+export type Plantilla = NonNullable<
+  Awaited<ReturnType<typeof obtenerPlantilla>>
+>;
+
+/** Un resultado del buscador de plantillas. */
+export type PlantillaHallada = {
+  id: string;
+  asignatura: string;
+  codigo: string | null;
+  grado: string;
+  universidad: string;
+  curso: string | null;
+  /** Null: el autor borró su cuenta. */
+  alias: string | null;
+  usos: number;
+};
+
+/** Plantillas por asignatura (nombre o código), grado o universidad. */
+export async function buscarPlantillas(
+  texto: string,
+): Promise<PlantillaHallada[]> {
+  const supabase = await crearClienteSupabase();
+  const { data, error } = await supabase.rpc("buscar_plantillas", { texto });
+  if (error)
+    throw new Error(`No se pudieron buscar plantillas: ${error.message}`);
+  return data.map(({ curso_academico, ...p }) => ({
+    ...p,
+    curso: curso_academico as string | null,
+  }));
+}

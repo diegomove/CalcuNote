@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function asignatura(page: Page, nombre: string) {
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill(nombre);
   // Al crearla aún no hay nada que eliminar.

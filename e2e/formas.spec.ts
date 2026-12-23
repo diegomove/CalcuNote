@@ -19,6 +19,7 @@ const fila = (editor: Locator, grupo: string) =>
 /** Abre el editor con Laboratorio, Parcial y Final (20/40/40). */
 async function crearConTres(page: Page, nombre: string) {
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill(nombre);
   const elementos: [string, string][] = [
@@ -124,6 +125,7 @@ test("pesos distintos dentro de un bloque: «si Final ≥ 3,5, Parcial 40 y Fina
 }) => {
   await entrarEnSemestreNuevo(page);
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Física II");
   await fila(editor, "Elemento 1")
@@ -274,6 +276,7 @@ test("la condición se da por cumplida en cuanto es segura, aunque falten notas"
 }) => {
   await entrarEnSemestreNuevo(page);
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Física III");
   await fila(editor, "Elemento 1")
