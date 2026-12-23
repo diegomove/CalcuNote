@@ -133,7 +133,7 @@ async function traerAsignaturas(
   const supabase = await crearClienteSupabase();
   const { data, error } = await supabase
     .from("asignaturas")
-    .select("id, nombre, codigo, estructura")
+    .select("id, nombre, codigo, estructura, plantilla_origen, version_origen")
     .in("id", ids)
     .order("posicion");
   if (error || data.length !== ids.length) return false;
@@ -150,6 +150,8 @@ async function traerAsignaturas(
       // Asignatura es JSON válido; los tipos de Supabase no lo deducen.
       estructura: vaciarNotas(estructura.data) as NonNullable<Json>,
       repite_de: a.id,
+      plantilla_origen: a.plantilla_origen,
+      version_origen: a.version_origen,
     });
   }
   const { error: alCopiar } = await supabase.from("asignaturas").insert(copias);

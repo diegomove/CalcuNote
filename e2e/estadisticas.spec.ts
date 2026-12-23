@@ -13,6 +13,7 @@ async function entrarEnSemestreNuevo(page: Page) {
 
 async function crear(page: Page, nombre: string, ects: string) {
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill(nombre);
   await editor.getByLabel("ECTS").fill(ects);

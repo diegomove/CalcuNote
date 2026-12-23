@@ -60,6 +60,7 @@ test("las asignaturas se reordenan arrastrando el asa", async ({ page }) => {
   await page.getByRole("link", { name: /Con tres/ }).click();
   for (const nombre of ["Álgebra", "Física", "Química"]) {
     await page.getByRole("button", { name: "Añadir asignatura" }).click();
+    await page.getByRole("button", { name: "Crear desde cero" }).click();
     const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
     await editor.getByLabel("Nombre de la asignatura").fill(nombre);
     const hoja = editor.getByRole("group", { name: "Elemento 1", exact: true });

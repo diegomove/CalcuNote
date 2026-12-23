@@ -60,6 +60,26 @@ export function EstructuraPlantilla({
   );
 }
 
+/** La escala de la plantilla y su tope, si lo tiene. */
+export function EscalaPlantilla({ asignatura }: { asignatura: Asignatura }) {
+  const t = useTranslations("Plantilla");
+  const { escala, tope } = asignatura;
+  return (
+    <>
+      <p className="text-md">
+        {t("escalaTexto", {
+          min: numero(escala.min),
+          max: numero(escala.max),
+          aprobado: numero(escala.aprobado),
+        })}
+      </p>
+      {tope !== undefined && (
+        <p className="text-md">{t("tope", { tope: numero(tope) })}</p>
+      )}
+    </>
+  );
+}
+
 /** Un nivel del árbol. Con varias formas de evaluar, una lista por forma. */
 function Nivel({ evaluacion, bloqueId, minimos, ...props }: PropsNivel) {
   const t = useTranslations("Plantilla");

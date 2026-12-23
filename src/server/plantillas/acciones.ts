@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import * as z from "zod";
 
 import {
@@ -11,6 +12,7 @@ import {
 
 import { crearClienteSupabase } from "../supabase";
 import type { Json } from "../tipos-bd";
+import { obtenerPlantilla } from "./consultas";
 
 const esquemaPublicar = z.object({
   asignaturaId: z.uuid(),
@@ -89,4 +91,30 @@ export async function publicarPlantilla(
     default:
       return { ok: false, error: "guardar" };
   }
+}
+
+/**
+ * Copia la última versión de una plantilla a un semestre del usuario (issue
+ * #19). La copia es suya: editarla no toca la plantilla, ni al revés.
+ */
+export async function copiarPlantilla(
+  plantillaId: string,
+  semestreId: string,
+): Promise<{ ok: boolean }> {
+  if (!z.uuid().safeParse(semestreId).success) return { ok: false };
+  // Valida la estructura: una publicada a mano por la API, mal formada,
+  // rompería el semestre de quien la copiara. Las versiones no cambian, así
+  // que la que se copia es la que se ha validado.
+  const plantilla = await obtenerPlantilla(plantillaId);
+  if (!plantilla) return { ok: false };
+
+  const supabase = await crearClienteSupabase();
+  const { error } = await supabase.rpc("copiar_plantilla", {
+    p_plantilla: plantilla.id,
+    p_version: plantilla.version,
+    p_semestre: semestreId,
+  });
+  if (error) return { ok: false };
+  revalidatePath(`/semestres/${semestreId}`);
+  return { ok: true };
 }

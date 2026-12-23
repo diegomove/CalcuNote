@@ -13,6 +13,7 @@ test("un trozo estrecho de la tira se ensancha con un clic", async ({
   await page.getByRole("link", { name: /^Tira/ }).click();
 
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Programación");
   const hojas = [

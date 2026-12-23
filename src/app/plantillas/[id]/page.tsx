@@ -3,7 +3,10 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { Volver } from "@/components/catalogo/lista";
-import { EstructuraPlantilla } from "@/components/plantilla/estructura";
+import {
+  EscalaPlantilla,
+  EstructuraPlantilla,
+} from "@/components/plantilla/estructura";
 import { obtenerPlantilla } from "@/server/plantillas/consultas";
 
 type Props = PageProps<"/plantillas/[id]">;
@@ -32,7 +35,7 @@ export default async function PaginaPlantilla({ params }: Props) {
   const p = await obtenerPlantilla((await params).id);
   if (!p) notFound();
   const t = await getTranslations("Plantilla");
-  const { escala, creditos, tope } = p.estructura;
+  const { creditos } = p.estructura;
   const datos = [
     p.codigo,
     creditos === undefined ? null : t("ects", { ects: numero(creditos) }),
@@ -64,16 +67,7 @@ export default async function PaginaPlantilla({ params }: Props) {
 
       <section className="mt-5 rounded-panel border border-linea bg-panel px-4.5 py-4">
         <h2 className="mb-2 text-lg font-bold">{t("escala")}</h2>
-        <p className="text-md">
-          {t("escalaTexto", {
-            min: numero(escala.min),
-            max: numero(escala.max),
-            aprobado: numero(escala.aprobado),
-          })}
-        </p>
-        {tope !== undefined && (
-          <p className="text-md">{t("tope", { tope: numero(tope) })}</p>
-        )}
+        <EscalaPlantilla asignatura={p.estructura} />
       </section>
     </main>
   );

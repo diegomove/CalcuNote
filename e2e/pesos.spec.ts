@@ -19,6 +19,7 @@ test("repartir a partes iguales y el aviso de suma por debajo de 100 %", async (
 }) => {
   await entrarEnSemestreNuevo(page);
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Álgebra");
   await fila(editor, "Elemento 1")

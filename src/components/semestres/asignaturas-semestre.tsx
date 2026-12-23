@@ -4,10 +4,8 @@ import { useTranslations } from "next-intl";
 import { useState, type Ref } from "react";
 
 import { firma } from "@/components/asignatura/firma";
-import {
-  BotonAnadirAsignatura,
-  PanelGuardado,
-} from "@/components/asignatura/panel-guardado";
+import { PanelGuardado } from "@/components/asignatura/panel-guardado";
+import { AnadirAsignatura } from "@/components/plantilla/anadir-asignatura";
 import { Ordenable, unir } from "@/components/ui";
 import { moverAsignatura } from "@/server/asignaturas/acciones";
 import {
@@ -87,7 +85,7 @@ export function AsignaturasSemestre({
             );
           }}
         </Ordenable>
-        <BotonAnadirAsignatura />
+        <AnadirAsignatura semestreId={semestreId} />
       </div>
       {asignaturas.length > 0 && <Estadisticas asignaturas={actuales} />}
     </>

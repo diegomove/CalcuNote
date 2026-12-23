@@ -87,7 +87,6 @@
   "Semestre": {
     "volver": "Tus semestres",
     "vacio": "Añade tu primera asignatura para calcular su nota.",
-    "anadir": "Añadir asignatura",
     "estadisticas": {
       "titulo": "Resumen del semestre",
       "media": "Media",
@@ -464,5 +463,22 @@
       "en_orden": "Cuenta la primera forma que se cumpla."
     },
     "notaFinal": "nota final"
+  },
+  "AnadirAsignatura": {
+    "titulo": "Añadir asignatura",
+    "buscar": "Busca una plantilla",
+    "ayuda": "Por asignatura, código, grado o universidad.",
+    "resultados": "Plantillas",
+    "desdeCero": "Crear desde cero",
+    "cerrar": "Cerrar",
+    "volver": "Volver",
+    "sinResultados": "No hay plantillas de «{texto}». Puedes crear la asignatura desde cero.",
+    "encontradas": "{n, plural, =0 {Ninguna plantilla} one {# plantilla} other {# plantillas}}",
+    "usos": "{n, plural, one {# uso} other {# usos}}",
+    "anadir": "Añadir al semestre",
+    "anadiendo": "Añadiendo…",
+    "error": "No se ha podido cargar.",
+    "reintentar": "Reintentar",
+    "errorAnadir": "No se ha podido añadir. Inténtalo de nuevo."
   }
 }

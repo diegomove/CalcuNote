@@ -91,7 +91,7 @@ Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) y [ADR-0013](./adr/0013-aclaraci
 - **Asignatura del catálogo** (entidad única por grado) ≠ **Plantilla** (una forma concreta de evaluarla, de un autor).
   - Puede haber **varias plantillas** por asignatura, con **curso académico** opcional. Sin grupo ni profesor (ADR-0024).
   - Las plantillas tienen **versiones inmutables** (v1, v2…). El autor puede publicar versiones nuevas.
-- **Búsqueda** por nombre **o código** de la asignatura, ordenada por curso más reciente y número de usos (copias). Como el código no es único, cada resultado muestra también su grado y universidad.
+- **Búsqueda** por nombre **o código** de la asignatura, ordenada por número de usos (copias) y, a igual número, por curso más reciente. Como el código no es único, cada resultado muestra también su grado y universidad.
 - **Publicar** una asignatura propia crea una plantilla, o una versión nueva si es tuya. **Nunca se publican notas.**
 - **Moderación mínima**: botón "Reportar" (spam, ofensivo, datos erróneos) y **despublicar** (las copias existentes no se ven afectadas).
 

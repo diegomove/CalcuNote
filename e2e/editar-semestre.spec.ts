@@ -39,6 +39,7 @@ test("eliminar un semestre pide confirmación y avisa de sus asignaturas", async
   // Una asignatura dentro, para el aviso.
   await page.getByRole("link", { name: /Para borrar/ }).click();
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Física");
   const hoja = editor.getByRole("group", { name: "Elemento 1", exact: true });

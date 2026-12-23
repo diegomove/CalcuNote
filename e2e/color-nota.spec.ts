@@ -11,6 +11,7 @@ test("la nota sale en verde si ya no se puede suspender y en rojo si ya no se pu
   await page.getByRole("link", { name: /Colores/ }).click();
 
   await page.getByRole("button", { name: "Añadir asignatura" }).click();
+  await page.getByRole("button", { name: "Crear desde cero" }).click();
   const editor = page.getByRole("dialog", { name: "Nueva asignatura" });
   await editor.getByLabel("Nombre de la asignatura").fill("Álgebra");
   const hoja = editor.getByRole("group", { name: "Elemento 1", exact: true });
