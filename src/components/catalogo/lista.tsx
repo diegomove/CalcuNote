@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 /**
@@ -10,14 +11,23 @@ export function ListaCatalogo({
   alElegir,
 }: {
   alElegir?: (id: string) => void;
-  entradas: { id: string; nombre: string; detalle?: string; href?: string }[];
+  entradas: {
+    id: string;
+    nombre: string;
+    detalle?: string;
+    sinVerificar?: boolean;
+    href?: string;
+  }[];
 }) {
   return (
     <ul className="border-t border-linea">
-      {entradas.map(({ id, nombre, detalle, href }) => {
+      {entradas.map(({ id, nombre, detalle, sinVerificar, href }) => {
         const contenido = (
           <>
-            <span className="text-base font-semibold">{nombre}</span>
+            <span className="text-base font-semibold">
+              {nombre}
+              {sinVerificar && <SinVerificar />}
+            </span>
             {detalle && (
               <span className="text-sm text-texto-suave">{detalle}</span>
             )}
@@ -66,5 +76,18 @@ export function Volver({ href, texto }: { href: string; texto: string }) {
     >
       {texto}
     </Link>
+  );
+}
+
+/** La marca de lo que añadió un usuario y nadie ha revisado (issue #17). */
+export function SinVerificar() {
+  const t = useTranslations("Catalogo");
+  return (
+    <>
+      {" "}
+      <span className="inline-block rounded-control border border-borde-control px-1.5 align-middle text-xs font-normal tracking-normal text-texto-suave">
+        {t("sinVerificar")}
+      </span>
+    </>
   );
 }

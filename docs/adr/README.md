@@ -34,3 +34,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0020](0020-email-captcha-y-limites.md)                           | Entrar con el email, CAPTCHA y límites                            | Aceptado                   |
 | [0021](0021-limpieza-cuentas-anonimas.md)                         | Limpieza de cuentas anónimas inactivas                            | Aceptado                   |
 | [0022](0022-catalogo-desde-el-ruct.md)                            | Catálogo cargado desde la web del RUCT                            | Aceptado                   |
+| [0023](0023-anadir-al-catalogo.md)                                | Añadir al catálogo lo que falta                                   | Aceptado                   |
