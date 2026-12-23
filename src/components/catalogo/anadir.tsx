@@ -29,20 +29,22 @@ type Error = Extract<ResultadoCrear, { ok: false }>["error"];
 export function Anadir({
   destino,
   nombreInicial,
+  codigoInicial = "",
   conCuenta,
   alElegir,
   alCrear,
 }: {
   destino: Destino;
   nombreInicial: string;
+  codigoInicial?: string;
   conCuenta: boolean;
   /** Una que ya existía. */
-  alElegir: (id: string) => void;
-  alCrear: (id: string) => void;
+  alElegir: (id: string, nombre: string) => void;
+  alCrear: (id: string, nombre: string) => void;
 }) {
   const t = useTranslations("Catalogo");
   const [nombre, setNombre] = useState(nombreInicial);
-  const [codigo, setCodigo] = useState("");
+  const [codigo, setCodigo] = useState(codigoInicial);
   const [error, setError] = useState<Error>();
   const [enviando, enviar] = useTransition();
   const [vistas, setVistas] = useState<{ ruta: string; lista: Entrada[] }>();
@@ -102,7 +104,7 @@ export function Anadir({
               ? { ...destino, nombre, codigo }
               : { ...destino, nombre },
           ).catch((): ResultadoCrear => ({ ok: false, error: "guardar" }));
-          if (resultado.ok) alCrear(resultado.id);
+          if (resultado.ok) alCrear(resultado.id, nombre.trim());
           else setError(resultado.error);
         });
       }}

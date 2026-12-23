@@ -6,6 +6,8 @@ import { unir } from "./unir";
 const variantes = {
   primario: "bg-accion text-sobre-accion hover:bg-accion-activa",
   secundario: "border border-borde-control text-texto hover:bg-hover",
+  /** Para compartir con los demás: el azul de CalcuNote. */
+  publicar: "bg-enlace text-sobre-accion hover:bg-enlace/90",
   /** Para lo que no se puede deshacer, como eliminar. */
   peligro: "bg-alerta text-sobre-accion hover:bg-alerta/90",
   /** Para añadir algo nuevo: borde punteado, como un hueco por rellenar. */
