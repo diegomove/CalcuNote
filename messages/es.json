@@ -365,5 +365,27 @@
       "descartar": "Descartarlos",
       "error": "No se ha podido. Inténtalo de nuevo."
     }
+  },
+  "Catalogo": {
+    "titulo": "Universidades y grados",
+    "descripcion": "Las universidades españolas y sus grados.",
+    "buscar": "Universidad o grado",
+    "universidades": "Universidades",
+    "grados": "Grados",
+    "asignaturas": "Asignaturas",
+    "volver": "Universidades y grados",
+    "aSemestres": "Tus semestres",
+    "sinResultados": "No hay ninguna universidad ni grado que coincida con «{texto}».",
+    "hayMas": "Solo se muestran los primeros {maximo}. Añade la universidad para afinar.",
+    "sinGrados": "Todavía no hay grados.",
+    "sinAsignaturas": "Todavía no hay asignaturas.",
+    "origen": "Origen de los datos: Ministerio de Ciencia, Innovación y Universidades, Registro de Universidades, Centros y Títulos (RUCT). Consultado el {fecha}.",
+    "abrirBuscador": "Buscar",
+    "resultados": "Resultados",
+    "atras": "Volver",
+    "cerrar": "Cerrar",
+    "error": "No se ha podido cargar.",
+    "reintentar": "Reintentar",
+    "encontrados": "{universidades, plural, one {# universidad} other {# universidades}} y {grados, plural, one {# grado} other {# grados}}"
   }
 }

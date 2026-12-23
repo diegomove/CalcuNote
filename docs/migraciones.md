@@ -39,6 +39,16 @@ Vercel despliega el código y el workflow aplica las migraciones **a la vez**, a
 2. Desplegar el código que usa lo nuevo.
 3. **Contraer:** en un PR posterior, borrar lo que ya no se usa.
 
+## Datos del catálogo
+
+Las universidades y los grados (ADR-0022) están en `supabase/seed.sql`. En local y en la CI se cargan solos al crear la base; el workflow de staging **no** los carga. En una base local que ya existe, sin borrar nada:
+
+```bash
+docker exec -i supabase_db_CalcuNote psql -U postgres -v ON_ERROR_STOP=1 --single-transaction < supabase/seed.sql
+```
+
+Para actualizarlos desde el RUCT (por ejemplo, una vez al año): `npm run catalogo:actualizar`, revisar el diff y volver a cargarlos en cada entorno. Se puede repetir sin duplicar ni borrar nada.
+
 ## Producción (cuando exista)
 
 Igual que staging, con un workflow `migraciones-produccion.yml` que se ejecuta al fusionar en `main`, un environment `production` limitado a la rama `main` y sus propios secretos (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` del proyecto de producción). Opcionalmente, el environment puede exigir una aprobación manual antes de aplicar.
