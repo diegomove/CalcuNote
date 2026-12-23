@@ -10,7 +10,7 @@ export function ListaCatalogo({
   entradas,
   alElegir,
 }: {
-  alElegir?: (id: string) => void;
+  alElegir?: (id: string, nombre: string) => void;
   entradas: {
     id: string;
     nombre: string;
@@ -51,7 +51,7 @@ export function ListaCatalogo({
             ) : alElegir ? (
               <button
                 type="button"
-                onClick={() => alElegir(id)}
+                onClick={() => alElegir(id, nombre)}
                 // El anillo de foco, por dentro: la zona que se desplaza lo cortaría.
                 className={`${clases} ${alPasar} focus-visible:-outline-offset-3`}
               >

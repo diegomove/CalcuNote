@@ -14,6 +14,15 @@ const ESPERA_MS = 200;
 
 type Nivel = { tipo: "universidad" | "grado"; id: string };
 
+/** Una asignatura del catálogo elegida, con dónde está. */
+export type AsignaturaElegida = {
+  id: string;
+  nombre: string;
+  gradoId: string;
+  grado: string;
+  universidad: string;
+};
+
 /** El botón que abre el catálogo en una ventana (issue #16). */
 export function AbrirCatalogo({
   conCuenta,
@@ -39,17 +48,28 @@ export function AbrirCatalogo({
  * en universidades y grados sin salir de ella. Solo se desplaza la lista; el
  * buscador y el botón de cerrar están siempre a la vista.
  */
-function Catalogo({
+export function Catalogo({
   conCuenta,
   alCerrar,
+  gradoInicial,
+  propuesta,
+  alElegirAsignatura,
 }: {
   conCuenta: boolean;
   alCerrar: () => void;
+  /** Empieza dentro de este grado (p. ej. el de la última vez). */
+  gradoInicial?: string;
+  /** Con qué empieza el formulario de una asignatura nueva. */
+  propuesta?: { nombre: string; codigo: string };
+  /** Para elegir una asignatura (issue #18), y no solo mirar el catálogo. */
+  alElegirAsignatura?: (asignatura: AsignaturaElegida) => void;
 }) {
   const t = useTranslations("Catalogo");
   const [texto, setTexto] = useState("");
   // Por dónde se ha entrado, para poder volver: vacío, la búsqueda.
-  const [camino, setCamino] = useState<Nivel[]>([]);
+  const [camino, setCamino] = useState<Nivel[]>(
+    gradoInicial ? [{ tipo: "grado", id: gradoInicial }] : [],
+  );
   // El formulario para añadir algo aquí mismo, en lugar de la lista.
   const [anadiendo, setAnadiendo] = useState(false);
   const [aviso, setAviso] = useState("");
@@ -60,6 +80,7 @@ function Catalogo({
   }>();
   const zona = useRef<HTMLDivElement>(null);
 
+  const contenido = cargado?.contenido;
   const nivel = camino.at(-1);
   const ruta = `/api/catalogo?${new URLSearchParams(
     nivel ? { [nivel.tipo]: nivel.id } : { q: texto.trim() },
@@ -106,15 +127,20 @@ function Catalogo({
       : { tipo: "asignatura", grado: nivel.id };
 
   /** Tras elegir o crear una: se entra en ella. En una asignatura no hay dónde. */
-  function alTenerla(id: string) {
-    irA(
-      destino.tipo === "asignatura"
-        ? camino
-        : [...camino, { tipo: destino.tipo, id }],
-    );
+  function alTenerla(id: string, nombre: string) {
+    if (destino.tipo !== "asignatura")
+      return irA([...camino, { tipo: destino.tipo, id }]);
+    if (alElegirAsignatura && contenido?.tipo === "grado")
+      return alElegirAsignatura({
+        id,
+        nombre,
+        gradoId: contenido.id,
+        grado: contenido.nombre,
+        universidad: contenido.universidad.nombre,
+      });
+    irA(camino);
   }
 
-  const contenido = cargado?.contenido;
   return (
     <div className="flex h-[min(40rem,calc(100dvh-8rem))] flex-col gap-4">
       {!anadiendo && (
@@ -153,11 +179,18 @@ function Catalogo({
         {anadiendo && (
           <Anadir
             destino={destino}
-            nombreInicial={nivel ? "" : texto.trim()}
+            nombreInicial={
+              destino.tipo === "asignatura"
+                ? (propuesta?.nombre ?? "")
+                : nivel
+                  ? ""
+                  : texto.trim()
+            }
+            codigoInicial={propuesta?.codigo}
             conCuenta={conCuenta}
             alElegir={alTenerla}
-            alCrear={(id) => {
-              alTenerla(id);
+            alCrear={(id, nombre) => {
+              alTenerla(id, nombre);
               setIntento((n) => n + 1);
               setAviso(t("anadir.hecho"));
             }}
@@ -180,6 +213,7 @@ function Catalogo({
           <Contenido
             contenido={contenido}
             alEntrar={(n) => irA([...camino, n])}
+            alElegirAsignatura={alElegirAsignatura && alTenerla}
           />
         )}
       </div>
@@ -219,9 +253,11 @@ function Catalogo({
 function Contenido({
   contenido,
   alEntrar,
+  alElegirAsignatura,
 }: {
   contenido: ContenidoCatalogo;
   alEntrar: (nivel: Nivel) => void;
+  alElegirAsignatura?: (id: string, nombre: string) => void;
 }) {
   const t = useTranslations("Catalogo");
   const aUniversidad = (id: string) => alEntrar({ tipo: "universidad", id });
@@ -253,7 +289,10 @@ function Contenido({
           {contenido.universidad.nombre}
         </p>
         {contenido.asignaturas.length > 0 ? (
-          <ListaCatalogo entradas={contenido.asignaturas} />
+          <ListaCatalogo
+            entradas={contenido.asignaturas}
+            alElegir={alElegirAsignatura}
+          />
         ) : (
           <p className="text-md text-texto-suave">{t("sinAsignaturas")}</p>
         )}

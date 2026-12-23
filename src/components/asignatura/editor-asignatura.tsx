@@ -4,8 +4,14 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import {
+  VentanaPublicar,
+  type DatosPublicar,
+  type Publicable,
+} from "@/components/plantilla/publicar";
 import { Boton, Campo, unir } from "@/components/ui";
 import {
+  calcularAsignatura,
   type Asignatura,
   type Escala,
   escalasPredefinidas,
@@ -102,9 +108,12 @@ export function useAbrirEditor() {
 export function EditorAsignatura({
   semestreId,
   asignaturas,
+  publicar,
 }: {
   semestreId: string;
   asignaturas: AsignaturaEditable[];
+  /** Quién publica y de qué curso (issue #18). */
+  publicar: DatosPublicar;
 }) {
   const parametros = useSearchParams();
   const router = useRouter();
@@ -136,6 +145,8 @@ export function EditorAsignatura({
       ref={dialogo}
       aria-labelledby="editor-titulo"
       onCancel={(e) => {
+        // React también avisa aquí del Esc de una ventana abierta encima.
+        if (e.target !== e.currentTarget) return;
         e.preventDefault(); // Esc: se cierra cambiando la dirección.
         cerrar();
       }}
@@ -153,6 +164,7 @@ export function EditorAsignatura({
           key={valor}
           semestreId={semestreId}
           original={original}
+          publicar={publicar}
           alTerminar={cerrar}
         />
       )}
@@ -163,10 +175,12 @@ export function EditorAsignatura({
 function Formulario({
   semestreId,
   original,
+  publicar,
   alTerminar,
 }: {
   semestreId: string;
   original: AsignaturaEditable | undefined;
+  publicar: DatosPublicar;
   alTerminar: () => void;
 }) {
   const t = useTranslations("Editor");
@@ -188,6 +202,9 @@ function Formulario({
   // La estructura se cambió en otro sitio mientras se editaba aquí: lo
   // escrito se queda en el editor hasta que se elija (issue #10).
   const [enConflicto, setEnConflicto] = useState<Guardable | null>(null);
+  // «Publicar» guarda antes: se publica justo lo que se ve en el editor.
+  const [alGuardar, setAlGuardar] = useState<"cerrar" | "publicar">("cerrar");
+  const [publicando, setPublicando] = useState<Publicable | null>(null);
   const router = useRouter();
   // Eliminar: la confirmación sale en el pie, en lugar de los botones.
   const [eliminando, setEliminando] = useState(false);
@@ -237,7 +254,8 @@ function Formulario({
     return t(`errores.${codigo}`);
   };
 
-  const guardar = () => {
+  const guardar = (despues: typeof alGuardar) => {
+    setAlGuardar(despues);
     const r = aAsignatura(borrador, escalaDeAntes, original?.asignatura);
     if (!r.ok) {
       setErrores(r.errores);
@@ -263,12 +281,16 @@ function Formulario({
       return;
     }
     setErrores({});
-    enviar(r, false);
+    enviar(r, despues);
   };
 
   // El servidor pide confirmar un cambio de escala si hay notas: él sabe
   // cuáles hay de verdad (el editor puede tener una copia vieja).
-  const enviar = (r: Guardable, confirmarEscala: boolean, forzar = false) => {
+  const enviar = (
+    r: Guardable,
+    despues: typeof alGuardar,
+    { confirmarEscala = false, forzar = false } = {},
+  ) => {
     empezar(async () => {
       const resultado = await guardarAsignatura({
         semestreId,
@@ -289,8 +311,16 @@ function Formulario({
         }),
         forzar,
       });
-      if (resultado.ok) alTerminar();
-      else if (resultado.confirmarEscala)
+      if (resultado.ok) {
+        if (despues === "cerrar") alTerminar();
+        else
+          setPublicando({
+            asignaturaId: resultado.id,
+            nombre: r.nombre,
+            codigo: r.codigo,
+            completa: calcularAsignatura(r.asignatura).valida,
+          });
+      } else if (resultado.confirmarEscala)
         setConfirmando({ r, de: resultado.confirmarEscala.de });
       else if (resultado.conflicto) setEnConflicto(r);
       else setErrores({ general: "guardar" });
@@ -379,414 +409,438 @@ function Formulario({
   const hayErrores = Object.keys(errores).length > 0;
 
   return (
-    <form
-      noValidate
-      className="flex min-h-0 flex-1 flex-col"
-      onSubmit={(e) => {
-        e.preventDefault();
-        guardar();
-      }}
-    >
-      <header className="flex items-center justify-between gap-3 border-b border-linea px-4 py-3 sm:px-6">
-        <h2 id="editor-titulo" className="text-lg font-bold">
-          {original ? t("tituloEditar") : t("tituloNueva")}
-        </h2>
-        <button
-          type="button"
-          onClick={alTerminar}
-          aria-label={t("cerrar")}
-          className="flex size-11 items-center justify-center rounded-control text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover hover:text-texto"
-        >
-          <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
-            <path
-              d="m4 4 8 8M12 4l-8 8"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      </header>
-
-      <PestanasFormas
-        formas={formas}
-        activa={activa}
-        alActivar={setFormaActiva}
-        alAnadir={() => {
-          const { borrador: nuevo, id } = anadirForma(
-            borrador,
-            activa?.id,
-            {
-              primera: t("formas.continua"),
-              nueva: (n) => t("formas.nueva", { n }),
-            },
-            nuevoId,
-          );
-          setBorrador(nuevo);
-          setFormaActiva(id);
+    <>
+      <form
+        noValidate
+        className="flex min-h-0 flex-1 flex-col"
+        onSubmit={(e) => {
+          e.preventDefault();
+          guardar("cerrar");
         }}
-        errores={errores}
-      />
-
-      <div
-        ref={cuerpo}
-        role="tabpanel"
-        id={ID_PANEL}
-        aria-labelledby={idPestana(activa?.id)}
-        className="flex-1 overflow-y-auto px-4 pt-5 pb-8 sm:px-6"
       >
-        {formas && activa && (
-          <CabeceraForma
-            formas={formas}
-            forma={activa}
-            filas={borrador.componentes}
-            errores={errores}
-            mensaje={mensaje}
-            alCambiarModo={(modo) => setBorrador((b) => cambiarModo(b, modo))}
-            alCambiarNombre={(nombre) => {
-              setBorrador((b) => cambiarForma(b, activa.id, { nombre }));
-              limpiar(`forma.${activa.id}.nombre`);
-            }}
-            alAnadirCondicion={() => {
-              const id = nuevoId();
-              setBorrador((b) => anadirCondicion(b, activa.id, () => id));
-            }}
-            alCambiarCondicion={(id, campos) => {
-              setBorrador((b) => cambiarCondicion(b, id, campos));
-              limpiar(`condicion.${id}.nota`);
-            }}
-            alQuitarCondicion={(id) => {
-              setBorrador((b) => quitarCondicion(b, id));
-              limpiar(`condicion.${id}.nota`);
-            }}
-          />
-        )}
-        <div className={unir("flex flex-col gap-4", formas && "mt-6")}>
-          <Campo
-            id="editor-nombre"
-            etiqueta={t("nombre")}
-            value={borrador.nombre}
-            onChange={(e) => {
-              setBorrador((b) => ({ ...b, nombre: e.target.value }));
-              limpiar("nombre");
-            }}
-            error={mensaje(errores.nombre)}
-            autoComplete="off"
-            maxLength={120}
-          />
-          <Campo
-            id="editor-codigo"
-            etiqueta={t("codigo")}
-            ayuda={t("codigoAyuda")}
-            value={borrador.codigo}
-            onChange={(e) => {
-              setBorrador((b) => ({ ...b, codigo: e.target.value }));
-              limpiar("codigo");
-            }}
-            error={mensaje(errores.codigo)}
-            autoComplete="off"
-            maxLength={20}
-            className="sm:max-w-xs"
-          />
-          <Campo
-            id="editor-ects"
-            etiqueta={t("ects")}
-            value={borrador.ajustes.ects}
-            onChange={(e) => {
-              setBorrador((b) => cambiarAjuste(b, "ects", e.target.value));
-              limpiar("ects");
-            }}
-            error={mensaje(errores.ects)}
-            inputMode="decimal"
-            autoComplete="off"
-            className="max-w-32"
-          />
-        </div>
-
-        <h3 className="mt-8 text-md font-bold">{t("evaluacion")}</h3>
-        <p className="mt-1 text-sm text-texto-suave">
-          {formas ? t("evaluacionAyudaFormas") : t("evaluacionAyuda")}
-        </p>
-
-        <div className="mt-4 flex flex-col gap-3">
-          {borrador.componentes.map((c, i) =>
-            c.hijos ? (
-              <div
-                key={c.id}
-                className="flex flex-col gap-3 border-l-2 border-linea pl-3"
-              >
-                {fila(c, t("bloque", { n: i + 1 }), false, null)}
-                <div className="flex flex-col gap-3 pl-3">
-                  {c.hijos.map((h, j) =>
-                    fila(
-                      h,
-                      t("elementoDe", { n: j + 1, bloque: i + 1 }),
-                      true,
-                      c.id,
-                    ),
-                  )}
-                  {aviso(c.id, c.nombre.trim() || t("bloque", { n: i + 1 }))}
-                </div>
-                {errores[`${c.id}.hijos`] && (
-                  <p className="text-sm text-alerta">
-                    {mensaje(errores[`${c.id}.hijos`])}
-                  </p>
-                )}
-                <div className="ml-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <Boton
-                    variante="anadir"
-                    onClick={() => {
-                      setBorrador((b) => anadirElemento(b, c.id, nuevoId));
-                      limpiar(`${c.id}.hijos`);
-                    }}
-                  >
-                    {c.nombre.trim()
-                      ? t("anadirElementoA", { bloque: c.nombre.trim() })
-                      : t("anadirElementoABloque")}
-                  </Boton>
-                  {c.hijos.length > 1 &&
-                    botonRepartir(
-                      c.id,
-                      t("repartirEn", {
-                        nivel: c.nombre.trim() || t("bloque", { n: i + 1 }),
-                      }),
-                    )}
-                </div>
-              </div>
-            ) : (
-              fila(c, t("elemento", { n: i + 1 }), false, null)
-            ),
-          )}
-        </div>
-        <div className="mt-3">{aviso(null, t("laAsignatura"))}</div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <Boton
-            variante="anadir"
-            onClick={() => setBorrador((b) => anadirElemento(b, null, nuevoId))}
+        <header className="flex items-center justify-between gap-3 border-b border-linea px-4 py-3 sm:px-6">
+          <h2 id="editor-titulo" className="text-lg font-bold">
+            {original ? t("tituloEditar") : t("tituloNueva")}
+          </h2>
+          <button
+            type="button"
+            onClick={alTerminar}
+            aria-label={t("cerrar")}
+            className="flex size-11 items-center justify-center rounded-control text-texto-suave transition-colors duration-(--duracion-rapida) ease-salida hover:bg-hover hover:text-texto"
           >
-            {t("anadirElemento")}
-          </Boton>
-          <Boton
-            variante="anadir"
-            onClick={() => setBorrador((b) => anadirBloque(b, nuevoId))}
-          >
-            {t("anadirBloque")}
-          </Boton>
-          {borrador.componentes.length > 1 &&
-            botonRepartir(null, t("repartirEn", { nivel: t("laAsignatura") }))}
-        </div>
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
+              <path
+                d="m4 4 8 8M12 4l-8 8"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </header>
 
-        <button
-          type="button"
-          aria-expanded={avanzadas}
-          onClick={() => setAvanzadas((a) => !a)}
-          className="mt-6 inline-flex min-h-11 items-center gap-2 text-md font-semibold text-enlace underline-offset-4 hover:underline"
+        <PestanasFormas
+          formas={formas}
+          activa={activa}
+          alActivar={setFormaActiva}
+          alAnadir={() => {
+            const { borrador: nuevo, id } = anadirForma(
+              borrador,
+              activa?.id,
+              {
+                primera: t("formas.continua"),
+                nueva: (n) => t("formas.nueva", { n }),
+              },
+              nuevoId,
+            );
+            setBorrador(nuevo);
+            setFormaActiva(id);
+          }}
+          errores={errores}
+        />
+
+        <div
+          ref={cuerpo}
+          role="tabpanel"
+          id={ID_PANEL}
+          aria-labelledby={idPestana(activa?.id)}
+          className="flex-1 overflow-y-auto px-4 pt-5 pb-8 sm:px-6"
         >
-          {avanzadas ? t("ocultarAvanzadas") : t("mostrarAvanzadas")}
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-            className={unir(
-              "size-4 transition-transform duration-(--duracion-media) ease-salida",
-              avanzadas && "rotate-180",
-            )}
-          >
-            <path
-              d="m4 6 4 4 4-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-        {avanzadas && (
-          <>
-            <p className="mt-1 text-sm text-texto-suave">
-              {t("avanzadasAyuda")}
-            </p>
-            <AjustesAvanzados
-              ajustes={borrador.ajustes}
-              escala={escala}
-              errores={errores}
-              mensaje={mensaje}
-              alCambiarEscala={(clave) => {
-                setBorrador((b) => cambiarEscala(b, clave));
-                limpiar(
-                  "objetivo",
-                  "tope",
-                  "escala.min",
-                  "escala.max",
-                  "escala.aprobado",
-                  "escala.decimales",
-                );
-              }}
-              alCambiarCampoEscala={(campo, texto) => {
-                setBorrador((b) => cambiarCampoEscala(b, campo, texto));
-                limpiar(`escala.${campo}`);
-              }}
-              alCambiarAjuste={(campo, texto) => {
-                setBorrador((b) => cambiarAjuste(b, campo, texto));
-                limpiar(campo);
-              }}
-            />
-            <EditorBonus
-              bonus={borrador.bonus}
+          {formas && activa && (
+            <CabeceraForma
+              formas={formas}
+              forma={activa}
               filas={borrador.componentes}
               errores={errores}
               mensaje={mensaje}
-              alAnadir={() => setBorrador((b) => anadirBonus(b, nuevoId))}
-              alQuitar={() => setBorrador(quitarBonus)}
-              alCambiar={(campos) => {
-                setBorrador((b) => cambiarBonus(b, campos));
-                limpiar(
-                  ...Object.keys(campos).map((campo) => `bonus.${campo}`),
-                );
+              alCambiarModo={(modo) => setBorrador((b) => cambiarModo(b, modo))}
+              alCambiarNombre={(nombre) => {
+                setBorrador((b) => cambiarForma(b, activa.id, { nombre }));
+                limpiar(`forma.${activa.id}.nombre`);
               }}
-              alAnadirCondicion={() =>
-                setBorrador((b) => anadirCondicionBonus(b, nuevoId))
-              }
+              alAnadirCondicion={() => {
+                const id = nuevoId();
+                setBorrador((b) => anadirCondicion(b, activa.id, () => id));
+              }}
               alCambiarCondicion={(id, campos) => {
-                setBorrador((b) => cambiarCondicionBonus(b, id, campos));
-                limpiar(`bonus.condicion.${id}`);
+                setBorrador((b) => cambiarCondicion(b, id, campos));
+                limpiar(`condicion.${id}.nota`);
               }}
-              alQuitarCondicion={(id) =>
-                setBorrador((b) => quitarCondicionBonus(b, id))
-              }
+              alQuitarCondicion={(id) => {
+                setBorrador((b) => quitarCondicion(b, id));
+                limpiar(`condicion.${id}.nota`);
+              }}
             />
-          </>
-        )}
-        {formas && activa && (
-          <AccionesForma
-            primera={activa === formas.lista[0]}
-            ultima={activa === formas.lista.at(-1)}
-            alMover={(delta) =>
-              setBorrador((b) => moverForma(b, activa.id, delta))
-            }
-            alQuitar={() => {
-              setBorrador((b) => quitarForma(b, activa.id));
-              setFormaActiva(undefined);
+          )}
+          <div className={unir("flex flex-col gap-4", formas && "mt-6")}>
+            <Campo
+              id="editor-nombre"
+              etiqueta={t("nombre")}
+              value={borrador.nombre}
+              onChange={(e) => {
+                setBorrador((b) => ({ ...b, nombre: e.target.value }));
+                limpiar("nombre");
+              }}
+              error={mensaje(errores.nombre)}
+              autoComplete="off"
+              maxLength={120}
+            />
+            <Campo
+              id="editor-codigo"
+              etiqueta={t("codigo")}
+              ayuda={t("codigoAyuda")}
+              value={borrador.codigo}
+              onChange={(e) => {
+                setBorrador((b) => ({ ...b, codigo: e.target.value }));
+                limpiar("codigo");
+              }}
+              error={mensaje(errores.codigo)}
+              autoComplete="off"
+              maxLength={20}
+              className="sm:max-w-xs"
+            />
+            <Campo
+              id="editor-ects"
+              etiqueta={t("ects")}
+              value={borrador.ajustes.ects}
+              onChange={(e) => {
+                setBorrador((b) => cambiarAjuste(b, "ects", e.target.value));
+                limpiar("ects");
+              }}
+              error={mensaje(errores.ects)}
+              inputMode="decimal"
+              autoComplete="off"
+              className="max-w-32"
+            />
+          </div>
+
+          <h3 className="mt-8 text-md font-bold">{t("evaluacion")}</h3>
+          <p className="mt-1 text-sm text-texto-suave">
+            {formas ? t("evaluacionAyudaFormas") : t("evaluacionAyuda")}
+          </p>
+
+          <div className="mt-4 flex flex-col gap-3">
+            {borrador.componentes.map((c, i) =>
+              c.hijos ? (
+                <div
+                  key={c.id}
+                  className="flex flex-col gap-3 border-l-2 border-linea pl-3"
+                >
+                  {fila(c, t("bloque", { n: i + 1 }), false, null)}
+                  <div className="flex flex-col gap-3 pl-3">
+                    {c.hijos.map((h, j) =>
+                      fila(
+                        h,
+                        t("elementoDe", { n: j + 1, bloque: i + 1 }),
+                        true,
+                        c.id,
+                      ),
+                    )}
+                    {aviso(c.id, c.nombre.trim() || t("bloque", { n: i + 1 }))}
+                  </div>
+                  {errores[`${c.id}.hijos`] && (
+                    <p className="text-sm text-alerta">
+                      {mensaje(errores[`${c.id}.hijos`])}
+                    </p>
+                  )}
+                  <div className="ml-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <Boton
+                      variante="anadir"
+                      onClick={() => {
+                        setBorrador((b) => anadirElemento(b, c.id, nuevoId));
+                        limpiar(`${c.id}.hijos`);
+                      }}
+                    >
+                      {c.nombre.trim()
+                        ? t("anadirElementoA", { bloque: c.nombre.trim() })
+                        : t("anadirElementoABloque")}
+                    </Boton>
+                    {c.hijos.length > 1 &&
+                      botonRepartir(
+                        c.id,
+                        t("repartirEn", {
+                          nivel: c.nombre.trim() || t("bloque", { n: i + 1 }),
+                        }),
+                      )}
+                  </div>
+                </div>
+              ) : (
+                fila(c, t("elemento", { n: i + 1 }), false, null)
+              ),
+            )}
+          </div>
+          <div className="mt-3">{aviso(null, t("laAsignatura"))}</div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <Boton
+              variante="anadir"
+              onClick={() =>
+                setBorrador((b) => anadirElemento(b, null, nuevoId))
+              }
+            >
+              {t("anadirElemento")}
+            </Boton>
+            <Boton
+              variante="anadir"
+              onClick={() => setBorrador((b) => anadirBloque(b, nuevoId))}
+            >
+              {t("anadirBloque")}
+            </Boton>
+            {borrador.componentes.length > 1 &&
+              botonRepartir(
+                null,
+                t("repartirEn", { nivel: t("laAsignatura") }),
+              )}
+          </div>
+
+          <button
+            type="button"
+            aria-expanded={avanzadas}
+            onClick={() => setAvanzadas((a) => !a)}
+            className="mt-6 inline-flex min-h-11 items-center gap-2 text-md font-semibold text-enlace underline-offset-4 hover:underline"
+          >
+            {avanzadas ? t("ocultarAvanzadas") : t("mostrarAvanzadas")}
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              className={unir(
+                "size-4 transition-transform duration-(--duracion-media) ease-salida",
+                avanzadas && "rotate-180",
+              )}
+            >
+              <path
+                d="m4 6 4 4 4-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+          {avanzadas && (
+            <>
+              <p className="mt-1 text-sm text-texto-suave">
+                {t("avanzadasAyuda")}
+              </p>
+              <AjustesAvanzados
+                ajustes={borrador.ajustes}
+                escala={escala}
+                errores={errores}
+                mensaje={mensaje}
+                alCambiarEscala={(clave) => {
+                  setBorrador((b) => cambiarEscala(b, clave));
+                  limpiar(
+                    "objetivo",
+                    "tope",
+                    "escala.min",
+                    "escala.max",
+                    "escala.aprobado",
+                    "escala.decimales",
+                  );
+                }}
+                alCambiarCampoEscala={(campo, texto) => {
+                  setBorrador((b) => cambiarCampoEscala(b, campo, texto));
+                  limpiar(`escala.${campo}`);
+                }}
+                alCambiarAjuste={(campo, texto) => {
+                  setBorrador((b) => cambiarAjuste(b, campo, texto));
+                  limpiar(campo);
+                }}
+              />
+              <EditorBonus
+                bonus={borrador.bonus}
+                filas={borrador.componentes}
+                errores={errores}
+                mensaje={mensaje}
+                alAnadir={() => setBorrador((b) => anadirBonus(b, nuevoId))}
+                alQuitar={() => setBorrador(quitarBonus)}
+                alCambiar={(campos) => {
+                  setBorrador((b) => cambiarBonus(b, campos));
+                  limpiar(
+                    ...Object.keys(campos).map((campo) => `bonus.${campo}`),
+                  );
+                }}
+                alAnadirCondicion={() =>
+                  setBorrador((b) => anadirCondicionBonus(b, nuevoId))
+                }
+                alCambiarCondicion={(id, campos) => {
+                  setBorrador((b) => cambiarCondicionBonus(b, id, campos));
+                  limpiar(`bonus.condicion.${id}`);
+                }}
+                alQuitarCondicion={(id) =>
+                  setBorrador((b) => quitarCondicionBonus(b, id))
+                }
+              />
+            </>
+          )}
+          {formas && activa && (
+            <AccionesForma
+              primera={activa === formas.lista[0]}
+              ultima={activa === formas.lista.at(-1)}
+              alMover={(delta) =>
+                setBorrador((b) => moverForma(b, activa.id, delta))
+              }
+              alQuitar={() => {
+                setBorrador((b) => quitarForma(b, activa.id));
+                setFormaActiva(undefined);
+              }}
+            />
+          )}
+        </div>
+
+        {confirmando && (
+          <ConfirmarEscala
+            abierta
+            de={confirmando.de}
+            a={confirmando.r.asignatura.escala}
+            alConfirmar={() => {
+              setConfirmando(null);
+              enviar(confirmando.r, alGuardar, { confirmarEscala: true });
             }}
+            alCancelar={() => setConfirmando(null)}
           />
         )}
-      </div>
-
-      {confirmando && (
-        <ConfirmarEscala
-          abierta
-          de={confirmando.de}
-          a={confirmando.r.asignatura.escala}
-          alConfirmar={() => {
-            setConfirmando(null);
-            enviar(confirmando.r, true);
-          }}
-          alCancelar={() => setConfirmando(null)}
-        />
-      )}
-      <footer className="flex flex-col gap-3 border-t border-linea px-4 py-3 sm:px-6">
-        {hayErrores && (
-          <p role="alert" className="text-md text-alerta">
-            {errores.general
-              ? t(`errores.${errores.general}`)
-              : errores.componentes
-                ? t("errores.sinComponentes")
-                : t("errores.resumen")}
-          </p>
-        )}
-        {enConflicto ? (
-          <div role="alert" className="flex flex-col gap-3">
-            <p className="text-md">
-              <strong>{t("conflicto.titulo")}</strong>{" "}
-              <span className="text-texto-suave">{t("conflicto.texto")}</span>
+        <footer className="flex flex-col gap-3 border-t border-linea px-4 py-3 sm:px-6">
+          {hayErrores && (
+            <p role="alert" className="text-md text-alerta">
+              {errores.general
+                ? t(`errores.${errores.general}`)
+                : errores.componentes
+                  ? t("errores.sinComponentes")
+                  : t("errores.resumen")}
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Boton
-                disabled={guardando}
-                onClick={() => {
-                  const r = enConflicto;
-                  setEnConflicto(null);
-                  enviar(r, false, true);
-                }}
-              >
-                {t("conflicto.guardarMia")}
-              </Boton>
-              <Boton
-                variante="secundario"
-                onClick={() => {
-                  alTerminar();
-                  router.refresh();
-                }}
-              >
-                {t("conflicto.verGuardada")}
-              </Boton>
-            </div>
-          </div>
-        ) : eliminando && original ? (
-          <div className="flex flex-col gap-3">
-            <p className="text-md">
-              <strong>
-                {t("confirmarEliminar", { nombre: original.nombre })}
-              </strong>{" "}
-              <span className="text-texto-suave">
-                {t("confirmarEliminarTexto")}
-              </span>
-            </p>
-            {falloAlBorrar && (
-              <p role="alert" className="text-md text-alerta">
-                {t("errores.borrar")}
+          )}
+          {enConflicto ? (
+            <div role="alert" className="flex flex-col gap-3">
+              <p className="text-md">
+                <strong>{t("conflicto.titulo")}</strong>{" "}
+                <span className="text-texto-suave">{t("conflicto.texto")}</span>
               </p>
-            )}
-            <div className="flex gap-3">
-              <Boton
-                variante="peligro"
-                disabled={borrando}
-                onClick={() =>
-                  empezarBorrado(async () => {
-                    const { ok } = await borrarAsignatura(
-                      semestreId,
-                      original.id,
-                    );
-                    if (ok) alTerminar();
-                    else setFalloAlBorrar(true);
-                  })
-                }
-              >
-                {borrando ? t("eliminando") : t("eliminar")}
+              <div className="flex flex-wrap gap-3">
+                <Boton
+                  disabled={guardando}
+                  onClick={() => {
+                    const r = enConflicto;
+                    setEnConflicto(null);
+                    enviar(r, alGuardar, { forzar: true });
+                  }}
+                >
+                  {t("conflicto.guardarMia")}
+                </Boton>
+                <Boton
+                  variante="secundario"
+                  onClick={() => {
+                    alTerminar();
+                    router.refresh();
+                  }}
+                >
+                  {t("conflicto.verGuardada")}
+                </Boton>
+              </div>
+            </div>
+          ) : eliminando && original ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-md">
+                <strong>
+                  {t("confirmarEliminar", { nombre: original.nombre })}
+                </strong>{" "}
+                <span className="text-texto-suave">
+                  {t("confirmarEliminarTexto")}
+                </span>
+              </p>
+              {falloAlBorrar && (
+                <p role="alert" className="text-md text-alerta">
+                  {t("errores.borrar")}
+                </p>
+              )}
+              <div className="flex gap-3">
+                <Boton
+                  variante="peligro"
+                  disabled={borrando}
+                  onClick={() =>
+                    empezarBorrado(async () => {
+                      const { ok } = await borrarAsignatura(
+                        semestreId,
+                        original.id,
+                      );
+                      if (ok) alTerminar();
+                      else setFalloAlBorrar(true);
+                    })
+                  }
+                >
+                  {borrando ? t("eliminando") : t("eliminar")}
+                </Boton>
+                <Boton
+                  variante="secundario"
+                  onClick={() => {
+                    setEliminando(false);
+                    setFalloAlBorrar(false);
+                  }}
+                >
+                  {t("cancelar")}
+                </Boton>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              <Boton type="submit" disabled={guardando}>
+                {guardando ? t("guardando") : t("guardar")}
               </Boton>
-              <Boton
-                variante="secundario"
-                onClick={() => {
-                  setEliminando(false);
-                  setFalloAlBorrar(false);
-                }}
-              >
+              {original && (
+                <Boton
+                  variante="publicar"
+                  disabled={guardando}
+                  onClick={() => guardar("publicar")}
+                >
+                  {t("publicar")}
+                </Boton>
+              )}
+              <Boton variante="secundario" onClick={alTerminar}>
                 {t("cancelar")}
               </Boton>
+              {original && (
+                <button
+                  type="button"
+                  onClick={() => setEliminando(true)}
+                  className="ml-auto inline-flex min-h-11 items-center text-md font-semibold text-alerta underline-offset-4 hover:underline"
+                >
+                  {t("eliminarAsignatura")}
+                </button>
+              )}
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <Boton type="submit" disabled={guardando}>
-              {guardando ? t("guardando") : t("guardar")}
-            </Boton>
-            <Boton variante="secundario" onClick={alTerminar}>
-              {t("cancelar")}
-            </Boton>
-            {original && (
-              <button
-                type="button"
-                onClick={() => setEliminando(true)}
-                className="ml-auto inline-flex min-h-11 items-center text-md font-semibold text-alerta underline-offset-4 hover:underline"
-              >
-                {t("eliminarAsignatura")}
-              </button>
-            )}
-          </div>
-        )}
-      </footer>
-    </form>
+          )}
+        </footer>
+      </form>
+      {/* Fuera del formulario: dentro tiene los suyos. */}
+      {publicando && (
+        <VentanaPublicar
+          asignatura={publicando}
+          datos={publicar}
+          alCerrar={() => setPublicando(null)}
+        />
+      )}
+    </>
   );
 }
 

@@ -13,6 +13,7 @@ export {
   esquemaAsignatura,
   esquemaCarrera,
   esquemaComponente,
+  esquemaCurso,
   esquemaEscala,
   esquemaOpcionesEvaluacion,
   esquemaSemestre,
@@ -64,3 +65,4 @@ export { firmaEstructura, sinAprobar, vaciarNotas } from "./repetir";
 export { posicionEntre, reordenar } from "./posicion";
 export { aliasValido, FORMATO_ALIAS, sugerirAlias } from "./alias";
 export { esquemaEntradaCatalogo, type EntradaCatalogo } from "./catalogo";
+export { paraPublicar } from "./publicar";

@@ -240,7 +240,8 @@
       "texto": "Se guardó otra versión mientras la editabas. Lo que has escrito sigue aquí.",
       "guardarMia": "Guardar la mía",
       "verGuardada": "Ver la guardada"
-    }
+    },
+    "publicar": "Publicar"
   },
   "Carrera": {
     "titulo": "Mi carrera",
@@ -416,5 +417,52 @@
       "limite": "Has llegado al límite de un día. Sigue mañana.",
       "guardar": "No se ha podido guardar. Inténtalo de nuevo."
     }
+  },
+  "Publicar": {
+    "elegir": "¿Qué asignatura publicas?",
+    "titulo": "Publicar plantilla",
+    "que": "Se publican los pesos, los mínimos y la escala, con tu alias ({alias}). Tus notas no.",
+    "curso": "Curso académico",
+    "cursoAyuda": "Opcional. Por ejemplo, 2026-27.",
+    "publicar": "Publicar",
+    "publicando": "Publicando…",
+    "otra": "Cambiar asignatura",
+    "cancelar": "Cancelar",
+    "cerrar": "Cerrar",
+    "hecho": "Ya está publicada.",
+    "ver": "Ver la plantilla",
+    "sinCuenta": "Para publicar necesitas una cuenta.",
+    "sinAlias": "Para publicar necesitas un alias.",
+    "entrar": "Entrar",
+    "elegirAlias": "Elegir alias",
+    "errores": {
+      "curso": "Escribe como mucho 20 caracteres.",
+      "pesos": "Los pesos no llegan al 100 %. Complétalos antes de publicar.",
+      "limite": "Has llegado al límite de un día. Sigue mañana.",
+      "existe": "Ya publicaste esta asignatura para este curso.",
+      "guardar": "No se ha podido publicar. Inténtalo de nuevo."
+    }
+  },
+  "Plantilla": {
+    "descripcion": "Cómo se evalúa {asignatura} en {grado}, {universidad}: pesos, notas mínimas y escala.",
+    "por": "Por {alias}",
+    "autorEliminado": "Autor eliminado",
+    "version": "Versión {version}",
+    "evaluacion": "Evaluación",
+    "escala": "Escala",
+    "escalaTexto": "De {min} a {max}. Se aprueba con un {aprobado}.",
+    "minimo": "mín. {minimo}",
+    "bonus": "bonus +{porcentaje} %",
+    "bonusSi": "si {condiciones}",
+    "condicion": "{elemento} ≥ {nota}",
+    "formaSi": "{forma}, si {condiciones}",
+    "tope": "Si no llegas a un mínimo, la nota final no pasa de {tope}.",
+    "ects": "{ects} ECTS",
+    "modos": {
+      "mejor": "Cuenta la forma que dé más nota.",
+      "elegida": "Cada estudiante elige una forma.",
+      "en_orden": "Cuenta la primera forma que se cumpla."
+    },
+    "notaFinal": "nota final"
   }
 }

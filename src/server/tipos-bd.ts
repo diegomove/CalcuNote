@@ -214,6 +214,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      plantillas: {
+        Row: {
+          asignatura_catalogo_id: string;
+          autor: string | null;
+          creado_en: string;
+          curso_academico: string | null;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          asignatura_catalogo_id: string;
+          autor?: string | null;
+          creado_en?: string;
+          curso_academico?: string | null;
+          id?: string;
+        };
+        Update: {
+          asignatura_catalogo_id?: string;
+          autor?: string | null;
+          creado_en?: string;
+          curso_academico?: string | null;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "plantillas_asignatura_catalogo_id_fkey";
+            columns: ["asignatura_catalogo_id"];
+            isOneToOne: false;
+            referencedRelation: "asignaturas_catalogo";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       semestres: {
         Row: {
           carrera_id: string;
@@ -306,6 +339,36 @@ export type Database = {
         };
         Relationships: [];
       };
+      versiones_plantilla: {
+        Row: {
+          creado_en: string;
+          estructura: NonNullable<Json>;
+          numero: number;
+          plantilla_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          creado_en?: string;
+          estructura: NonNullable<Json>;
+          numero: number;
+          plantilla_id: string;
+        };
+        Update: {
+          creado_en?: string;
+          estructura?: NonNullable<Json>;
+          numero?: number;
+          plantilla_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "versiones_plantilla_plantilla_id_fkey";
+            columns: ["plantilla_id"];
+            isOneToOne: false;
+            referencedRelation: "plantillas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -352,7 +415,31 @@ export type Database = {
         }[];
       };
       normalizar_texto: { Args: { texto: string }; Returns: string };
+      obtener_plantilla: {
+        Args: { p_id: string };
+        Returns: {
+          alias: string;
+          asignatura: string;
+          codigo: string;
+          curso_academico: string;
+          estructura: Json;
+          grado: string;
+          grado_id: string;
+          id: string;
+          publicada_en: string;
+          universidad: string;
+          version: number;
+        }[];
+      };
       palabras_busqueda: { Args: { texto: string }; Returns: string[] };
+      publicar_plantilla: {
+        Args: {
+          p_asignatura_catalogo: string;
+          p_curso: string;
+          p_estructura: Json;
+        };
+        Returns: string;
+      };
       puede_crear_en_catalogo: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;

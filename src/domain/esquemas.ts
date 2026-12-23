@@ -293,17 +293,22 @@ export type Componente = z.infer<typeof esquemaComponente>;
 export type Asignatura = z.infer<typeof esquemaAsignatura>;
 
 /**
+ * Un curso académico, opcional. Un campo de formulario vacío llega como "":
+ * se trata como si no estuviera.
+ */
+export const esquemaCurso = z
+  .string()
+  .transform((curso) => curso.trim().replace(/\s+/g, " ") || undefined)
+  .pipe(z.string().max(20).transform(normalizarCurso).optional())
+  .optional();
+
+/**
  * Datos de un semestre que escribe el usuario. La tabla `semestres` repite
  * estas reglas como segunda barrera (ADR-0004).
  */
 export const esquemaSemestre = z.object({
   nombre: z.string().trim().min(1).max(80),
-  // Un campo de formulario vacío llega como "": se trata como si no estuviera.
-  cursoAcademico: z
-    .string()
-    .transform((curso) => curso.trim().replace(/\s+/g, " ") || undefined)
-    .pipe(z.string().max(20).transform(normalizarCurso).optional())
-    .optional(),
+  cursoAcademico: esquemaCurso,
 });
 
 /**

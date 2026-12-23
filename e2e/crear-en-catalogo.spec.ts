@@ -1,27 +1,9 @@
-import { execFileSync } from "node:child_process";
-
 import { expect, test, type Page } from "@playwright/test";
+
+import { conCuentaReal, sql } from "./ayudas";
 
 // Añadir al catálogo (issue #17). Lo que se crea lleva «Zz» y un número único,
 // y se borra al acabar: el catálogo local lo ve quien desarrolla.
-
-/** SQL en la base local (la del contenedor de Supabase: igual en la CI). */
-function sql(consulta: string): string {
-  return execFileSync(
-    "docker",
-    [
-      "exec",
-      "supabase_db_CalcuNote",
-      "psql",
-      "-U",
-      "postgres",
-      "-At",
-      "-c",
-      consulta,
-    ],
-    { encoding: "utf8" },
-  ).trim();
-}
 
 let n = "";
 test.beforeEach(() => {
@@ -31,20 +13,6 @@ test.afterEach(() => {
   // Los grados y las asignaturas se van en cascada.
   sql(`delete from public.universidades where nombre = 'Zzcentro ${n}'`);
 });
-
-/** Una cuenta real, como tras entrar con Google (ver cuenta.spec.ts). */
-async function conCuentaReal(page: Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Nuevo semestre" }).click();
-  await page.getByLabel("Nombre").fill(`Zz ${n}`);
-  await page.getByRole("button", { name: "Crear semestre" }).click();
-  await expect(page.getByRole("dialog")).toBeHidden();
-  sql(`with u as (update auth.users set is_anonymous = false,
-         email = 'e2e-' || id || '@ejemplo.test'
-         where id = (select usuario_id from public.semestres where nombre = 'Zz ${n}')
-         returning id)
-       insert into public.perfiles (usuario_id, alias) select id, 'zz${n}' from u`);
-}
 
 async function abrirVentana(page: Page) {
   await page.goto("/catalogo");
@@ -66,7 +34,7 @@ test("sin cuenta real se invita a entrar", async ({ page }) => {
 test("se añade una universidad, su grado y sus asignaturas, sin verificar", async ({
   page,
 }) => {
-  await conCuentaReal(page);
+  await conCuentaReal(page, n);
   const ventana = await abrirVentana(page);
 
   // Lo buscado pasa al formulario.
@@ -124,7 +92,7 @@ test("se añade una universidad, su grado y sus asignaturas, sin verificar", asy
 });
 
 test("sugiere la universidad oficial si se escribe mal", async ({ page }) => {
-  await conCuentaReal(page);
+  await conCuentaReal(page, n);
   const ventana = await abrirVentana(page);
   await ventana.getByRole("button", { name: "Añadir universidad" }).click();
   await ventana.getByLabel("Nombre").fill("Univ. Politecnica Madrid");
