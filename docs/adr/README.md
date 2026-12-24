@@ -40,3 +40,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0026](0026-versiones-y-retirar-plantillas.md)                    | Versiones nuevas y retirar plantillas                             | Aceptado                   |
 | [0027](0027-reportar-y-moderar.md)                                | Reportar plantillas y moderar                                     | Aceptado                   |
 | [0028](0028-propuestas-de-cambio.md)                              | Propuestas de cambio a plantillas de otros                        | Aceptado                   |
+| [0029](0029-errores-en-sentry.md)                                 | Qué se envía a Sentry y qué no                                    | Aceptado                   |

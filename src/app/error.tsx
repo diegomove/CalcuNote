@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
 import { Boton } from "@/components/ui";
+import { avisarError } from "@/observabilidad/navegador";
 
 /**
  * Se muestra si una página falla en el servidor (por ejemplo, Supabase no
@@ -19,8 +20,8 @@ export default function ErrorDePagina({
   const t = useTranslations("Error");
 
   useEffect(() => {
-    // Hasta que llegue Sentry (issue #4), al menos queda en la consola.
     console.error(error);
+    avisarError(error);
   }, [error]);
 
   return (
