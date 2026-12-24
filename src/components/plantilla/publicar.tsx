@@ -16,6 +16,11 @@ import {
   type ResultadoPublicar,
 } from "@/server/plantillas/acciones";
 import type { MiPlantilla } from "@/server/plantillas/consultas";
+import {
+  proponerCambios,
+  type ResultadoProponer,
+} from "@/server/propuestas/acciones";
+import type { Proponible } from "@/server/propuestas/consultas";
 
 /** Quién publica y de qué curso es el semestre. */
 export type DatosPublicar = {
@@ -24,6 +29,8 @@ export type DatosPublicar = {
   curso: string;
   /** Las que ya ha publicado: de ellas se pueden sacar versiones (issue #20). */
   plantillas: MiPlantilla[];
+  /** Las copias de plantillas de otros: se les pueden proponer cambios (issue #67). */
+  proponibles: Proponible[];
 };
 
 /** Una plantilla propia de la que publicar la versión siguiente. */
@@ -74,6 +81,7 @@ export function VentanaPublicar({
   alCerrar: () => void;
 }) {
   const t = useTranslations("Publicar");
+  const tp = useTranslations("Propuestas");
   const { conCuenta, alias } = datos;
   // Las que salieron de esta asignatura, tal como estaban al abrir.
   const [suyas] = useState(() =>
@@ -88,23 +96,50 @@ export function VentanaPublicar({
   const [otra, setOtra] = useState(suyas.length === 0);
   const [elegida, setElegida] = useState<AsignaturaElegida>();
   const listo = conCuenta && alias !== null && asignatura.completa;
+  // Una copia de la plantilla de otra persona: antes que publicar otra, se
+  // ofrece proponerle los cambios.
+  const [autor] = useState(
+    () =>
+      suyas.length === 0 &&
+      datos.proponibles.find((c) => c.asignaturaId === asignatura.asignaturaId)
+        ?.alias,
+  );
+  const [camino, setCamino] = useState<"proponer" | "publicar">();
+  const proponer = listo && autor && camino !== "publicar";
 
   return (
     <PanelHoja
       abierto
       alCerrar={alCerrar}
       titulo={
-        !listo || elegida
-          ? t("titulo")
-          : actualizar
-            ? t("tituloVersion")
-            : otra
-              ? t("elegir")
-              : t("elegirSuya")
+        proponer
+          ? tp(camino ? "proponer" : "elegirCamino")
+          : !listo || elegida
+            ? t("titulo")
+            : actualizar
+              ? t("tituloVersion")
+              : otra
+                ? t("elegir")
+                : t("elegirSuya")
       }
     >
       {!listo ? (
         <Falta conCuenta={conCuenta} alias={alias} alCerrar={alCerrar} />
+      ) : proponer && camino ? (
+        <Proponer
+          asignaturaId={asignatura.asignaturaId}
+          autor={autor}
+          alCerrar={alCerrar}
+        />
+      ) : proponer ? (
+        <div className="flex flex-col gap-3">
+          <Boton variante="publicar" onClick={() => setCamino("proponer")}>
+            {tp("proponerA", { alias: autor })}
+          </Boton>
+          <Boton variante="secundario" onClick={() => setCamino("publicar")}>
+            {tp("publicarMia")}
+          </Boton>
+        </div>
       ) : actualizar ? (
         <ConfirmarVersion
           asignaturaId={asignatura.asignaturaId}
@@ -170,6 +205,81 @@ export function VentanaPublicar({
         />
       )}
     </PanelHoja>
+  );
+}
+
+/** Proponer los cambios de una copia al autor de su plantilla (issue #67). */
+function Proponer({
+  asignaturaId,
+  autor,
+  alCerrar,
+}: {
+  asignaturaId: string;
+  autor: string;
+  alCerrar: () => void;
+}) {
+  const t = useTranslations("Propuestas");
+  const [mensaje, setMensaje] = useState("");
+  const [resultado, setResultado] = useState<ResultadoProponer>();
+  const [enviando, empezar] = useTransition();
+
+  if (resultado?.ok)
+    return (
+      <div className="flex flex-col gap-3">
+        <p role="status" className="text-md">
+          {t("enviada", { alias: autor })}
+        </p>
+        <Link
+          href={`/propuestas/${resultado.id}`}
+          className="inline-flex min-h-11 items-center self-start text-md font-semibold text-enlace underline-offset-4 hover:underline"
+        >
+          {t("ver")}
+        </Link>
+        <Acciones>
+          <Boton variante="secundario" onClick={alCerrar}>
+            {t("cerrar")}
+          </Boton>
+        </Acciones>
+      </div>
+    );
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        empezar(async () =>
+          setResultado(
+            await proponerCambios({ asignaturaId, mensaje }).catch(
+              (): ResultadoProponer => ({ ok: false, error: "guardar" }),
+            ),
+          ),
+        );
+      }}
+    >
+      <p className="text-md">{t("que", { alias: autor })}</p>
+      <Campo
+        id="propuesta-mensaje"
+        etiqueta={t("mensaje")}
+        ayuda={t("mensajeAyuda")}
+        value={mensaje}
+        onChange={(e) => setMensaje(e.target.value)}
+        maxLength={300}
+        autoComplete="off"
+      />
+      {resultado && (
+        <p role="alert" className="text-md text-alerta">
+          {t(`errores.${resultado.error}`)}
+        </p>
+      )}
+      <Acciones>
+        <Boton variante="secundario" onClick={alCerrar}>
+          {t("cancelar")}
+        </Boton>
+        <Boton type="submit" variante="publicar" disabled={enviando}>
+          {enviando ? t("enviando") : t("proponer")}
+        </Boton>
+      </Acciones>
+    </form>
   );
 }
 

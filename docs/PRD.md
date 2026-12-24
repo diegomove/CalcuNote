@@ -93,6 +93,7 @@ Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) y [ADR-0013](./adr/0013-aclaraci
   - Las plantillas tienen **versiones inmutables** (v1, v2…). El autor puede publicar versiones nuevas.
 - **Búsqueda** por nombre **o código** de la asignatura, ordenada por número de usos (copias) y, a igual número, por curso más reciente. Como el código no es único, cada resultado muestra también su grado y universidad.
 - **Publicar** una asignatura propia crea una plantilla, o una versión nueva si es tuya. **Nunca se publican notas.**
+- **Propuestas de cambio**: quien tiene una copia de la plantilla de otra persona le propone sus cambios; el autor los compara y los acepta (se publica la versión siguiente) o los rechaza (ADR-0028).
 - **Moderación mínima**: botón "Reportar" (spam, ofensivo, datos erróneos) y **despublicar** (las copias existentes no se ven afectadas).
 
 ### 4.7 Interfaz y experiencia
@@ -114,7 +115,7 @@ Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) y [ADR-0013](./adr/0013-aclaraci
 
 ## 5. Fuera del MVP (fase 2 y posteriores)
 
-- **Propuestas de cambio** a plantillas (al estilo de una PR): diff de árboles, bandeja del autor, aceptar o rechazar, resolución de conflictos y la solución al problema del autor que abandona la app.
+- **Propuestas de cambio:** hechas en su forma básica (ADR-0028). Quedan para después mezclar cambios automáticamente, los avisos por email y qué hacer con las plantillas de un autor que abandona la app.
 - Aviso de "hay una versión más reciente de la plantilla de origen".
 - Modo sin conexión.
 - Escalas invertidas y de letras.

@@ -88,7 +88,7 @@ export type MiPlantilla = {
   moderada: boolean;
   /**
    * Desde dónde se actualiza: la asignatura de la que salió o, si ya no
-   * está, una copia suya. Null si no hay ninguna.
+   * está, una copia de su última versión. Null si no hay ninguna.
    */
   origen: { asignaturaId: string; semestreId: string } | null;
 };
@@ -107,7 +107,7 @@ export async function listarMisPlantillas(): Promise<MiPlantilla[]> {
        asignaturas_catalogo (nombre, grados (nombre, universidades (nombre))),
        versiones_plantilla (numero),
        origen:asignaturas!plantillas_asignatura_id_fkey (id, semestre_id),
-       copias:asignaturas!asignaturas_plantilla_origen_fkey (id, semestre_id)`,
+       copias:asignaturas!asignaturas_plantilla_origen_fkey (id, semestre_id, version_origen)`,
     )
     .order("creado_en", { ascending: false })
     .order("creado_en", { referencedTable: "copias", ascending: false });
@@ -115,14 +115,18 @@ export async function listarMisPlantillas(): Promise<MiPlantilla[]> {
     throw new Error(`No se pudieron leer tus plantillas: ${error.message}`);
 
   return data.map((p) => {
-    const origen = p.origen ?? p.copias[0];
+    const version = Math.max(...p.versiones_plantilla.map((v) => v.numero));
+    // Una copia de una versión anterior no vale: actualizar desde ella
+    // desharía lo que cambió después (issue #67).
+    const origen =
+      p.origen ?? p.copias.find((c) => c.version_origen === version);
     return {
       id: p.id,
       asignatura: p.asignaturas_catalogo.nombre,
       grado: p.asignaturas_catalogo.grados.nombre,
       universidad: p.asignaturas_catalogo.grados.universidades.nombre,
       curso: p.curso_academico,
-      version: Math.max(...p.versiones_plantilla.map((v) => v.numero)),
+      version,
       usos: p.usos,
       retirada: p.retirada_en !== null,
       moderada: p.moderada_en !== null,
