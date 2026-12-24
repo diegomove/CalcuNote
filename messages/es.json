@@ -650,5 +650,48 @@
       "ordenFormas": "Cambia el orden de las formas de evaluar"
     },
     "sinMinimo": "ninguna"
+  },
+  "Cookies": {
+    "titulo": "Cookies",
+    "volver": "Inicio",
+    "pregunta": "¿Nos dejas ver cómo se usa CalcuNote?",
+    "aviso": "Usamos cookies propias y de terceros (PostHog) para saber qué funciona y mejorarlo. Tus notas no se incluyen.",
+    "masInformacion": "Más información",
+    "aceptar": "Aceptar",
+    "rechazar": "Rechazar",
+    "error": "No se ha podido guardar. Inténtalo de nuevo.",
+    "hasAceptado": "Has aceptado que midamos el uso.",
+    "hasRechazado": "Has rechazado que midamos el uso.",
+    "analitica": {
+      "titulo": "Para saber cómo se usa",
+      "que": "Solo si aceptas. Apuntamos qué tipo de páginas se visitan y cuándo se crea un semestre o una asignatura, se pone una nota, o se copia o publica una plantilla. También lo que tardan en cargar, el navegador, el tipo de dispositivo, el país aproximado y la web desde la que llegas.",
+      "nunca": "Nunca enviamos tus notas, tu email, tu alias ni los nombres de tus semestres y asignaturas. Lo que haces se une a un identificador, no a tu nombre.",
+      "quien": "Lo guarda PostHog, un proveedor externo, en la Unión Europea. No lo usamos para publicidad.",
+      "cuanto": "Tu respuesta vale un año. Si cambias de opinión, puedes hacerlo aquí: dejamos de medir y borramos de tu navegador lo que se había guardado."
+    },
+    "necesarias": {
+      "titulo": "Necesarias",
+      "que": "Hacen falta para lo que pides a la app, así que no pedimos permiso. No sirven para medir nada.",
+      "sesion": {
+        "nombre": "Tu sesión",
+        "que": "Para que tus notas sigan ahí cuando vuelves. Hasta 400 días, o hasta que cierras sesión."
+      },
+      "respuesta": {
+        "nombre": "Tu respuesta sobre las cookies",
+        "que": "Para no preguntarte cada vez. Un año."
+      },
+      "carrera": {
+        "nombre": "La última carrera que has visto",
+        "que": "Para enseñártela primero. Un año."
+      },
+      "traspaso": {
+        "nombre": "Traspaso de notas",
+        "que": "Al entrar en tu cuenta, para poder traer lo que habías apuntado antes. Una hora."
+      },
+      "turnstile": {
+        "nombre": "Comprobación de seguridad",
+        "que": "Cloudflare comprueba que no eres un robot al crear tu primer semestre o al entrar con tu email."
+      }
+    }
   }
 }

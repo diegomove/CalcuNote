@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { medir } from "@/analitica/medir";
 import {
   Acciones,
   ComprobacionHumana,
@@ -204,6 +205,10 @@ function FormularioSemestre({
   // La carrera elegida decide qué se ofrece traer.
   const [carrera, setCarrera] = useState(carreraInicial);
   const traer = carrera ? paraTraer[carrera] : undefined;
+
+  useEffect(() => {
+    if (estado.creados > 0 && !id) medir({ nombre: "semestre_creado" });
+  }, [estado.creados, id]);
 
   // Guardado: se cierra el panel (la lista ya lo muestra).
   useEffect(() => {

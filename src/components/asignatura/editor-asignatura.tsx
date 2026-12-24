@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import { medir } from "@/analitica/medir";
 import {
   VentanaActualizada,
   VentanaPublicar,
@@ -128,6 +129,10 @@ export function EditorAsignatura({
   const valor = parametros.get(PARAMETRO);
   const original = asignaturas.find((a) => a.id === valor);
   const abierto = valor === "nueva" || original != null;
+  // Con «asignatura creada», dice cuántas se dejan a medias (issue #22).
+  useEffect(() => {
+    if (valor === "nueva") medir({ nombre: "editor_abierto" });
+  }, [valor]);
   // Se llega desde «Actualizar», en Mis plantillas (issue #20).
   const plantilla = publicar.plantillas.find(
     (p) =>
@@ -334,6 +339,8 @@ function Formulario({
         forzar,
       });
       if (resultado.ok) {
+        if (!original)
+          medir({ nombre: "asignatura_creada", datos: { origen: "cero" } });
         if (despues === "cerrar") alTerminar();
         else if (despues === "actualizar" && plantillaId)
           setActualizada(

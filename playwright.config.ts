@@ -1,6 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const enCI = !!process.env.CI;
+// Una clave de PostHog inventada, para probar el aviso de cookies: esos tests
+// interceptan lo que saldría. La heredan los tests y la app que se arranca.
+if (enCI) process.env.POSTHOG_KEY ??= "phc_prueba";
 // PORT permite lanzar los tests aunque el 3000 esté ocupado.
 const puerto = Number(process.env.PORT ?? 3000);
 
@@ -14,6 +17,22 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${puerto}`,
     trace: "on-first-retry",
+    // El aviso de cookies, ya respondido: solo cookies.spec.ts lo prueba.
+    storageState: {
+      cookies: [
+        {
+          name: "analitica",
+          value: "no",
+          domain: "localhost",
+          path: "/",
+          expires: -1,
+          httpOnly: true,
+          secure: false,
+          sameSite: "Lax",
+        },
+      ],
+      origins: [],
+    },
   },
   // Mobile first: cada test corre también en un móvil (Pixel 7: 412 px de ancho,
   // táctil). Usa Chromium, así que no hace falta instalar otro navegador.
