@@ -7,8 +7,11 @@ import { esquemaAsignatura } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
 
-/** Una plantilla con su última versión, o null si no existe. Es pública. */
-export const obtenerPlantilla = cache(async (id: string) => {
+/**
+ * Una plantilla con su última versión, o null si no existe. Si está retirada
+ * (issue #20) solo le llega a su autor, marcada.
+ */
+export const obtenerPlantillaOPropia = cache(async (id: string) => {
   if (!z.uuid().safeParse(id).success) return null;
   const supabase = await crearClienteSupabase();
   const { data, error } = await supabase
@@ -30,8 +33,15 @@ export const obtenerPlantilla = cache(async (id: string) => {
     grado: { id: data.grado_id, nombre: data.grado },
     universidad: data.universidad,
     estructura: estructura.data,
+    retirada: data.retirada,
   };
 });
+
+/** Una plantilla publicada: lo que ve cualquiera, también su autor. */
+export async function obtenerPlantilla(id: string) {
+  const plantilla = await obtenerPlantillaOPropia(id);
+  return plantilla?.retirada ? null : plantilla;
+}
 
 export type Plantilla = NonNullable<
   Awaited<ReturnType<typeof obtenerPlantilla>>
@@ -62,4 +72,60 @@ export async function buscarPlantillas(
     ...p,
     curso: curso_academico as string | null,
   }));
+}
+
+/** Una plantilla del usuario, para gestionarla (issue #20). */
+export type MiPlantilla = {
+  id: string;
+  asignatura: string;
+  grado: string;
+  universidad: string;
+  curso: string | null;
+  version: number;
+  usos: number;
+  retirada: boolean;
+  /**
+   * Desde dónde se actualiza: la asignatura de la que salió o, si ya no
+   * está, una copia suya. Null si no hay ninguna.
+   */
+  origen: { asignaturaId: string; semestreId: string } | null;
+};
+
+/** Las plantillas del usuario, las últimas primero. Sin sesión, ninguna. */
+export async function listarMisPlantillas(): Promise<MiPlantilla[]> {
+  const supabase = await crearClienteSupabase();
+  const { data: sesion } = await supabase.auth.getClaims();
+  if (!sesion?.claims) return [];
+
+  // RLS: de cada tabla solo llega lo suyo (también las copias).
+  const { data, error } = await supabase
+    .from("plantillas")
+    .select(
+      `id, curso_academico, usos, retirada_en,
+       asignaturas_catalogo (nombre, grados (nombre, universidades (nombre))),
+       versiones_plantilla (numero),
+       origen:asignaturas!plantillas_asignatura_id_fkey (id, semestre_id),
+       copias:asignaturas!asignaturas_plantilla_origen_fkey (id, semestre_id)`,
+    )
+    .order("creado_en", { ascending: false })
+    .order("creado_en", { referencedTable: "copias", ascending: false });
+  if (error)
+    throw new Error(`No se pudieron leer tus plantillas: ${error.message}`);
+
+  return data.map((p) => {
+    const origen = p.origen ?? p.copias[0];
+    return {
+      id: p.id,
+      asignatura: p.asignaturas_catalogo.nombre,
+      grado: p.asignaturas_catalogo.grados.nombre,
+      universidad: p.asignaturas_catalogo.grados.universidades.nombre,
+      curso: p.curso_academico,
+      version: Math.max(...p.versiones_plantilla.map((v) => v.numero)),
+      usos: p.usos,
+      retirada: p.retirada_en !== null,
+      origen: origen
+        ? { asignaturaId: origen.id, semestreId: origen.semestre_id }
+        : null,
+    };
+  });
 }

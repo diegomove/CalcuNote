@@ -16,6 +16,8 @@ import type { Json, TablesInsert } from "../tipos-bd";
 export type EstadoCrearSemestre = {
   /** Cambia con cada semestre guardado: el formulario lo usa para cerrarse. */
   creados: number;
+  /** El semestre recién creado, para seguir trabajando con él. */
+  id?: string;
   /** Claves de mensaje (namespace Semestres.errores), no textos. */
   errores?: {
     nombre?: "nombre";
@@ -74,7 +76,7 @@ export async function crearSemestre(
 
   revalidatePath("/");
   revalidatePath("/carrera");
-  return { creados: previo.creados + 1 };
+  return { creados: previo.creados + 1, id: creado.id };
 }
 
 /**

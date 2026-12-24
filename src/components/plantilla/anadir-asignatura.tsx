@@ -186,7 +186,7 @@ function Buscador({
               setFalloAlAnadir(false);
               empezar(async () => {
                 const { ok } = await copiarPlantilla(vista, semestreId).catch(
-                  () => ({ ok: false }),
+                  () => ({ ok: false }) as const,
                 );
                 if (ok) alCerrar();
                 else setFalloAlAnadir(true);

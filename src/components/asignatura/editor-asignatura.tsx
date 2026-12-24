@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
+  VentanaActualizada,
   VentanaPublicar,
   type DatosPublicar,
   type Publicable,
@@ -21,6 +22,10 @@ import {
   borrarAsignatura,
   guardarAsignatura,
 } from "@/server/asignaturas/acciones";
+import {
+  publicarVersion,
+  type ResultadoPublicar,
+} from "@/server/plantillas/acciones";
 
 import {
   aAsignatura,
@@ -123,6 +128,12 @@ export function EditorAsignatura({
   const valor = parametros.get(PARAMETRO);
   const original = asignaturas.find((a) => a.id === valor);
   const abierto = valor === "nueva" || original != null;
+  // Se llega desde «Actualizar», en Mis plantillas (issue #20).
+  const plantilla = publicar.plantillas.find(
+    (p) =>
+      p.id === parametros.get("plantilla") &&
+      p.origen?.asignaturaId === original?.id,
+  );
 
   useEffect(() => {
     const d = dialogo.current;
@@ -132,7 +143,9 @@ export function EditorAsignatura({
   }, [abierto]);
 
   const cerrar = () => {
-    if (abiertoDesdeLaApp) {
+    if (plantilla) {
+      router.replace("/cuenta"); // De donde se venía.
+    } else if (abiertoDesdeLaApp) {
       abiertoDesdeLaApp = false;
       router.back();
     } else {
@@ -165,6 +178,7 @@ export function EditorAsignatura({
           semestreId={semestreId}
           original={original}
           publicar={publicar}
+          plantillaId={plantilla?.id}
           alTerminar={cerrar}
         />
       )}
@@ -176,11 +190,14 @@ function Formulario({
   semestreId,
   original,
   publicar,
+  plantillaId,
   alTerminar,
 }: {
   semestreId: string;
   original: AsignaturaEditable | undefined;
   publicar: DatosPublicar;
+  /** Actualizando esta plantilla: guardar es publicar su versión siguiente. */
+  plantillaId: string | undefined;
   alTerminar: () => void;
 }) {
   const t = useTranslations("Editor");
@@ -203,8 +220,13 @@ function Formulario({
   // escrito se queda en el editor hasta que se elija (issue #10).
   const [enConflicto, setEnConflicto] = useState<Guardable | null>(null);
   // «Publicar» guarda antes: se publica justo lo que se ve en el editor.
-  const [alGuardar, setAlGuardar] = useState<"cerrar" | "publicar">("cerrar");
+  const [alGuardar, setAlGuardar] = useState<
+    "cerrar" | "publicar" | "actualizar"
+  >("cerrar");
   const [publicando, setPublicando] = useState<Publicable | null>(null);
+  const [actualizada, setActualizada] = useState<ResultadoPublicar | null>(
+    null,
+  );
   const router = useRouter();
   // Eliminar: la confirmación sale en el pie, en lugar de los botones.
   const [eliminando, setEliminando] = useState(false);
@@ -313,6 +335,12 @@ function Formulario({
       });
       if (resultado.ok) {
         if (despues === "cerrar") alTerminar();
+        else if (despues === "actualizar" && plantillaId)
+          setActualizada(
+            await publicarVersion(plantillaId, resultado.id).catch(
+              () => ({ ok: false, error: "guardar" }) as const,
+            ),
+          );
         else
           setPublicando({
             asignaturaId: resultado.id,
@@ -415,12 +443,16 @@ function Formulario({
         className="flex min-h-0 flex-1 flex-col"
         onSubmit={(e) => {
           e.preventDefault();
-          guardar("cerrar");
+          guardar(plantillaId ? "actualizar" : "cerrar");
         }}
       >
         <header className="flex items-center justify-between gap-3 border-b border-linea px-4 py-3 sm:px-6">
           <h2 id="editor-titulo" className="text-lg font-bold">
-            {original ? t("tituloEditar") : t("tituloNueva")}
+            {plantillaId
+              ? t("tituloActualizar")
+              : original
+                ? t("tituloEditar")
+                : t("tituloNueva")}
           </h2>
           <button
             type="button"
@@ -804,10 +836,16 @@ function Formulario({
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
-              <Boton type="submit" disabled={guardando}>
-                {guardando ? t("guardando") : t("guardar")}
-              </Boton>
-              {original && (
+              {plantillaId ? (
+                <Boton type="submit" variante="publicar" disabled={guardando}>
+                  {guardando ? t("actualizando") : t("actualizar")}
+                </Boton>
+              ) : (
+                <Boton type="submit" disabled={guardando}>
+                  {guardando ? t("guardando") : t("guardar")}
+                </Boton>
+              )}
+              {original && !plantillaId && (
                 <Boton
                   variante="publicar"
                   disabled={guardando}
@@ -819,7 +857,7 @@ function Formulario({
               <Boton variante="secundario" onClick={alTerminar}>
                 {t("cancelar")}
               </Boton>
-              {original && (
+              {original && !plantillaId && (
                 <button
                   type="button"
                   onClick={() => setEliminando(true)}
@@ -833,6 +871,15 @@ function Formulario({
         </footer>
       </form>
       {/* Fuera del formulario: dentro tiene los suyos. */}
+      {actualizada && (
+        <VentanaActualizada
+          resultado={actualizada}
+          // Si ha fallado, se sigue en el editor.
+          alCerrar={() =>
+            actualizada.ok ? alTerminar() : setActualizada(null)
+          }
+        />
+      )}
       {publicando && (
         <VentanaPublicar
           asignatura={publicando}

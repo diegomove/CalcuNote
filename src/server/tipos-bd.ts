@@ -230,27 +230,33 @@ export type Database = {
       plantillas: {
         Row: {
           asignatura_catalogo_id: string;
+          asignatura_id: string | null;
           autor: string | null;
           creado_en: string;
           curso_academico: string | null;
           id: string;
+          retirada_en: string | null;
           usos: number;
         };
         ComputedFields: never;
         Insert: {
           asignatura_catalogo_id: string;
+          asignatura_id?: string | null;
           autor?: string | null;
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
+          retirada_en?: string | null;
           usos?: number;
         };
         Update: {
           asignatura_catalogo_id?: string;
+          asignatura_id?: string | null;
           autor?: string | null;
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
+          retirada_en?: string | null;
           usos?: number;
         };
         Relationships: [
@@ -259,6 +265,13 @@ export type Database = {
             columns: ["asignatura_catalogo_id"];
             isOneToOne: false;
             referencedRelation: "asignaturas_catalogo";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "plantillas_asignatura_id_fkey";
+            columns: ["asignatura_id"];
+            isOneToOne: false;
+            referencedRelation: "asignaturas";
             referencedColumns: ["id"];
           },
         ];
@@ -431,6 +444,10 @@ export type Database = {
           verificada: boolean;
         }[];
       };
+      comprobar_que_publica: {
+        Args: { p_asignatura: string };
+        Returns: undefined;
+      };
       copiar_plantilla: {
         Args: { p_plantilla: string; p_semestre: string; p_version: number };
         Returns: string;
@@ -460,6 +477,7 @@ export type Database = {
           grado_id: string;
           id: string;
           publicada_en: string;
+          retirada: boolean;
           universidad: string;
           version: number;
         }[];
@@ -467,11 +485,20 @@ export type Database = {
       palabras_busqueda: { Args: { texto: string }; Returns: string[] };
       publicar_plantilla: {
         Args: {
+          p_asignatura?: string;
           p_asignatura_catalogo: string;
           p_curso: string;
           p_estructura: Json;
         };
         Returns: string;
+      };
+      publicar_version: {
+        Args: {
+          p_asignatura?: string;
+          p_estructura: Json;
+          p_plantilla: string;
+        };
+        Returns: number;
       };
       puede_crear_en_catalogo: {
         Args: Record<PropertyKey, never>;

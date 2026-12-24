@@ -106,6 +106,9 @@
   "Editor": {
     "tituloNueva": "Nueva asignatura",
     "tituloEditar": "Editar asignatura",
+    "tituloActualizar": "Actualizar plantilla",
+    "actualizar": "Actualizar",
+    "actualizando": "Actualizando…",
     "cerrar": "Cerrar",
     "nombre": "Nombre de la asignatura",
     "codigo": "Código",
@@ -438,9 +441,18 @@
       "curso": "Escribe como mucho 20 caracteres.",
       "pesos": "Los pesos no llegan al 100 %. Complétalos antes de publicar.",
       "limite": "Has llegado al límite de un día. Sigue mañana.",
-      "existe": "Ya publicaste esta asignatura para este curso.",
-      "guardar": "No se ha podido publicar. Inténtalo de nuevo."
-    }
+      "guardar": "No se ha podido publicar. Inténtalo de nuevo.",
+      "igual": "No hay cambios desde la última versión."
+    },
+    "tituloActualizada": "Plantilla actualizada",
+    "tituloSinActualizar": "No se ha actualizado",
+    "tituloVersion": "Publicar versión nueva",
+    "elegirSuya": "¿Qué plantilla actualizas?",
+    "version": "Versión {version}",
+    "queVersion": "Se publicará la versión {version}, sin tus notas. Las copias que ya hay no cambian.",
+    "publicarVersion": "Publicar versión {version}",
+    "publicarOtra": "Publicar otra plantilla",
+    "hechoVersion": "Ya está publicada la versión {version}."
   },
   "Plantilla": {
     "descripcion": "Cómo se evalúa {asignatura} en {grado}, {universidad}: pesos, notas mínimas y escala.",
@@ -480,5 +492,23 @@
     "error": "No se ha podido cargar.",
     "reintentar": "Reintentar",
     "errorAnadir": "No se ha podido añadir. Inténtalo de nuevo."
+  },
+  "MisPlantillas": {
+    "titulo": "Mis plantillas",
+    "retirada": "retirada",
+    "actualizar": "Actualizar",
+    "retirar": "Retirar",
+    "publicar": "Volver a publicar",
+    "actualizarDe": "Actualizar {asignatura}",
+    "retirarDe": "Retirar {asignatura}",
+    "publicarDe": "Volver a publicar {asignatura}",
+    "errorRetirar": "No se ha podido cambiar. Inténtalo de nuevo.",
+    "sinAsignatura": "Ya no tienes la asignatura de la que salió. Se añadirá una copia a un semestre para que la cambies y la publiques.",
+    "semestre": "Semestre",
+    "nombreSemestre": "Nombre del semestre",
+    "anadir": "Añadir y editar",
+    "anadiendo": "Añadiendo…",
+    "cancelar": "Cancelar",
+    "error": "No se ha podido añadir. Inténtalo de nuevo."
   }
 }
