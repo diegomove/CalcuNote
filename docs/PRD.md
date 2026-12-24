@@ -106,11 +106,11 @@ Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) y [ADR-0013](./adr/0013-aclaraci
 ### 4.8 Observabilidad y privacidad
 
 - **Sentry** para errores (cliente y servidor), sin datos personales.
-- **PostHog (UE)** para la analítica de producto: eventos, embudos, retención y grabaciones de sesión con **enmascaramiento estricto de las notas**.
+- **PostHog (UE)** para la analítica de producto: eventos, embudos y retención, sin notas ni nombres (ADR-0030). Las grabaciones de sesión quedan para después del lanzamiento (#70).
 - **Banner de consentimiento** conforme a la AEPD:
   - nada de analítica antes de aceptar;
   - "Rechazar" al mismo nivel que "Aceptar";
-  - consentimiento por categorías y revocable.
+  - una sola finalidad, y revocable desde el pie de página.
 - Todos los datos alojados en la **UE**.
 
 ## 5. Fuera del MVP (fase 2 y posteriores)

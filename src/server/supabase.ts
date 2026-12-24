@@ -35,6 +35,13 @@ export async function crearClienteSupabase() {
   });
 }
 
+/** El id de la cuenta, también si es anónima. Null sin sesión. */
+export async function idDeUsuario(): Promise<string | null> {
+  const supabase = await crearClienteSupabase();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims.sub ?? null;
+}
+
 /** Si hay sesión (sin preguntar al servidor de autenticación: basta el token). */
 export async function haySesion(): Promise<boolean> {
   const supabase = await crearClienteSupabase();

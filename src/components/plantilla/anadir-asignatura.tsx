@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 
+import { medir } from "@/analitica/medir";
 import { useAbrirEditor } from "@/components/asignatura/editor-asignatura";
 import { ListaCatalogo } from "@/components/catalogo/lista";
 import { Boton, Campo, PanelHoja } from "@/components/ui";
@@ -188,8 +189,13 @@ function Buscador({
                 const { ok } = await copiarPlantilla(vista, semestreId).catch(
                   () => ({ ok: false }) as const,
                 );
-                if (ok) alCerrar();
-                else setFalloAlAnadir(true);
+                if (!ok) return setFalloAlAnadir(true);
+                medir({ nombre: "plantilla_copiada" });
+                medir({
+                  nombre: "asignatura_creada",
+                  datos: { origen: "plantilla" },
+                });
+                alCerrar();
               });
             }}
           >

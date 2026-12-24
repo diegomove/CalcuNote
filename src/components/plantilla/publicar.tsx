@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
+import { medir } from "@/analitica/medir";
 import { ListaCatalogo } from "@/components/catalogo/lista";
 import {
   Catalogo,
@@ -529,6 +530,7 @@ function Confirmar({
             catalogoId: elegida.id,
             curso,
           }).catch((): ResultadoPublicar => ({ ok: false, error: "guardar" }));
+          if (r.ok) medir({ nombre: "plantilla_publicada" });
           if (!r.ok && r.error === "existe") alExistir(r.id, r.version, curso);
           else setResultado(r);
         });

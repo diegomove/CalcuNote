@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { medir } from "@/analitica/medir";
 import {
   Acciones,
   Boton,
@@ -190,14 +191,17 @@ function ElegirSemestre({
       const creado = await crearSemestre({ creados: 0 }, formulario);
       if (!creado.id) return setErrores(creado.errores ?? {});
       destino = creado.id;
+      medir({ nombre: "semestre_creado" });
     }
     const copia = await copiarPlantilla(plantillaId, destino).catch(
       () => ({ ok: false }) as const,
     );
-    if (copia.ok)
+    if (copia.ok) {
+      medir({ nombre: "plantilla_copiada" });
       return router.push(
         `/semestres/${destino}?editar=${copia.id}&plantilla=${plantillaId}`,
       );
+    }
     // Un semestre vacío que nadie ha pedido no se queda.
     if (nuevo) await borrarSemestre(destino);
     setErrores({ general: "guardar" });

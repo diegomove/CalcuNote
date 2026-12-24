@@ -4,11 +4,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Analitica } from "@/components/cookies/analitica";
+import { AvisoCookies } from "@/components/cookies/aviso";
 import { EnlaceCuenta } from "@/components/cuenta/enlace-cuenta";
 import { ProveedorComprobacion } from "@/components/ui";
+import { leerConsentimiento } from "@/server/cookies/consultas";
 import { leerEntorno } from "@/server/entorno";
 import { esModerador } from "@/server/moderacion/consultas";
-import { haySesion } from "@/server/supabase";
+import { haySesion, idDeUsuario } from "@/server/supabase";
 
 import "./globals.css";
 
@@ -41,9 +44,13 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // petición: sin esperarla, Next intentaría pintarlo al compilar, cuando las
   // variables de entorno pueden no estar.
   await connection();
-  const { TURNSTILE_SITE_KEY } = leerEntorno();
+  const { TURNSTILE_SITE_KEY, POSTHOG_KEY } = leerEntorno();
   const conSesion = TURNSTILE_SITE_KEY ? await haySesion() : true;
-  const [modera, t] = await Promise.all([esModerador(), getTranslations()]);
+  const [modera, t, consentimiento] = await Promise.all([
+    esModerador(),
+    getTranslations(),
+    leerConsentimiento(),
+  ]);
 
   return (
     <html
@@ -56,6 +63,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             clave={TURNSTILE_SITE_KEY ?? null}
             conSesion={conSesion}
           >
+            {/* Lo primero, para que esté en marcha antes de lo que mide. */}
+            {POSTHOG_KEY && consentimiento === "si" && (
+              <Analitica clave={POSTHOG_KEY} usuarioId={await idDeUsuario()} />
+            )}
             {/* Arriba, en todas las páginas: la cuenta y, a quien modera, el
                 panel. Se mete en el margen de la página, que ahí está vacío. */}
             <nav
@@ -73,6 +84,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <EnlaceCuenta />
             </nav>
             {children}
+            <footer className="mx-auto mt-auto flex w-full max-w-2xl px-4 pb-4 sm:px-8">
+              <Link
+                href="/cookies"
+                className="inline-flex min-h-11 items-center text-sm text-texto-suave underline-offset-4 hover:underline"
+              >
+                {t("Cookies.titulo")}
+              </Link>
+            </footer>
+            {POSTHOG_KEY && consentimiento === null && <AvisoCookies />}
           </ProveedorComprobacion>
         </NextIntlClientProvider>
       </body>

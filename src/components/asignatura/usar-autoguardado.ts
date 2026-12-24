@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { medir } from "@/analitica/medir";
 import {
   cambiosDelPanel,
   conValores,
@@ -38,6 +39,7 @@ export function useAutoguardado(
   const actual = useRef(inicial);
   const pendiente = useRef<Asignatura | null>(null);
   const enviando = useRef(false);
+  const notaMedida = useRef(false);
   const temporizador = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Las notas en conflicto no se envían hasta que se elija.
   const enConflicto = useRef(new Set<string>());
@@ -73,6 +75,15 @@ export function useAutoguardado(
           REINTENTO_MS,
         );
         return;
+      }
+
+      // Que se ha puesto una nota, no cuál; una vez por asignatura y visita.
+      if (
+        !notaMedida.current &&
+        Object.values(cambios).some((c) => typeof c.a === "number")
+      ) {
+        notaMedida.current = true;
+        medir({ nombre: "nota_introducida" });
       }
 
       base.current = r.asignatura;
