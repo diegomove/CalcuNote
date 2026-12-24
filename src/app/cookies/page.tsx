@@ -23,16 +23,21 @@ export default async function PaginaCookies() {
     <main className="mx-auto w-full max-w-2xl px-4 pt-6 pb-8 sm:px-8 sm:pt-10">
       <Volver href="/" texto={t("volver")} />
       <h1 className="mt-2 text-xl font-bold tracking-tight">{t("titulo")}</h1>
+      {/* Sin respuesta, los botones están en el aviso, aquí mismo abajo. */}
+      <div className="mt-4 empty:hidden">
+        {!conAnalitica ? (
+          <p className="text-md font-semibold">{t("apagada")}</p>
+        ) : (
+          consentimiento && <CambiarCookies actual={consentimiento} />
+        )}
+      </div>
 
       <section className="mt-6">
         <h2 className="text-lg font-bold">{t("analitica.titulo")}</h2>
         <p className="mt-2 text-md">{t("analitica.que")}</p>
         <p className="mt-2 text-md">{t("analitica.nunca")}</p>
         <p className="mt-2 text-md">{t("analitica.quien")}</p>
-        <p className="mt-2 mb-4 text-md">{t("analitica.cuanto")}</p>
-        {conAnalitica && consentimiento && (
-          <CambiarCookies actual={consentimiento} />
-        )}
+        <p className="mt-2 text-md">{t("analitica.cuanto")}</p>
       </section>
 
       <section className="mt-10">

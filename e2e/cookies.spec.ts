@@ -119,6 +119,10 @@ test("aceptando se mide el uso sin notas ni nombres, y se puede retirar", async 
   await page.getByRole("link", { name: "Cookies", exact: true }).click();
   await expect(page.getByText("Has aceptado")).toBeVisible();
   expect((await guardado(page)).length).toBeGreaterThan(0);
+  await expect
+    .poll(() => capturas.map((c) => c.properties.pagina))
+    .toContain("/cookies");
+  const antes = capturas.length;
   const recarga = page.waitForEvent("load");
   await page.getByRole("button", { name: "Rechazar" }).click();
   await recarga;
@@ -127,7 +131,6 @@ test("aceptando se mide el uso sin notas ni nombres, y se puede retirar", async 
   // La velocidad se sabe al dejar cada página.
   const lentas = capturas.filter((c) => c.event === "velocidad");
   expect(lentas.map((c) => c.properties.medida)).toContain("LCP");
-  const antes = capturas.length;
   await page.goto("/");
   await page.waitForTimeout(4000);
   expect(capturas.length).toBe(antes);

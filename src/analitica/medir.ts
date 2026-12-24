@@ -32,6 +32,13 @@ export function identificar(usuarioId: string | null) {
   });
 }
 
+/** Al retirar el permiso: desde ya no sale nada, ni al cerrar la página. */
+export async function apagar() {
+  const p = await cliente;
+  cliente = undefined;
+  p?.opt_out_capturing();
+}
+
 /** Borra del navegador lo que PostHog haya guardado. */
 export function borrarLoGuardado() {
   for (const almacen of [localStorage, sessionStorage])

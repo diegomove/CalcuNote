@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Analitica } from "@/components/cookies/analitica";
+import { Analitica, SinAnalitica } from "@/components/cookies/analitica";
 import { AvisoCookies } from "@/components/cookies/aviso";
 import { EnlaceCuenta } from "@/components/cuenta/enlace-cuenta";
 import { ProveedorComprobacion } from "@/components/ui";
@@ -64,8 +64,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             conSesion={conSesion}
           >
             {/* Lo primero, para que esté en marcha antes de lo que mide. */}
-            {POSTHOG_KEY && consentimiento === "si" && (
+            {POSTHOG_KEY && consentimiento === "si" ? (
               <Analitica clave={POSTHOG_KEY} usuarioId={await idDeUsuario()} />
+            ) : (
+              <SinAnalitica />
             )}
             {/* Arriba, en todas las páginas: la cuenta y, a quien modera, el
                 panel. Se mete en el margen de la página, que ahí está vacío. */}
@@ -84,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <EnlaceCuenta />
             </nav>
             {children}
-            <footer className="mx-auto mt-auto flex w-full max-w-2xl px-4 pb-4 sm:px-8">
+            <footer className="mt-auto flex px-4 pb-4 sm:px-8">
               <Link
                 href="/cookies"
                 className="inline-flex min-h-11 items-center text-sm text-texto-suave underline-offset-4 hover:underline"
