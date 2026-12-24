@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
 
 import { ListaSemestres } from "@/components/semestres/lista-semestres";
 import { NuevoSemestre } from "@/components/semestres/formulario-semestre";
@@ -11,7 +10,6 @@ import {
   listarSemestres,
   sinAprobarPorCarrera,
 } from "@/server/semestres/consultas";
-import { aliasParaCabecera } from "@/server/cuenta/consultas";
 
 /**
  * Inicio: los semestres del usuario y el botón para crear otro. Con más de
@@ -21,15 +19,12 @@ import { aliasParaCabecera } from "@/server/cuenta/consultas";
  */
 export default async function Inicio() {
   const t = await getTranslations("Semestres");
-  const tc = await getTranslations("Cuenta");
-  const [semestres, carreras, consultada, paraTraer, cabecera] =
-    await Promise.all([
-      listarSemestres(),
-      listarCarreras(),
-      leerCarreraConsultada(),
-      sinAprobarPorCarrera(),
-      aliasParaCabecera(),
-    ]);
+  const [semestres, carreras, consultada, paraTraer] = await Promise.all([
+    listarSemestres(),
+    listarCarreras(),
+    leerCarreraConsultada(),
+    sinAprobarPorCarrera(),
+  ]);
   const actual = carreraActual(carreras, semestres, consultada);
   const ordenadas = actual
     ? [actual, ...carreras.filter((c) => c !== actual)]
@@ -45,20 +40,7 @@ export default async function Inicio() {
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pt-8 pb-16 sm:px-8 sm:pt-12">
-      <div className="flex items-start justify-between gap-4">
-        <h1 className="text-xl font-bold tracking-tight">{t("titulo")}</h1>
-        {/* La cuenta (issue #13): «Entrar», o el alias si ya la tiene. */}
-        <Link
-          href="/cuenta"
-          className="-mt-2.5 inline-flex min-h-11 max-w-[45%] items-center text-md text-enlace underline-offset-4 hover:underline"
-        >
-          <span className="truncate">
-            {cabecera.conCuenta
-              ? (cabecera.alias ?? tc("titulo"))
-              : tc("entrar")}
-          </span>
-        </Link>
-      </div>
+      <h1 className="text-xl font-bold tracking-tight">{t("titulo")}</h1>
 
       {varias ? (
         ordenadas.map((c) => {

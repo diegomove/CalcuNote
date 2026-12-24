@@ -66,3 +66,9 @@ export { posicionEntre, reordenar } from "./posicion";
 export { aliasValido, FORMATO_ALIAS, sugerirAlias } from "./alias";
 export { esquemaEntradaCatalogo, type EntradaCatalogo } from "./catalogo";
 export { paraPublicar } from "./publicar";
+export {
+  esquemaReporte,
+  MAXIMO_DETALLE,
+  MOTIVOS_REPORTE,
+  type MotivoReporte,
+} from "./reportes";

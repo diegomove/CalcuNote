@@ -84,6 +84,8 @@ export type MiPlantilla = {
   version: number;
   usos: number;
   retirada: boolean;
+  /** La retiró un moderador (issue #21): su autor no puede volver a publicarla. */
+  moderada: boolean;
   /**
    * Desde dónde se actualiza: la asignatura de la que salió o, si ya no
    * está, una copia suya. Null si no hay ninguna.
@@ -101,7 +103,7 @@ export async function listarMisPlantillas(): Promise<MiPlantilla[]> {
   const { data, error } = await supabase
     .from("plantillas")
     .select(
-      `id, curso_academico, usos, retirada_en,
+      `id, curso_academico, usos, retirada_en, moderada_en,
        asignaturas_catalogo (nombre, grados (nombre, universidades (nombre))),
        versiones_plantilla (numero),
        origen:asignaturas!plantillas_asignatura_id_fkey (id, semestre_id),
@@ -123,6 +125,7 @@ export async function listarMisPlantillas(): Promise<MiPlantilla[]> {
       version: Math.max(...p.versiones_plantilla.map((v) => v.numero)),
       usos: p.usos,
       retirada: p.retirada_en !== null,
+      moderada: p.moderada_en !== null,
       origen: origen
         ? { asignaturaId: origen.id, semestreId: origen.semestre_id }
         : null,

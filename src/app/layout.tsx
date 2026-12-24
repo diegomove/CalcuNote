@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { Chivo, Chivo_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { connection } from "next/server";
+import { EnlaceCuenta } from "@/components/cuenta/enlace-cuenta";
 import { ProveedorComprobacion } from "@/components/ui";
 import { leerEntorno } from "@/server/entorno";
+import { esModerador } from "@/server/moderacion/consultas";
 import { haySesion } from "@/server/supabase";
 
 import "./globals.css";
@@ -40,6 +43,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
   const { TURNSTILE_SITE_KEY } = leerEntorno();
   const conSesion = TURNSTILE_SITE_KEY ? await haySesion() : true;
+  const [modera, t] = await Promise.all([esModerador(), getTranslations()]);
 
   return (
     <html
@@ -52,6 +56,22 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             clave={TURNSTILE_SITE_KEY ?? null}
             conSesion={conSesion}
           >
+            {/* Arriba, en todas las páginas: la cuenta y, a quien modera, el
+                panel. Se mete en el margen de la página, que ahí está vacío. */}
+            <nav
+              aria-label={t("Cuenta.accesos")}
+              className="relative z-10 -mb-4 flex justify-end gap-5 px-4 sm:px-8"
+            >
+              {modera && (
+                <Link
+                  href="/moderacion"
+                  className="inline-flex min-h-11 items-center text-md font-semibold text-enlace underline-offset-4 hover:underline"
+                >
+                  {t("Moderacion.titulo")}
+                </Link>
+              )}
+              <EnlaceCuenta />
+            </nav>
             {children}
           </ProveedorComprobacion>
         </NextIntlClientProvider>

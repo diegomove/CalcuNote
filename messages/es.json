@@ -367,7 +367,8 @@
       "traer": "Traerlos",
       "descartar": "Descartarlos",
       "error": "No se ha podido. Inténtalo de nuevo."
-    }
+    },
+    "accesos": "Accesos"
   },
   "Catalogo": {
     "titulo": "Universidades y grados",
@@ -442,7 +443,8 @@
       "pesos": "Los pesos no llegan al 100 %. Complétalos antes de publicar.",
       "limite": "Has llegado al límite de un día. Sigue mañana.",
       "guardar": "No se ha podido publicar. Inténtalo de nuevo.",
-      "igual": "No hay cambios desde la última versión."
+      "igual": "No hay cambios desde la última versión.",
+      "moderada": "Un moderador ha retirado esta plantilla. No se puede actualizar."
     },
     "tituloActualizada": "Plantilla actualizada",
     "tituloSinActualizar": "No se ha actualizado",
@@ -509,6 +511,66 @@
     "anadir": "Añadir y editar",
     "anadiendo": "Añadiendo…",
     "cancelar": "Cancelar",
-    "error": "No se ha podido añadir. Inténtalo de nuevo."
+    "error": "No se ha podido añadir. Inténtalo de nuevo.",
+    "moderada": "retirada por moderación"
+  },
+  "Reportar": {
+    "abrir": "Reportar",
+    "titulo": "Reportar plantilla",
+    "motivo": "¿Qué le pasa?",
+    "motivos": {
+      "spam": "Es spam",
+      "ofensivo": "Es ofensiva",
+      "datos_erroneos": "Tiene datos erróneos"
+    },
+    "detalle": "Detalles",
+    "detalleAyuda": "Opcional. Por ejemplo, qué peso está mal.",
+    "enviar": "Reportar",
+    "enviando": "Enviando…",
+    "cancelar": "Cancelar",
+    "cerrar": "Cerrar",
+    "hecho": "Gracias. La revisaremos.",
+    "errores": {
+      "motivo": "Elige un motivo.",
+      "ya": "Ya has reportado esta plantilla.",
+      "limite": "Has reportado muchas plantillas seguidas. Prueba dentro de una hora.",
+      "noEsta": "Esta plantilla ya no está publicada.",
+      "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
+      "guardar": "No se ha podido enviar. Inténtalo de nuevo."
+    }
+  },
+  "Moderacion": {
+    "titulo": "Moderación",
+    "volver": "Tus semestres",
+    "nada": "No hay nada pendiente.",
+    "reportadas": "Plantillas reportadas",
+    "retiradas": "Plantillas retiradas",
+    "sinVerificar": {
+      "universidad": "Universidades sin verificar",
+      "grado": "Grados sin verificar",
+      "asignatura": "Asignaturas sin verificar"
+    },
+    "retirar": "Retirar",
+    "retirarDe": "Retirar {nombre}",
+    "publicar": "Volver a publicar",
+    "publicarDe": "Volver a publicar {nombre}",
+    "descartar": "Descartar reportes",
+    "descartarDe": "Descartar los reportes de {nombre}",
+    "verificar": "Verificar",
+    "verificarDe": "Verificar {nombre}",
+    "rechazar": "Rechazar",
+    "rechazarDe": "Rechazar {nombre}",
+    "rechazarAviso": {
+      "universidad": "Se borrará del catálogo. No se puede deshacer.",
+      "grado": "Se borrará del catálogo. No se puede deshacer.",
+      "asignatura": "Se borrará del catálogo, con las plantillas retiradas que tenga. No se puede deshacer."
+    },
+    "cancelar": "Cancelar",
+    "errores": {
+      "guardar": "No se ha podido. Inténtalo de nuevo.",
+      "enUso": "No se puede rechazar: tiene grados, asignaturas o plantillas publicadas."
+    },
+    "reportes": "Reportes",
+    "retirarPlantilla": "Retirar plantilla"
   }
 }

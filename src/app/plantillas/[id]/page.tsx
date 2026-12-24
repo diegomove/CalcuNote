@@ -3,10 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { Volver } from "@/components/catalogo/lista";
+import { RevisarReportes } from "@/components/moderacion/panel";
 import {
   EscalaPlantilla,
   EstructuraPlantilla,
 } from "@/components/plantilla/estructura";
+import { Reportar } from "@/components/plantilla/reportar";
+import { reportesDe } from "@/server/moderacion/consultas";
 import { obtenerPlantilla } from "@/server/plantillas/consultas";
 
 type Props = PageProps<"/plantillas/[id]">;
@@ -35,6 +38,7 @@ export default async function PaginaPlantilla({ params }: Props) {
   const p = await obtenerPlantilla((await params).id);
   if (!p) notFound();
   const t = await getTranslations("Plantilla");
+  const reportes = await reportesDe(p.id);
   const { creditos } = p.estructura;
   const datos = [
     p.codigo,
@@ -60,6 +64,10 @@ export default async function PaginaPlantilla({ params }: Props) {
         {t("version", { version: p.version })}
       </p>
 
+      {reportes.length > 0 && (
+        <RevisarReportes plantillaId={p.id} reportes={reportes} />
+      )}
+
       <section className="mt-8 rounded-panel border border-linea bg-panel px-4.5 py-4">
         <h2 className="mb-3 text-lg font-bold">{t("evaluacion")}</h2>
         <EstructuraPlantilla asignatura={p.estructura} />
@@ -69,6 +77,8 @@ export default async function PaginaPlantilla({ params }: Props) {
         <h2 className="mb-2 text-lg font-bold">{t("escala")}</h2>
         <EscalaPlantilla asignatura={p.estructura} />
       </section>
+
+      <Reportar plantillaId={p.id} />
     </main>
   );
 }

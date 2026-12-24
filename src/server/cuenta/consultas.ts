@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { crearClienteSupabase } from "../supabase";
 import { COOKIE_TRASPASO } from "./cookie";
@@ -31,26 +32,28 @@ export async function leerCuenta(): Promise<Cuenta> {
 }
 
 /**
- * Lo que se enseña arriba a la derecha de la portada: el alias, «Cuenta» si
+ * Lo que se enseña arriba a la derecha en todas las páginas: el alias, «Cuenta» si
  * aún no lo tiene, o «Entrar» sin cuenta real. Sin llamar al servidor de
  * autenticación: el perfil (solo lo tienen las cuentas reales) y, si no hay,
  * el token (getClaims).
  */
-export async function aliasParaCabecera(): Promise<
-  { conCuenta: false } | { conCuenta: true; alias: string | null }
-> {
-  const supabase = await crearClienteSupabase();
-  const { data: perfil } = await supabase
-    .from("perfiles")
-    .select("alias")
-    .maybeSingle();
-  if (perfil) return { conCuenta: true, alias: perfil.alias };
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  return claims && !claims.is_anonymous
-    ? { conCuenta: true, alias: null }
-    : { conCuenta: false };
-}
+export const aliasParaCabecera = cache(
+  async (): Promise<
+    { conCuenta: false } | { conCuenta: true; alias: string | null }
+  > => {
+    const supabase = await crearClienteSupabase();
+    const { data: perfil } = await supabase
+      .from("perfiles")
+      .select("alias")
+      .maybeSingle();
+    if (perfil) return { conCuenta: true, alias: perfil.alias };
+    const { data } = await supabase.auth.getClaims();
+    const claims = data?.claims;
+    return claims && !claims.is_anonymous
+      ? { conCuenta: true, alias: null }
+      : { conCuenta: false };
+  },
+);
 
 /**
  * Cuántos semestres hay para traer de la cuenta anónima de este navegador

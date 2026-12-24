@@ -67,7 +67,7 @@ function Fila({
   return (
     <li className="border-b border-linea py-3">
       <p className="text-base font-semibold break-words">
-        {p.retirada ? (
+        {p.retirada || p.moderada ? (
           p.asignatura
         ) : (
           <Link
@@ -77,11 +77,11 @@ function Fila({
             {p.asignatura}
           </Link>
         )}
-        {p.retirada && (
+        {(p.retirada || p.moderada) && (
           <>
             {" "}
             <span className="inline-block rounded-control border border-borde-control px-1.5 align-middle text-xs font-normal text-texto-suave">
-              {t("retirada")}
+              {t(p.moderada ? "moderada" : "retirada")}
             </span>
           </>
         )}
@@ -97,47 +97,50 @@ function Fila({
           .filter(Boolean)
           .join(" · ")}
       </p>
-      <div className="flex flex-wrap gap-x-5">
-        {p.origen ? (
-          // Se actualiza desde la asignatura de la que salió, en su editor.
-          <Link
-            href={`/semestres/${p.origen.semestreId}?editar=${p.origen.asignaturaId}&plantilla=${p.id}`}
-            aria-label={t("actualizarDe", { asignatura: p.asignatura })}
-            className={enlace}
-          >
-            {t("actualizar")}
-          </Link>
-        ) : (
+      {/* Si la retiró un moderador, no hay nada que hacer con ella. */}
+      {!p.moderada && (
+        <div className="flex flex-wrap gap-x-5">
+          {p.origen ? (
+            // Se actualiza desde la asignatura de la que salió, en su editor.
+            <Link
+              href={`/semestres/${p.origen.semestreId}?editar=${p.origen.asignaturaId}&plantilla=${p.id}`}
+              aria-label={t("actualizarDe", { asignatura: p.asignatura })}
+              className={enlace}
+            >
+              {t("actualizar")}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setEligiendo(true)}
+              aria-label={t("actualizarDe", { asignatura: p.asignatura })}
+              className={enlace}
+            >
+              {t("actualizar")}
+            </button>
+          )}
+          {/* Sin confirmar: se deshace en el mismo sitio. */}
           <button
             type="button"
-            onClick={() => setEligiendo(true)}
-            aria-label={t("actualizarDe", { asignatura: p.asignatura })}
+            disabled={cambiando}
+            onClick={() => {
+              setFallo(false);
+              empezar(async () => {
+                const { ok } = await retirarPlantilla(p.id, !p.retirada).catch(
+                  () => ({ ok: false }),
+                );
+                setFallo(!ok);
+              });
+            }}
+            aria-label={t(p.retirada ? "publicarDe" : "retirarDe", {
+              asignatura: p.asignatura,
+            })}
             className={enlace}
           >
-            {t("actualizar")}
+            {t(p.retirada ? "publicar" : "retirar")}
           </button>
-        )}
-        {/* Sin confirmar: se deshace en el mismo sitio. */}
-        <button
-          type="button"
-          disabled={cambiando}
-          onClick={() => {
-            setFallo(false);
-            empezar(async () => {
-              const { ok } = await retirarPlantilla(p.id, !p.retirada).catch(
-                () => ({ ok: false }),
-              );
-              setFallo(!ok);
-            });
-          }}
-          aria-label={t(p.retirada ? "publicarDe" : "retirarDe", {
-            asignatura: p.asignatura,
-          })}
-          className={enlace}
-        >
-          {t(p.retirada ? "publicar" : "retirar")}
-        </button>
-      </div>
+        </div>
+      )}
       {fallo && (
         <p role="alert" className="text-md text-alerta">
           {t("errorRetirar")}

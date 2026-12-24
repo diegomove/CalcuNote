@@ -23,7 +23,14 @@ const esquemaPublicar = z.object({
 
 /** Claves de mensaje (namespace Publicar), no textos. */
 type ErrorPublicar =
-  "curso" | "pesos" | "cuenta" | "alias" | "limite" | "igual" | "guardar";
+  | "curso"
+  | "pesos"
+  | "cuenta"
+  | "alias"
+  | "limite"
+  | "igual"
+  | "moderada"
+  | "guardar";
 
 export type ResultadoPublicar =
   | { ok: true; id: string; version: number }
@@ -71,6 +78,8 @@ function errorDe(codigo: string): ErrorPublicar {
       return "limite";
     case "CN004":
       return "igual";
+    case "CN005":
+      return "moderada";
     default:
       return "guardar";
   }
@@ -173,6 +182,8 @@ export async function retirarPlantilla(
     .eq("id", plantillaId)
     // RLS ya lo exige; aquí, por si algún día cambia.
     .eq("autor", sesion.claims.sub)
+    // La que retiró un moderador no se vuelve a publicar (issue #21).
+    .is("moderada_en", null)
     .select("id");
   if (error || data.length === 0) return { ok: false };
   alCambiarPlantillas();
