@@ -11,10 +11,12 @@ import {
   PreguntaTraspaso,
 } from "@/components/cuenta/cuenta";
 import { MisPlantillas } from "@/components/plantilla/mis-plantillas";
+import { ListaPropuestas } from "@/components/plantilla/propuestas";
 import { sugerirAlias } from "@/domain";
 import { leerCuenta, semestresParaTraer } from "@/server/cuenta/consultas";
 import { leerEntorno } from "@/server/entorno";
 import { listarMisPlantillas } from "@/server/plantillas/consultas";
+import { listarPropuestas } from "@/server/propuestas/consultas";
 import { listarSemestres } from "@/server/semestres/consultas";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,10 +35,14 @@ export default async function PaginaCuenta({
   const { error } = await searchParams;
   const cuenta = await leerCuenta();
   const paraTraer = cuenta.tipo === "real" ? await semestresParaTraer() : 0;
-  const [plantillas, semestres] =
+  const [plantillas, semestres, propuestas] =
     cuenta.tipo === "real"
-      ? await Promise.all([listarMisPlantillas(), listarSemestres()])
-      : [[], []];
+      ? await Promise.all([
+          listarMisPlantillas(),
+          listarSemestres(),
+          listarPropuestas(),
+        ])
+      : [[], [], []];
   // El botón oficial de Google si hay cliente de Google (staging, producción);
   // si no (en local y en la CI), por redirección (ADR-0019).
   const { GOOGLE_CLIENT_ID } = leerEntorno();
@@ -93,6 +99,7 @@ export default async function PaginaCuenta({
           {plantillas.length > 0 && (
             <MisPlantillas plantillas={plantillas} semestres={semestres} />
           )}
+          <ListaPropuestas propuestas={propuestas} />
           <div className="mt-8">
             <BotonCerrarSesion />
           </div>

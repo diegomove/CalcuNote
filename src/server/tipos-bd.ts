@@ -295,6 +295,51 @@ export type Database = {
           },
         ];
       };
+      propuestas: {
+        Row: {
+          creado_en: string;
+          estado: string;
+          estructura: NonNullable<Json>;
+          id: string;
+          mensaje: string | null;
+          plantilla_id: string;
+          usuario_id: string;
+          version_base: number;
+          version_publicada: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          creado_en?: string;
+          estado?: string;
+          estructura: NonNullable<Json>;
+          id?: string;
+          mensaje?: string | null;
+          plantilla_id: string;
+          usuario_id: string;
+          version_base: number;
+          version_publicada?: number | null;
+        };
+        Update: {
+          creado_en?: string;
+          estado?: string;
+          estructura?: NonNullable<Json>;
+          id?: string;
+          mensaje?: string | null;
+          plantilla_id?: string;
+          usuario_id?: string;
+          version_base?: number;
+          version_publicada?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "propuestas_plantilla_id_fkey";
+            columns: ["plantilla_id"];
+            isOneToOne: false;
+            referencedRelation: "plantillas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       reportes: {
         Row: {
           creado_en: string;
@@ -510,6 +555,13 @@ export type Database = {
         Args: { p_plantilla: string; p_semestre: string; p_version: number };
         Returns: string;
       };
+      copias_proponibles: {
+        Args: { p_semestre: string };
+        Returns: {
+          alias: string;
+          asignatura_id: string;
+        }[];
+      };
       descartar_reportes: {
         Args: { p_reportes: string[] };
         Returns: undefined;
@@ -525,6 +577,16 @@ export type Database = {
           id: string;
           nombre: string;
           verificada: boolean;
+        }[];
+      };
+      mis_propuestas: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          alias: string;
+          asignatura: string;
+          estado: string;
+          id: string;
+          recibida: boolean;
         }[];
       };
       moderar_plantilla: {
@@ -549,6 +611,25 @@ export type Database = {
           version: number;
         }[];
       };
+      obtener_propuesta: {
+        Args: { p_id: string };
+        Returns: {
+          alias: string;
+          asignatura: string;
+          estado: string;
+          estructura: Json;
+          estructura_comparada: Json;
+          grado: string;
+          id: string;
+          mensaje: string;
+          plantilla_id: string;
+          soy_autor: boolean;
+          universidad: string;
+          version_base: number;
+          version_comparada: number;
+          version_publicada: number;
+        }[];
+      };
       palabras_busqueda: { Args: { texto: string }; Returns: string[] };
       plantillas_para_moderar: {
         Args: Record<PropertyKey, never>;
@@ -562,6 +643,10 @@ export type Database = {
           reportes: Json;
           universidad: string;
         }[];
+      };
+      proponer_cambios: {
+        Args: { p_asignatura: string; p_estructura: Json; p_mensaje?: string };
+        Returns: string;
       };
       publicar_plantilla: {
         Args: {
@@ -592,10 +677,15 @@ export type Database = {
         Args: { p_detalle?: string; p_motivo: string; p_plantilla: string };
         Returns: undefined;
       };
+      resolver_propuesta: {
+        Args: { p_aceptar: boolean; p_id: string; p_version: number };
+        Returns: number;
+      };
       resolver_traspaso: {
         Args: { p_traer: boolean; p_traspaso: string };
         Returns: undefined;
       };
+      retirar_propuesta: { Args: { p_id: string }; Returns: undefined };
       semestres_de_traspaso: { Args: { p_traspaso: string }; Returns: number };
       texto_comparable: { Args: { texto: string }; Returns: string };
       universidades_parecidas: {

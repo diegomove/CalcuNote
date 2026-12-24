@@ -3,16 +3,11 @@
 import { revalidatePath } from "next/cache";
 import * as z from "zod";
 
-import {
-  calcularAsignatura,
-  esquemaAsignatura,
-  esquemaCurso,
-  paraPublicar,
-} from "@/domain";
+import { esquemaCurso } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
-import type { Json } from "../tipos-bd";
 import { obtenerPlantillaOPropia } from "./consultas";
+import { estructuraParaPublicar } from "./estructura";
 
 const esquemaPublicar = z.object({
   asignaturaId: z.uuid(),
@@ -37,35 +32,6 @@ export type ResultadoPublicar =
   | { ok: false; error: ErrorPublicar }
   /** Ya la publicó para ese curso: se le ofrece una versión nueva de esta. */
   | { ok: false; error: "existe"; id: string; version: number };
-
-type Supabase = Awaited<ReturnType<typeof crearClienteSupabase>>;
-
-/**
- * Lo que se publica de una asignatura del usuario. Se lee de la base de datos,
- * no del navegador, y se le quita todo lo personal.
- */
-async function estructuraParaPublicar(
-  supabase: Supabase,
-  asignaturaId: string,
-): Promise<
-  | { ok: true; estructura: NonNullable<Json> }
-  | { ok: false; error: ErrorPublicar }
-> {
-  // Con RLS, solo encuentra las suyas.
-  const { data: fila } = await supabase
-    .from("asignaturas")
-    .select("estructura")
-    .eq("id", asignaturaId)
-    .maybeSingle();
-  const asignatura = esquemaAsignatura.safeParse(fila?.estructura);
-  if (!asignatura.success) return { ok: false, error: "guardar" };
-  if (!calcularAsignatura(asignatura.data).valida)
-    return { ok: false, error: "pesos" };
-  return {
-    ok: true,
-    estructura: paraPublicar(asignatura.data) as NonNullable<Json>,
-  };
-}
 
 /** Los errores con los que la base de datos rechaza una publicación. */
 function errorDe(codigo: string): ErrorPublicar {

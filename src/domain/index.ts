@@ -72,3 +72,4 @@ export {
   MOTIVOS_REPORTE,
   type MotivoReporte,
 } from "./reportes";
+export { diferencias, type Diferencia } from "./diferencias";
