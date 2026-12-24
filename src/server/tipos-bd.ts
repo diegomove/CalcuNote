@@ -208,6 +208,22 @@ export type Database = {
           },
         ];
       };
+      moderadores: {
+        Row: {
+          creado_en: string;
+          usuario_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          creado_en?: string;
+          usuario_id: string;
+        };
+        Update: {
+          creado_en?: string;
+          usuario_id?: string;
+        };
+        Relationships: [];
+      };
       perfiles: {
         Row: {
           alias: string;
@@ -235,6 +251,7 @@ export type Database = {
           creado_en: string;
           curso_academico: string | null;
           id: string;
+          moderada_en: string | null;
           retirada_en: string | null;
           usos: number;
         };
@@ -246,6 +263,7 @@ export type Database = {
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
+          moderada_en?: string | null;
           retirada_en?: string | null;
           usos?: number;
         };
@@ -256,6 +274,7 @@ export type Database = {
           creado_en?: string;
           curso_academico?: string | null;
           id?: string;
+          moderada_en?: string | null;
           retirada_en?: string | null;
           usos?: number;
         };
@@ -272,6 +291,45 @@ export type Database = {
             columns: ["asignatura_id"];
             isOneToOne: false;
             referencedRelation: "asignaturas";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      reportes: {
+        Row: {
+          creado_en: string;
+          detalle: string | null;
+          id: string;
+          motivo: string;
+          plantilla_id: string;
+          resuelto_en: string | null;
+          usuario_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          creado_en?: string;
+          detalle?: string | null;
+          id?: string;
+          motivo: string;
+          plantilla_id: string;
+          resuelto_en?: string | null;
+          usuario_id?: string | null;
+        };
+        Update: {
+          creado_en?: string;
+          detalle?: string | null;
+          id?: string;
+          motivo?: string;
+          plantilla_id?: string;
+          resuelto_en?: string | null;
+          usuario_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "reportes_plantilla_id_fkey";
+            columns: ["plantilla_id"];
+            isOneToOne: false;
+            referencedRelation: "plantillas";
             referencedColumns: ["id"];
           },
         ];
@@ -452,10 +510,15 @@ export type Database = {
         Args: { p_plantilla: string; p_semestre: string; p_version: number };
         Returns: string;
       };
+      descartar_reportes: {
+        Args: { p_reportes: string[] };
+        Returns: undefined;
+      };
       es_cuenta_real: { Args: Record<PropertyKey, never>; Returns: boolean };
       es_mi_asignatura: { Args: { asignatura: string }; Returns: boolean };
       es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
       es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
+      es_moderador: { Args: Record<PropertyKey, never>; Returns: boolean };
       grados_parecidos: {
         Args: { texto: string; universidad: string };
         Returns: {
@@ -463,6 +526,10 @@ export type Database = {
           nombre: string;
           verificada: boolean;
         }[];
+      };
+      moderar_plantilla: {
+        Args: { p_plantilla: string; p_retirar: boolean };
+        Returns: undefined;
       };
       normalizar_texto: { Args: { texto: string }; Returns: string };
       obtener_plantilla: {
@@ -483,6 +550,19 @@ export type Database = {
         }[];
       };
       palabras_busqueda: { Args: { texto: string }; Returns: string[] };
+      plantillas_para_moderar: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          alias: string;
+          asignatura: string;
+          curso_academico: string;
+          grado: string;
+          id: string;
+          moderada: boolean;
+          reportes: Json;
+          universidad: string;
+        }[];
+      };
       publicar_plantilla: {
         Args: {
           p_asignatura?: string;
@@ -503,6 +583,14 @@ export type Database = {
       puede_crear_en_catalogo: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      rechazar_entrada: {
+        Args: { p_id: string; p_tipo: string };
+        Returns: undefined;
+      };
+      reportar_plantilla: {
+        Args: { p_detalle?: string; p_motivo: string; p_plantilla: string };
+        Returns: undefined;
       };
       resolver_traspaso: {
         Args: { p_traer: boolean; p_traspaso: string };

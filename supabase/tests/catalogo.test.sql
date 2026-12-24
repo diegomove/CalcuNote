@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(21);
 
 insert into public.universidades (id, nombre, siglas) values
   ('00000000-0000-0000-0000-0000000000a1', 'Universidad de Zzprueba', '{}'),
@@ -96,8 +96,14 @@ select throws_ok(
   '42501', null, 'con sesión tampoco se crean grados'
 );
 select throws_ok(
-  $$ update public.universidades set verificada = true $$,
+  $$ update public.universidades set nombre = 'Cambiada' $$,
   '42501', null, 'ni se cambian universidades'
+);
+-- Esta columna sí tiene permiso, para los moderadores (#21): a los demás los
+-- para RLS, que no da error, sino que no deja cambiar ninguna fila.
+select is_empty(
+  $$ update public.universidades set verificada = true returning id $$,
+  'ni se verifican, sin ser moderador'
 );
 select throws_ok(
   $$ delete from public.grados $$,

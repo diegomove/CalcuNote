@@ -98,7 +98,9 @@ test("al volver de Google se elige el alias; se cambia y se cierra sesión", asy
   await campo.fill(alias);
   await panel.getByRole("button", { name: "Guardar" }).click();
   await expect(panel).toBeHidden();
-  await expect(page.getByText(alias, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText(alias, { exact: true }),
+  ).toBeVisible();
 
   // En la portada: el alias arriba y los datos de antes.
   await page.goto("/");
@@ -116,7 +118,10 @@ test("al volver de Google se elige el alias; se cambia y se cierra sesión", asy
     .getByRole("dialog")
     .getByRole("button", { name: "Guardar" })
     .click();
-  await expect(page.getByText(nuevo, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText(nuevo, { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: nuevo })).toBeVisible();
 
   // Cerrar sesión: la portada, sin cuenta y sin sus datos.
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
