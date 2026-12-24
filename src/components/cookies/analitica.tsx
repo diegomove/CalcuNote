@@ -5,7 +5,12 @@ import { useReportWebVitals } from "next/web-vitals";
 import { useEffect } from "react";
 
 import { patronDe } from "@/analitica/limpiar";
-import { encender, identificar, medir } from "@/analitica/medir";
+import {
+  borrarLoGuardado,
+  encender,
+  identificar,
+  medir,
+} from "@/analitica/medir";
 
 /** Fuera del componente: si cambiara al pintar, Next repetiría las medidas. */
 const medirVelocidad: Parameters<typeof useReportWebVitals>[0] = (m) => {
@@ -39,5 +44,15 @@ export function Analitica({
     medir({ nombre: "pagina_vista", datos: { pagina } });
   }, [pagina]);
   useReportWebVitals(medirVelocidad);
+  return null;
+}
+
+/**
+ * Sin permiso (retirado, caducado o nunca dado): borra lo que quede de antes.
+ * Al cargar la página y no al retirarlo, porque PostHog puede volver a
+ * escribir mientras se cierra.
+ */
+export function SinAnalitica() {
+  useEffect(borrarLoGuardado, []);
   return null;
 }

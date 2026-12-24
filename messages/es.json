@@ -667,7 +667,7 @@
       "que": "Solo si aceptas. Apuntamos qué tipo de páginas se visitan y cuándo se crea un semestre o una asignatura, se pone una nota, o se copia o publica una plantilla. También lo que tardan en cargar, el navegador, el tipo de dispositivo, el país aproximado y la web desde la que llegas.",
       "nunca": "Nunca enviamos tus notas, tu email, tu alias ni los nombres de tus semestres y asignaturas. Lo que haces se une a un identificador, no a tu nombre.",
       "quien": "Lo guarda PostHog, un proveedor externo, en la Unión Europea. No lo usamos para publicidad.",
-      "cuanto": "Tu respuesta vale un año. Si cambias de opinión, puedes hacerlo aquí: dejamos de medir y borramos de tu navegador lo que se había guardado."
+      "cuanto": "Tu respuesta vale un año. Si cambias de opinión, puedes hacerlo arriba: dejamos de medir y borramos de tu navegador lo que se había guardado."
     },
     "necesarias": {
       "titulo": "Necesarias",
@@ -692,6 +692,7 @@
         "nombre": "Comprobación de seguridad",
         "que": "Cloudflare comprueba que no eres un robot al crear tu primer semestre o al entrar con tu email."
       }
-    }
+    },
+    "apagada": "Ahora mismo no medimos el uso, así que no hay nada que elegir."
   }
 }

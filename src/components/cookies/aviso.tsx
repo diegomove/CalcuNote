@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { borrarLoGuardado } from "@/analitica/medir";
+import { apagar } from "@/analitica/medir";
 import { Boton } from "@/components/ui";
 import { responderCookies } from "@/server/cookies/acciones";
 
@@ -17,12 +17,12 @@ function Respuestas({ actual }: { actual?: "si" | "no" }) {
     empezar(async () => {
       setFallo(false);
       try {
+        const retira = !acepta && actual === "si";
+        if (retira) await apagar();
         await responderCookies(acepta);
-        if (!acepta && actual === "si") {
-          borrarLoGuardado();
-          // PostHog ya está en marcha: recargar es lo que lo apaga del todo.
-          window.location.reload();
-        }
+        // Recargar quita PostHog de la página; al volver, `SinAnalitica`
+        // borra lo que haya dejado.
+        if (retira) window.location.reload();
       } catch {
         setFallo(true);
       }
