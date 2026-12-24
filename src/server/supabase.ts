@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 
 import { leerEntorno } from "./entorno";
 import type { Database } from "./tipos-bd";
+import { fetchVigilado } from "./vigilar";
 
 /**
  * Cliente de Supabase para Server Components y Server Actions. La sesión viaja
@@ -17,6 +18,7 @@ export async function crearClienteSupabase() {
   const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = leerEntorno();
 
   return createServerClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    global: { fetch: fetchVigilado },
     cookies: {
       getAll: () => almacen.getAll(),
       setAll: (aGuardar) => {

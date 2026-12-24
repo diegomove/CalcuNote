@@ -571,7 +571,10 @@
       "enUso": "No se puede rechazar: tiene grados, asignaturas o plantillas publicadas."
     },
     "reportes": "Reportes",
-    "retirarPlantilla": "Retirar plantilla"
+    "retirarPlantilla": "Retirar plantilla",
+    "pruebaError": "Probar los avisos de errores",
+    "pruebaNavegador": "Error en el navegador",
+    "pruebaServidor": "Error en el servidor"
   },
   "Propuestas": {
     "volver": "Cuenta",
