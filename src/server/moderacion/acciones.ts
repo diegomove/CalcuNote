@@ -157,6 +157,16 @@ export async function rechazarEntrada(
   return { ok: true };
 }
 
+/** Ya no queda nada de esa cuenta borrada en PostHog. */
+export async function cuentaLimpiada(id: string): Promise<ResultadoModerar> {
+  if (!esId(id) || !(await esModerador())) return fallo;
+  const supabase = await crearClienteSupabase();
+  const { error } = await supabase.rpc("cuenta_limpiada", { p_usuario: id });
+  if (error) return fallo;
+  revalidatePath("/moderacion");
+  return { ok: true };
+}
+
 function alCambiarCatalogo() {
   revalidatePath("/moderacion");
   revalidatePath("/catalogo", "layout");

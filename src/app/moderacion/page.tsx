@@ -4,8 +4,13 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Volver } from "@/components/catalogo/lista";
-import { FilaEntrada, FilaPlantilla } from "@/components/moderacion/panel";
 import {
+  FilaCuentaBorrada,
+  FilaEntrada,
+  FilaPlantilla,
+} from "@/components/moderacion/panel";
+import {
+  cuentasPorLimpiar,
   entradasSinVerificar,
   esModerador,
   plantillasParaModerar,
@@ -20,9 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PaginaModeracion() {
   if (!(await esModerador())) notFound();
   const t = await getTranslations("Moderacion");
-  const [plantillas, entradas] = await Promise.all([
+  const [plantillas, entradas, borradas] = await Promise.all([
     plantillasParaModerar(),
     entradasSinVerificar(),
+    cuentasPorLimpiar(),
   ]);
   const reportadas = plantillas.filter((p) => !p.moderada);
   const retiradas = plantillas.filter((p) => p.moderada);
@@ -34,7 +40,7 @@ export default async function PaginaModeracion() {
     <main className="mx-auto w-full max-w-2xl px-4 pt-6 pb-16 sm:px-8 sm:pt-10">
       <Volver href="/" texto={t("volver")} />
       <h1 className="mt-2 text-xl font-bold tracking-tight">{t("titulo")}</h1>
-      {plantillas.length === 0 && entradas.length === 0 && (
+      {plantillas.length + entradas.length + borradas.length === 0 && (
         <p className="mt-2 text-md text-texto-suave">{t("nada")}</p>
       )}
       {reportadas.length > 0 && (
@@ -51,6 +57,13 @@ export default async function PaginaModeracion() {
           ))}
         </Seccion>
       ))}
+      {borradas.length > 0 && (
+        <Seccion titulo={t("borradas.titulo")} ayuda={t("borradas.que")}>
+          {borradas.map((id) => (
+            <FilaCuentaBorrada key={id} id={id} />
+          ))}
+        </Seccion>
+      )}
       {retiradas.length > 0 && (
         <Seccion titulo={t("retiradas")}>
           {retiradas.map((p) => (
@@ -64,14 +77,17 @@ export default async function PaginaModeracion() {
 
 function Seccion({
   titulo,
+  ayuda,
   children,
 }: {
   titulo: string;
+  ayuda?: string;
   children: ReactNode;
 }) {
   return (
     <section aria-label={titulo} className="mt-8">
       <h2 className="mb-3 text-lg font-bold">{titulo}</h2>
+      {ayuda && <p className="mb-3 text-md text-texto-suave">{ayuda}</p>}
       <ul className="border-t border-linea">{children}</ul>
     </section>
   );

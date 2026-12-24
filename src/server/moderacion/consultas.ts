@@ -126,3 +126,12 @@ export async function entradasSinVerificar(): Promise<EntradaSinVerificar[]> {
     })),
   ];
 }
+
+/** Cuentas borradas de las que falta quitar lo que haya en PostHog (ADR-0031). */
+export async function cuentasPorLimpiar(): Promise<string[]> {
+  const supabase = await crearClienteSupabase();
+  const { data, error } = await supabase.rpc("cuentas_por_limpiar");
+  if (error)
+    throw new Error(`No se pudieron leer las cuentas: ${error.message}`);
+  return data.map((c) => c.usuario_id);
+}

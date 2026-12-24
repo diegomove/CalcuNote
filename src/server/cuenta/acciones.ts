@@ -1,10 +1,12 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 
+import { COOKIE_CARRERA } from "@/components/carreras/cookie";
 import { aliasValido } from "@/domain";
 
 import { crearClienteSupabase } from "../supabase";
@@ -207,4 +209,30 @@ export async function cerrarSesion(): Promise<void> {
   await supabase.auth.signOut({ scope: "local" });
   revalidatePath("/", "layout");
   redirect("/");
+}
+
+export type EstadoBorrar = { error?: "palabra" | "guardar" };
+
+/**
+ * Borra la cuenta y todo lo suyo, también si es anónima (issue #23, ADR-0031).
+ * Hay que escribir la palabra de la ventana. No se puede deshacer.
+ */
+export async function borrarCuenta(
+  _previo: EstadoBorrar,
+  formulario: FormData,
+): Promise<EstadoBorrar> {
+  const t = await getTranslations("Cuenta.datos");
+  const escrito = String(formulario.get("confirmacion") ?? "").trim();
+  if (escrito.toUpperCase() !== t("palabra")) return { error: "palabra" };
+
+  const supabase = await crearClienteSupabase();
+  const { error } = await supabase.rpc("borrar_mi_cuenta");
+  if (error) return { error: "guardar" };
+  // La sesión ya no existe en Supabase: se quita de este navegador.
+  await supabase.auth.signOut({ scope: "local" });
+  const almacen = await cookies();
+  almacen.delete(COOKIE_CARRERA);
+  almacen.delete(COOKIE_TRASPASO);
+  revalidatePath("/", "layout");
+  redirect("/cuenta?borrada=1");
 }

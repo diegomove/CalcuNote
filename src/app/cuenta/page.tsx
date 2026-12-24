@@ -10,6 +10,7 @@ import {
   EntrarConEmail,
   PreguntaTraspaso,
 } from "@/components/cuenta/cuenta";
+import { MisDatos } from "@/components/cuenta/mis-datos";
 import { MisPlantillas } from "@/components/plantilla/mis-plantillas";
 import { ListaPropuestas } from "@/components/plantilla/propuestas";
 import { sugerirAlias } from "@/domain";
@@ -18,6 +19,7 @@ import { leerEntorno } from "@/server/entorno";
 import { listarMisPlantillas } from "@/server/plantillas/consultas";
 import { listarPropuestas } from "@/server/propuestas/consultas";
 import { listarSemestres } from "@/server/semestres/consultas";
+import { haySesion } from "@/server/supabase";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Cuenta");
@@ -32,7 +34,7 @@ export default async function PaginaCuenta({
   searchParams,
 }: PageProps<"/cuenta">) {
   const t = await getTranslations("Cuenta");
-  const { error } = await searchParams;
+  const { error, borrada } = await searchParams;
   const cuenta = await leerCuenta();
   const paraTraer = cuenta.tipo === "real" ? await semestresParaTraer() : 0;
   const [plantillas, semestres, propuestas] =
@@ -59,7 +61,19 @@ export default async function PaginaCuenta({
 
       {error && (
         <p role="alert" className="mt-4 text-md text-alerta">
-          {t(error === "enlace" ? "errorEnlace" : "errorGoogle")}
+          {t(
+            error === "enlace"
+              ? "errorEnlace"
+              : error === "descarga"
+                ? "errorDescarga"
+                : "errorGoogle",
+          )}
+        </p>
+      )}
+
+      {borrada && cuenta.tipo === "sin_cuenta" && (
+        <p role="status" className="mt-4 text-md font-semibold">
+          {t("datos.borrada")}
         </p>
       )}
 
@@ -105,6 +119,10 @@ export default async function PaginaCuenta({
           </div>
           {paraTraer > 0 && <PreguntaTraspaso semestres={paraTraer} />}
         </>
+      )}
+      {/* También sin registrarse: lo apuntado está guardado igual. */}
+      {(cuenta.tipo === "real" || (await haySesion())) && (
+        <MisDatos conCuenta={cuenta.tipo === "real"} />
       )}
     </main>
   );
