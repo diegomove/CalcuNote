@@ -42,3 +42,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0028](0028-propuestas-de-cambio.md)                              | Propuestas de cambio a plantillas de otros                        | Aceptado                   |
 | [0029](0029-errores-en-sentry.md)                                 | Qué se envía a Sentry y qué no                                    | Aceptado                   |
 | [0030](0030-analitica-y-aviso-de-cookies.md)                      | Qué se mide y cómo se pide permiso                                | Aceptado                   |
+| [0031](0031-exportar-y-borrar-cuenta.md)                          | Descargar los datos y borrar la cuenta                            | Aceptado                   |

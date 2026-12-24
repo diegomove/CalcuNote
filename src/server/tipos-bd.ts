@@ -166,6 +166,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      cuentas_borradas: {
+        Row: {
+          borrada_en: string;
+          usuario_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          borrada_en?: string;
+          usuario_id: string;
+        };
+        Update: {
+          borrada_en?: string;
+          usuario_id?: string;
+        };
+        Relationships: [];
+      };
       grados: {
         Row: {
           busqueda: string;
@@ -517,6 +533,10 @@ export type Database = {
         }[];
       };
       borrar_anonimas_inactivas: { Args: { dias?: number }; Returns: number };
+      borrar_mi_cuenta: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       buscar_grados: {
         Args: { texto: string };
         Returns: {
@@ -562,6 +582,14 @@ export type Database = {
           asignatura_id: string;
         }[];
       };
+      cuenta_limpiada: { Args: { p_usuario: string }; Returns: undefined };
+      cuentas_por_limpiar: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          borrada_en: string;
+          usuario_id: string;
+        }[];
+      };
       descartar_reportes: {
         Args: { p_reportes: string[] };
         Returns: undefined;
@@ -571,6 +599,7 @@ export type Database = {
       es_mi_carrera: { Args: { carrera: string }; Returns: boolean };
       es_mi_semestre: { Args: { semestre: string }; Returns: boolean };
       es_moderador: { Args: Record<PropertyKey, never>; Returns: boolean };
+      exportar_mis_datos: { Args: Record<PropertyKey, never>; Returns: Json };
       grados_parecidos: {
         Args: { texto: string; universidad: string };
         Returns: {

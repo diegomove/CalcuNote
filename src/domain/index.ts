@@ -73,3 +73,19 @@ export {
   type MotivoReporte,
 } from "./reportes";
 export { diferencias, type Diferencia } from "./diferencias";
+export {
+  aCsv,
+  DECIMALES,
+  esquemaDatosExportados,
+  expedientes,
+  SEPARADORES,
+  tablaAsignaturas,
+  tablaCarreras,
+  tablaNotas,
+  tablaSemestres,
+  type Celda,
+  type DatosExportados,
+  type FormatoCsv,
+  type HojaDeLectura,
+  type Tabla,
+} from "./exportar";

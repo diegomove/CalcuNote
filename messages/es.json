@@ -368,7 +368,61 @@
       "descartar": "Descartarlos",
       "error": "No se ha podido. Inténtalo de nuevo."
     },
-    "accesos": "Accesos"
+    "accesos": "Accesos",
+    "errorDescarga": "No se han podido descargar tus datos. Inténtalo de nuevo.",
+    "datos": {
+      "titulo": "Tus datos",
+      "descargar": "Descargar mis datos",
+      "borrarCuenta": "Borrar mi cuenta",
+      "borrarTodo": "Borrar todo lo apuntado",
+      "borrada": "Se ha borrado todo.",
+      "formato": "Formato",
+      "xlsx": {
+        "nombre": "Excel",
+        "que": "Tu expediente por semestres, y todas tus notas en una tabla."
+      },
+      "csv": {
+        "nombre": "CSV",
+        "que": "Una sola tabla, para cualquier programa."
+      },
+      "json": {
+        "nombre": "JSON",
+        "que": "Todo lo que guardamos de ti, también plantillas y reportes."
+      },
+      "contenido": {
+        "titulo": "Contenido",
+        "notas": "Notas",
+        "asignaturas": "Asignaturas",
+        "semestres": "Semestres",
+        "carreras": "Carreras"
+      },
+      "separador": {
+        "titulo": "Separador",
+        "punto_y_coma": "Punto y coma ( ; )",
+        "coma": "Coma ( , )",
+        "tabulador": "Tabulador"
+      },
+      "decimales": {
+        "titulo": "Decimales",
+        "coma": "Con coma (7,5)",
+        "punto": "Con punto (7.5)"
+      },
+      "bajar": "Descargar",
+      "cerrar": "Cerrar",
+      "cancelar": "Cancelar",
+      "borrar": "Borrar",
+      "borrando": "Borrando…",
+      "avisoCuenta": "Se borran tu email, tu alias y todas tus carreras, semestres, asignaturas y notas. No se puede deshacer.",
+      "avisoTodo": "Se borran todos tus semestres, asignaturas y notas. No se puede deshacer.",
+      "avisoPlantillas": "Las plantillas que tengas publicadas se quedan, sin tu alias. Si no quieres, retíralas antes.",
+      "descargarAntes": "Descargar antes mis datos",
+      "palabra": "BORRAR",
+      "confirmar": "Escribe {palabra} para confirmar",
+      "errores": {
+        "palabra": "Escribe {palabra} para poder seguir.",
+        "guardar": "No se ha podido borrar. Inténtalo de nuevo."
+      }
+    }
   },
   "Catalogo": {
     "titulo": "Universidades y grados",
@@ -574,7 +628,13 @@
     "retirarPlantilla": "Retirar plantilla",
     "pruebaError": "Probar los avisos de errores",
     "pruebaNavegador": "Error en el navegador",
-    "pruebaServidor": "Error en el servidor"
+    "pruebaServidor": "Error en el servidor",
+    "borradas": {
+      "titulo": "Cuentas borradas",
+      "que": "Busca cada identificador en PostHog y borra a esa persona con sus eventos. Si no aparece, no aceptó que midiéramos.",
+      "hecho": "Hecho",
+      "hechoDe": "Hecho: {id}"
+    }
   },
   "Propuestas": {
     "volver": "Cuenta",

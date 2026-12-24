@@ -30,7 +30,7 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
 - Publicar en la librería **requiere cuenta real**.
 - Al registrarse, el usuario elige un **alias público** (modificable). El email nunca se muestra.
 - **Borrar cuenta** desde los ajustes: se eliminan todos los datos personales; las plantillas publicadas permanecen **anonimizadas** ("autor eliminado").
-- **Exportar datos** en JSON (portabilidad, RGPD).
+- **Exportar datos**: todo en JSON (portabilidad, RGPD), y las carreras, semestres, asignaturas y notas en Excel o CSV ([ADR-0031](./adr/0031-exportar-y-borrar-cuenta.md)).
 - Protección: **CAPTCHA invisible** (Cloudflare Turnstile) en la creación de cuentas anónimas y en la petición de enlaces mágicos, y **límite de peticiones** (_rate limiting_) en acciones sensibles (publicar, reportar, pedir email).
 - Limpieza periódica de **cuentas anónimas inactivas** (más de 90 días).
 

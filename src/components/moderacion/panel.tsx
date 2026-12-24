@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 
 import { Acciones, Boton, PanelHoja } from "@/components/ui";
 import {
+  cuentaLimpiada,
   descartarReportes,
   moderarPlantilla,
   rechazarEntrada,
@@ -239,6 +240,27 @@ export function FilaEntrada({ entrada: e }: { entrada: EntradaSinVerificar }) {
           </Boton>
         </Acciones>
       </PanelHoja>
+    </li>
+  );
+}
+
+/** Una cuenta borrada: su identificador, para quitarla de PostHog. */
+export function FilaCuentaBorrada({ id }: { id: string }) {
+  const t = useTranslations("Moderacion");
+  const { error, ocupado, moderar } = useModerar();
+  return (
+    <li className="border-b border-linea py-3">
+      <p className="font-mono text-sm break-all select-all">{id}</p>
+      <button
+        type="button"
+        disabled={ocupado}
+        onClick={() => moderar(() => cuentaLimpiada(id))}
+        aria-label={t("borradas.hechoDe", { id })}
+        className={boton}
+      >
+        {t("borradas.hecho")}
+      </button>
+      <Fallo error={error} />
     </li>
   );
 }
