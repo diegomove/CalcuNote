@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Provisional (issue #24): una C. Lo evaluado en blanco, lo pendiente en azul. -->
+  <rect width="512" height="512" fill="#33363f"/>
+  <g fill="none" stroke-width="72" transform="rotate(42 256 256)">
+    <circle cx="256" cy="256" r="124" stroke="#ffffff" pathLength="360" stroke-dasharray="276 84"/>
+    <circle cx="256" cy="256" r="124" stroke="#9fb0ff" pathLength="360" stroke-dasharray="0 290 56 14"/>
+  </g>
+</svg>
