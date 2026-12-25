@@ -754,5 +754,115 @@
       }
     },
     "apagada": "Ahora mismo no medimos el uso, así que no hay nada que elegir."
+  },
+  "Privacidad": {
+    "titulo": "Privacidad",
+    "volver": "Inicio",
+    "fecha": "Última actualización: 25 de diciembre de 2026",
+    "responsable": "El responsable de tus datos es Diego Moreno. Para cualquier duda, escribe a <email>{contacto}</email>.",
+    "datos": {
+      "titulo": "Qué guardamos",
+      "notas": {
+        "nombre": "Lo que apuntas",
+        "que": "Tus carreras, semestres, asignaturas y notas. Solo los ves tú."
+      },
+      "cuenta": {
+        "nombre": "Tu cuenta, si te registras",
+        "que": "Tu email y, si entras con Google, también el nombre y la foto que nos da. Puedes usar CalcuNote sin registrarte."
+      },
+      "publico": {
+        "nombre": "Lo que compartes",
+        "que": "Las plantillas que publicas, con tu alias, las puede ver cualquiera. Los cambios que propones los ve, con tu alias, quien publicó la plantilla. También guardamos los reportes que envías y lo que añades al catálogo."
+      },
+      "sesion": {
+        "nombre": "Tu sesión",
+        "que": "La dirección IP y el navegador desde los que entras, para mantener tu sesión y proteger el servicio."
+      },
+      "errores": {
+        "nombre": "Los errores de la app",
+        "que": "Qué ha fallado, en qué página y con qué navegador. Quitamos los datos personales antes de enviarlo."
+      },
+      "uso": {
+        "nombre": "Cómo se usa la app, si lo aceptas",
+        "que": "Qué se visita y qué se hace, sin notas ni nombres. Está explicado en <cookies>Cookies</cookies>."
+      },
+      "no": "No vendemos tus datos, no ponemos publicidad y no tomamos decisiones automáticas sobre ti."
+    },
+    "base": {
+      "titulo": "Para qué y por qué podemos",
+      "servicio": "Para que la app funcione: guardar lo que apuntas, tu cuenta y lo que compartes. Es necesario para darte el servicio que pides. Sin un email o una cuenta de Google no puedes registrarte, pero sí usar la app.",
+      "interes": "Para arreglar errores, evitar abusos y revisar lo que se reporta. Es nuestro interés legítimo en que CalcuNote funcione y sea seguro.",
+      "permiso": "Para saber cómo se usa y mejorarla, solo con tu permiso. Puedes retirarlo cuando quieras en <cookies>Cookies</cookies>."
+    },
+    "cuanto": {
+      "titulo": "Cuánto tiempo",
+      "registro": {
+        "nombre": "Con cuenta",
+        "que": "Hasta que la borres."
+      },
+      "sin": {
+        "nombre": "Sin registrarte",
+        "que": "Hasta que lo borres o pasen 90 días sin que entres."
+      },
+      "publicado": {
+        "nombre": "Lo que has compartido",
+        "que": "Si borras la cuenta, las plantillas publicadas, los reportes y lo añadido al catálogo se quedan sin decir de quién eran. Las propuestas y las plantillas que habías retirado se borran."
+      },
+      "errores": {
+        "nombre": "Errores",
+        "que": "Como mucho, 90 días."
+      },
+      "uso": {
+        "nombre": "Uso de la app",
+        "que": "Como mucho, un año. Si borras la cuenta, lo borramos en el plazo de un mes."
+      }
+    },
+    "quien": {
+      "titulo": "Quién nos ayuda",
+      "que": "Trabajamos con estos proveedores. Cada uno recibe solo lo que necesita.",
+      "supabase": {
+        "nombre": "Supabase",
+        "que": "Guarda la base de datos y las cuentas, en Alemania."
+      },
+      "vercel": {
+        "nombre": "Vercel",
+        "que": "Aloja la app. Recibe tu dirección IP al visitarla."
+      },
+      "resend": {
+        "nombre": "Resend",
+        "que": "Envía los emails para entrar. Recibe tu email."
+      },
+      "google": {
+        "nombre": "Google",
+        "que": "Si entras con tu cuenta de Google. Su botón se carga en la página de la cuenta."
+      },
+      "cloudflare": {
+        "nombre": "Cloudflare",
+        "que": "Comprueba que no eres un robot, con datos como tu dirección IP y tu navegador."
+      },
+      "sentry": {
+        "nombre": "Sentry",
+        "que": "Recibe los errores de la app, en Alemania."
+      },
+      "posthog": {
+        "nombre": "PostHog",
+        "que": "Mide el uso, si lo aceptas, en Alemania."
+      },
+      "fuera": "Algunos son empresas de Estados Unidos o pueden tratar datos allí. En ese caso, se protegen con el Marco de Privacidad de Datos entre la Unión Europea y Estados Unidos o con las cláusulas tipo que aprueba la Comisión Europea."
+    },
+    "derechos": {
+      "titulo": "Tus derechos",
+      "tu": "En <cuenta>tu cuenta</cuenta> puedes descargar tus datos y borrarlo todo, sin pedírselo a nadie. También si no te has registrado.",
+      "escribe": "Además, puedes pedirnos ver, corregir o borrar tus datos, que limitemos su uso, oponerte a él o llevártelos. Escribe a <email>{contacto}</email> y te responderemos en un mes como mucho.",
+      "aepd": "Si crees que no lo hemos hecho bien, puedes reclamar ante la <aepd>Agencia Española de Protección de Datos</aepd>."
+    },
+    "menores": {
+      "titulo": "Si tienes menos de 14 años",
+      "que": "Necesitas que tu madre, tu padre o quien te tutele lo autorice."
+    },
+    "cambios": {
+      "titulo": "Si esto cambia",
+      "que": "Actualizaremos esta página y su fecha. Si el cambio es importante, avisaremos en la app."
+    }
   }
 }
