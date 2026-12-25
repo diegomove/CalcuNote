@@ -590,6 +590,7 @@ export type Database = {
           usuario_id: string;
         }[];
       };
+      demasiado_profunda: { Args: { p_estructura: Json }; Returns: boolean };
       descartar_reportes: {
         Args: { p_reportes: string[] };
         Returns: undefined;

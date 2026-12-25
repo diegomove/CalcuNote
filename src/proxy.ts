@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { COOKIES_SESION } from "@/server/cookie-sesion";
+
 /**
  * Renueva la sesión de Supabase antes de pintar cada página, para que los
  * Server Components la encuentren vigente. No crea cuentas: la cuenta anónima
@@ -17,6 +19,7 @@ export async function proxy(request: NextRequest) {
 
   let respuesta = NextResponse.next({ request });
   const supabase = createServerClient(url, clave, {
+    cookieOptions: COOKIES_SESION,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (aGuardar, cabeceras) => {
