@@ -31,7 +31,9 @@ export const fetchVigilado: typeof fetch = async (entrada, opciones) => {
     throw e;
   }
   if (respuesta.ok) return respuesta;
-  if (respuesta.status >= 500) avisar(String(respuesta.status));
+  // 429 al entrar o renovar la sesión: hay que subir el límite en Supabase.
+  if (respuesta.status >= 500 || respuesta.status === 429)
+    avisar(String(respuesta.status));
   else if (respuesta.url.includes("/rest/v1/")) {
     const cuerpo: unknown = await respuesta
       .clone()

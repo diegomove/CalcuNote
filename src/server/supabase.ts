@@ -1,10 +1,12 @@
 import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 import { COOKIES_SESION } from "./cookie-sesion";
 import { leerEntorno } from "./entorno";
+import { conLimite } from "./sesion-a-salvo";
 import type { Database } from "./tipos-bd";
 import { fetchVigilado } from "./vigilar";
 
@@ -18,12 +20,15 @@ export async function crearClienteSupabase() {
   const almacen = await cookies();
   const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = leerEntorno();
 
+  const limite = conLimite(fetchVigilado);
+
   return createServerClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    global: { fetch: fetchVigilado },
+    global: { fetch: limite.fetch },
     cookieOptions: COOKIES_SESION,
     cookies: {
       getAll: () => almacen.getAll(),
       setAll: (aGuardar) => {
+        if (limite.superado()) return;
         try {
           for (const { name, value, options } of aGuardar) {
             almacen.set(name, value, options);
@@ -59,14 +64,21 @@ export async function haySesion(): Promise<boolean> {
  * reiniciada), la firma del token sigue siendo válida, así que getClaims no
  * lo detecta: getUser pregunta al servidor de autenticación y, si el usuario
  * no está, se empieza con una cuenta anónima nueva. «robot» si la
- * comprobación no ha pasado.
+ * comprobación no ha pasado. Si Supabase no puede responder ahora, «fallo»:
+ * no se sabe si el usuario existe, y una cuenta nueva taparía la que tiene.
  */
 export async function asegurarUsuario(
   supabase: Awaited<ReturnType<typeof crearClienteSupabase>>,
   captcha: string,
 ): Promise<"ok" | "robot" | "fallo"> {
-  const { data } = await supabase.auth.getUser();
+  const { data, error: alMirar } = await supabase.auth.getUser();
   if (data.user) return "ok";
+  if (
+    isAuthRetryableFetchError(alMirar) ||
+    alMirar?.status === 429 ||
+    (alMirar?.status ?? 0) >= 500
+  )
+    return "fallo";
   await supabase.auth.signOut({ scope: "local" });
   const { error } = await supabase.auth.signInAnonymously({
     options: { captchaToken: captcha || undefined },

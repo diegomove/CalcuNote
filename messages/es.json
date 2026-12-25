@@ -1,7 +1,8 @@
 {
   "Metadatos": {
     "titulo": "CalcuNote",
-    "descripcion": "Calcula tu nota de cada asignatura y lo que te falta para aprobar."
+    "descripcion": "Calcula tu nota de cada asignatura y lo que te falta para aprobar.",
+    "saturado": "Hay mucha gente a la vez en CalcuNote. Tus notas están a salvo: esta página se volverá a cargar sola en unos segundos."
   },
   "Muestra": {
     "titulo": "Primer cuatrimestre",

@@ -2,6 +2,10 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { COOKIES_SESION } from "@/server/cookie-sesion";
+import { conLimite } from "@/server/sesion-a-salvo";
+import { fetchVigilado } from "@/server/vigilar";
+
+import mensajes from "../messages/es.json";
 
 /**
  * Renueva la sesión de Supabase antes de pintar cada página, para que los
@@ -18,7 +22,9 @@ export async function proxy(request: NextRequest) {
   if (!url || !clave || !conSesion) return NextResponse.next({ request });
 
   let respuesta = NextResponse.next({ request });
+  const limite = conLimite(fetchVigilado);
   const supabase = createServerClient(url, clave, {
+    global: { fetch: limite.fetch },
     cookieOptions: COOKIES_SESION,
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -39,6 +45,18 @@ export async function proxy(request: NextRequest) {
 
   // Comprueba el token y, si ha caducado, lo renueva (llama a setAll).
   await supabase.auth.getClaims();
+  // Sin poder renovarla, la página saldría vacía, como si no hubiera notas.
+  // Mejor pedir que se espere: la sesión se conserva y se reintenta solo.
+  if (limite.superado())
+    return new NextResponse(mensajes.Metadatos.saturado, {
+      status: 503,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Retry-After": "15",
+        Refresh: "15",
+      },
+    });
   return respuesta;
 }
 
