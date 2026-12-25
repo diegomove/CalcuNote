@@ -71,7 +71,14 @@ export default async function PaginaPrivacidad() {
       <Seccion titulo={t("cuanto.titulo")}>
         <Lista
           filas={(
-            ["registro", "sin", "publicado", "errores", "uso"] as const
+            [
+              "registro",
+              "sin",
+              "publicado",
+              "copias",
+              "errores",
+              "uso",
+            ] as const
           ).map((c) => ({
             nombre: t(`cuanto.${c}.nombre`),
             que: t(`cuanto.${c}.que`),
