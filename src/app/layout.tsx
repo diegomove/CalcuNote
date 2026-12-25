@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Chivo, Chivo_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -34,8 +34,18 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t("titulo"),
     description: t("descripcion"),
+    // Instalada en un iPhone: su nombre y sin la barra de Safari.
+    appleWebApp: { capable: true, title: "CalcuNote" },
   };
 }
+
+// La barra del móvil, del color del fondo (`--fondo` en tokens.css).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#111216" },
+  ],
+};
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
