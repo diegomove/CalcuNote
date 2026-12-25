@@ -14,6 +14,9 @@ export default defineConfig({
   forbidOnly: enCI,
   retries: enCI ? 2 : 0,
   reporter: enCI ? [["github"], ["html", { open: "never" }]] : "list",
+  // Al crear el primer semestre se espera a Cloudflare (Turnstile): unos 2 s,
+  // y más con varios tests a la vez. Los 5 s por defecto se quedan cortos.
+  expect: { timeout: 15_000 },
   use: {
     baseURL: `http://localhost:${puerto}`,
     trace: "on-first-retry",

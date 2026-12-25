@@ -96,12 +96,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <EnlaceCuenta />
             </nav>
             {children}
-            <footer className="mt-auto flex px-4 pb-4 sm:px-8">
+            <footer className="mt-auto flex gap-5 px-4 pb-4 sm:px-8">
               <Link
                 href="/cookies"
                 className="inline-flex min-h-11 items-center text-sm text-texto-suave underline-offset-4 hover:underline"
               >
                 {t("Cookies.titulo")}
+              </Link>
+              <Link
+                href="/privacidad"
+                className="inline-flex min-h-11 items-center text-sm text-texto-suave underline-offset-4 hover:underline"
+              >
+                {t("Privacidad.titulo")}
               </Link>
             </footer>
             {POSTHOG_KEY && consentimiento === null && <AvisoCookies />}

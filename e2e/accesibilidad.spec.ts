@@ -40,6 +40,10 @@ const estructura = (nota: number | null) =>
 async function revisar(page: Page, donde: string) {
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    // Una ventana a medio aparecer es translúcida: axe mediría otro contraste.
+    await page.evaluate(() =>
+      Promise.allSettled(document.getAnimations().map((a) => a.finished)),
+    );
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
@@ -94,14 +98,21 @@ test("las páginas cumplen WCAG 2.2 AA en lo que se puede comprobar solo", async
     "/carrera",
     "/cuenta",
     "/cookies",
+    "/privacidad",
     "/catalogo",
     `/plantillas/${plantilla}`,
-    "/moderacion",
   ]) {
     await page.goto(ruta);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await revisar(page, ruta);
   }
+});
+
+// Aparte: en una base con muchos restos de tests, la lista es muy larga.
+test("también el panel de moderación", async ({ page }) => {
+  await page.goto("/moderacion");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await revisar(page, "/moderacion");
 });
 
 test("y también las ventanas", async ({ page }) => {
