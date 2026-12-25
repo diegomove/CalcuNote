@@ -116,6 +116,8 @@ export function Ordenable<T extends { id: string }>({
       collisionDetection={closestCenter}
       onDragEnd={alSoltar}
       accessibility={{
+        // Los avisos, fuera de la lista: dentro de un <ul> solo caben <li>.
+        container: typeof document === "undefined" ? undefined : document.body,
         screenReaderInstructions: { draggable: t("instrucciones") },
         announcements: {
           onDragStart: ({ active }) =>

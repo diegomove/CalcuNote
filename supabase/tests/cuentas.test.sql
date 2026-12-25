@@ -59,8 +59,8 @@ insert into public.carreras (id, nombre) values ('00000000-0000-0000-0000-000000
 insert into public.semestres (id, nombre, carrera_id) values ('00000000-0000-0000-0000-00000000b003', 'D1', '00000000-0000-0000-0000-00000000c003');
 insert into public.asignaturas (semestre_id, nombre, estructura) values ('00000000-0000-0000-0000-00000000b002', 'Álgebra', '{}');
 insert into public.traspasos (id) values ('00000000-0000-0000-0000-00000000f001');
-select is(
-  (select count(*)::integer from public.traspasos), 0,
+select throws_ok(
+  $$ select * from public.traspasos $$, '42501', null,
   'nadie lee los traspasos'
 );
 select is(

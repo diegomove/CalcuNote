@@ -3,6 +3,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
+import { COOKIES_SESION } from "./cookie-sesion";
 import { leerEntorno } from "./entorno";
 import type { Database } from "./tipos-bd";
 import { fetchVigilado } from "./vigilar";
@@ -19,6 +20,7 @@ export async function crearClienteSupabase() {
 
   return createServerClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     global: { fetch: fetchVigilado },
+    cookieOptions: COOKIES_SESION,
     cookies: {
       getAll: () => almacen.getAll(),
       setAll: (aGuardar) => {

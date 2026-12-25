@@ -9,7 +9,30 @@ const {
   SENTRY_AUTH_TOKEN,
 } = process.env;
 
+/**
+ * Para todas las páginas (ADR-0032). La CSP no limita los scripts: harían
+ * falta los de Next, Google, Cloudflare y Vercel, y la app no pinta HTML ajeno.
+ */
+const cabeceras = [
+  // Nadie puede meter la app en un marco para engañar con los clics.
+  {
+    key: "Content-Security-Policy",
+    value:
+      "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+  },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // A otras webs, solo el dominio: nunca qué semestre se estaba viendo.
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  headers: async () => [{ source: "/:path*", headers: cabeceras }],
   env: {
     // Para separar en Sentry los errores de cada entorno (issue #4).
     SENTRY_ENTORNO:
