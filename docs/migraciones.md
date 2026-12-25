@@ -19,17 +19,19 @@ Reglas:
 
 En cada PR, el trabajo **Migraciones desde cero** arranca un Postgres vacío y aplica todas las migraciones con `supabase db reset`. Una migración rota hace fallar el check `ci` y el PR no se puede fusionar.
 
-## Despliegue a staging
+## Despliegue a producción
 
-Al fusionar en `staging` un PR que cambia `supabase/migrations/` (o el propio workflow), el workflow [`migraciones-staging.yml`](../.github/workflows/migraciones-staging.yml) ejecuta `supabase db push --remote=<proyecto>`, que aplica solo las migraciones que staging todavía no tiene. También se puede lanzar a mano desde la pestaña **Actions**, una vez que el workflow está en `main`.
+Solo hay una base de datos en la nube, la de producción (ADR-0034). Al publicar en `main` una versión que cambia `supabase/migrations/`, el workflow [`migraciones-produccion.yml`](../.github/workflows/migraciones-produccion.yml) ejecuta `supabase db push --remote=<proyecto>`, que aplica solo las migraciones que faltan. También se puede lanzar a mano desde la pestaña **Actions**.
 
-Configuración en GitHub (**Settings → Environments → `staging`**, solo desplegable desde la rama `staging`):
+**Antes de publicar una migración**, hay que hacer una copia de seguridad ([`docs/copias.md`](copias.md)).
 
-| Tipo     | Nombre                  | Valor                                     |
-| -------- | ----------------------- | ----------------------------------------- |
-| Variable | `SUPABASE_PROJECT_REF`  | Id del proyecto Supabase de staging       |
-| Secreto  | `SUPABASE_ACCESS_TOKEN` | Token personal de Supabase                |
-| Secreto  | `SUPABASE_DB_PASSWORD`  | Contraseña de la base de datos de staging |
+Configuración en GitHub (**Settings → Environments → `production`**, solo desplegable desde la rama `main`):
+
+| Tipo     | Nombre                  | Valor                          |
+| -------- | ----------------------- | ------------------------------ |
+| Variable | `SUPABASE_PROJECT_REF`  | Id del proyecto de Supabase    |
+| Secreto  | `SUPABASE_ACCESS_TOKEN` | Token personal de Supabase     |
+| Secreto  | `SUPABASE_DB_PASSWORD`  | Contraseña de la base de datos |
 
 ### Orden entre código y base de datos
 
@@ -41,14 +43,10 @@ Vercel despliega el código y el workflow aplica las migraciones **a la vez**, a
 
 ## Datos del catálogo
 
-Las universidades y los grados (ADR-0022) están en `supabase/seed.sql`. En local y en la CI se cargan solos al crear la base; el workflow de staging **no** los carga. En una base local que ya existe, sin borrar nada:
+Las universidades y los grados (ADR-0022) están en `supabase/seed.sql`. En local y en la CI se cargan solos al crear la base; el workflow de producción **no** los carga. En una base local que ya existe, sin borrar nada:
 
 ```bash
 docker exec -i supabase_db_CalcuNote psql -U postgres -v ON_ERROR_STOP=1 --single-transaction < supabase/seed.sql
 ```
 
 Para actualizarlos desde el RUCT (por ejemplo, una vez al año): `npm run catalogo:actualizar`, revisar el diff y volver a cargarlos en cada entorno. Se puede repetir sin duplicar ni borrar nada.
-
-## Producción (cuando exista)
-
-Igual que staging, con un workflow `migraciones-produccion.yml` que se ejecuta al fusionar en `main`, un environment `production` limitado a la rama `main` y sus propios secretos (`SUPABASE_PROJECT_REF`, `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` del proyecto de producción). Opcionalmente, el environment puede exigir una aprobación manual antes de aplicar.

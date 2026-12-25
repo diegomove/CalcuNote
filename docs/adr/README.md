@@ -45,3 +45,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0031](0031-exportar-y-borrar-cuenta.md)                          | Descargar los datos y borrar la cuenta                            | Aceptado                   |
 | [0032](0032-seguridad-y-accesibilidad.md)                         | Revisión de seguridad y accesibilidad                             | Aceptado                   |
 | [0033](0033-copias-y-pausa.md)                                    | Copias de seguridad y pausa del plan gratuito                     | Aceptado                   |
+| [0034](0034-un-solo-proyecto-de-supabase.md)                      | Un solo proyecto de Supabase en la nube                           | Aceptado                   |
