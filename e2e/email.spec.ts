@@ -82,7 +82,7 @@ test("con el código, la cuenta sin registrar pasa a ser real con sus datos; se 
   await escribirCodigo(page, (await correo(page, email)).codigo);
   // Ya con cuenta: se elige el alias, y el email se ve en la cuenta.
   const panel = page.getByRole("dialog", { name: "Elige tu alias" });
-  await panel.getByLabel("Alias").fill(`codigo-${n}`.slice(0, 20));
+  await panel.getByLabel("Alias").fill(`c-${n}`);
   await panel.getByRole("button", { name: "Guardar" }).click();
   await expect(panel).toBeHidden();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
@@ -92,6 +92,10 @@ test("con el código, la cuenta sin registrar pasa a ser real con sus datos; se 
   // Se sale, y al volver a entrar con el email están sus datos.
   await page.goto("/cuenta");
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  // Hasta que no sale «Entrar», la sesión sigue abierta.
+  await expect(
+    page.getByRole("link", { name: "Entrar", exact: true }),
+  ).toBeVisible();
   await expect(semestre(page, `Con código ${n}`)).toHaveCount(0);
   await pedirCodigo(page, email);
   await escribirCodigo(page, (await correo(page, email)).codigo);

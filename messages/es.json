@@ -320,6 +320,10 @@
     "soltado": "{nombre} queda en la posición {posicion} de {total}.",
     "cancelado": "{nombre} vuelve a su sitio."
   },
+  "Comprobacion": {
+    "esperando": "Comprobando que no eres un robot…",
+    "fallo": "No hemos podido comprobar que no eres un robot. Revisa tu conexión, o si un bloqueador para a Cloudflare, e inténtalo de nuevo."
+  },
   "Cuenta": {
     "titulo": "Cuenta",
     "volver": "Tus semestres",
