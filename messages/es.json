@@ -809,6 +809,10 @@
         "nombre": "Lo que has compartido",
         "que": "Si borras la cuenta, las plantillas publicadas, los reportes y lo añadido al catálogo se quedan sin decir de quién eran. Las propuestas y las plantillas que habías retirado se borran."
       },
+      "copias": {
+        "nombre": "Copias de seguridad",
+        "que": "Lo borrado puede seguir en ellas hasta 30 días. Están cifradas."
+      },
       "errores": {
         "nombre": "Errores",
         "que": "Como mucho, 90 días."

@@ -44,3 +44,4 @@ Un **ADR** es un documento breve que registra **una** decisión importante: el c
 | [0030](0030-analitica-y-aviso-de-cookies.md)                      | Qué se mide y cómo se pide permiso                                | Aceptado                   |
 | [0031](0031-exportar-y-borrar-cuenta.md)                          | Descargar los datos y borrar la cuenta                            | Aceptado                   |
 | [0032](0032-seguridad-y-accesibilidad.md)                         | Revisión de seguridad y accesibilidad                             | Aceptado                   |
+| [0033](0033-copias-y-pausa.md)                                    | Copias de seguridad y pausa del plan gratuito                     | Aceptado                   |

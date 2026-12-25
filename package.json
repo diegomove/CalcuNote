@@ -21,6 +21,7 @@
     "db:tipos": "supabase gen types typescript --local > src/server/tipos-bd.ts && prettier --write src/server/tipos-bd.ts",
     "db:test": "supabase test db",
     "catalogo:actualizar": "node scripts/ruct.ts",
+    "copia": "node scripts/copia.ts",
     "iconos": "node scripts/iconos.ts"
   },
   "dependencies": {
