@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/*
+ * Tailwind solo conoce los tokens semánticos de Cobalto. Se borran sus
+ * colores, radios y tamaños de texto por defecto (`initial`), así que una
+ * clase como `bg-zinc-600` o `rounded-3xl` no existe y no se puede colar.
+ * `inline` hace que la clase use la variable (`var(--fondo)`) y no su valor,
+ * para que el tema oscuro funcione sin tocar los componentes.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-fondo: var(--fondo);
+  --color-panel: var(--panel);
+  --color-hover: var(--hover);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-linea: var(--linea);
+  --color-borde-control: var(--borde-control);
+  --color-evaluado: var(--evaluado);
+  --color-sobre-evaluado: var(--sobre-evaluado);
+  --color-pendiente: var(--pendiente);
+  --color-pendiente-texto: var(--pendiente-texto);
+  --color-borde-pendiente: var(--borde-pendiente);
+  --color-accion: var(--accion);
+  --color-accion-activa: var(--accion-activa);
+  --color-sobre-accion: var(--sobre-accion);
+  --color-enlace: var(--enlace);
+  --color-foco: var(--foco);
+  --color-alerta: var(--alerta);
+  --color-aprobado: var(--aprobado);
+  --color-velo: var(--velo);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Tipografía (ADR-0014): las variables las declara next/font en layout.tsx. */
+  --font-*: initial;
+  --font-sans: var(--font-chivo), system-ui, sans-serif;
+  --font-mono: var(--font-chivo-mono), ui-monospace, monospace;
+
+  /* Escala de texto: 13 · 14 · 15 · 16 · 18 · 24 · 36. Nada por debajo de 13 px. */
+  --text-*: initial;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.25;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.2;
+  --text-nota: 2.25rem;
+  --text-nota--line-height: 1;
+
+  /* Radios: pequeños y con nombre de uso. */
+  --radius-*: initial;
+  --radius-panel: 0.375rem;
+  --radius-control: 0.375rem;
+  --radius-full: 9999px;
+
+  /* Movimiento (los valores, y su versión reducida, están en tokens.css). */
+  --ease-salida: var(--curva-salida);
+
+  /* El espaciado se queda en la escala de Tailwind: múltiplos de 4 px. */
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/*
+ * Tailwind 4 deja la flecha normal sobre los botones; aquí, todo lo que se
+ * pulsa muestra la mano (también los desplegables y las casillas).
+ */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    cursor: pointer;
+  }
+}

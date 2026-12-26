@@ -30,8 +30,8 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
 - Publicar en la librería **requiere cuenta real**.
 - Al registrarse, el usuario elige un **alias público** (modificable). El email nunca se muestra.
 - **Borrar cuenta** desde los ajustes: se eliminan todos los datos personales; las plantillas publicadas permanecen **anonimizadas** ("autor eliminado").
-- **Exportar datos** en JSON (portabilidad, RGPD).
-- Protección: **CAPTCHA invisible** (Cloudflare Turnstile) en la creación de cuentas anónimas y en la petición de enlaces mágicos, y **límite de peticiones** (*rate limiting*) en acciones sensibles (publicar, reportar, pedir email).
+- **Exportar datos**: todo en JSON (portabilidad, RGPD), y las carreras, semestres, asignaturas y notas en Excel o CSV ([ADR-0031](./adr/0031-exportar-y-borrar-cuenta.md)).
+- Protección: **CAPTCHA invisible** (Cloudflare Turnstile) en la creación de cuentas anónimas y en la petición de enlaces mágicos, y **límite de peticiones** (_rate limiting_) en acciones sensibles (publicar, reportar, pedir email).
 - Limpieza periódica de **cuentas anónimas inactivas** (más de 90 días).
 
 ### 4.2 Semestres
@@ -46,6 +46,7 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
 - Se crean **a mano** o **copiando una plantilla** de la librería.
 - Campos:
   - **nombre**;
+  - **código** (opcional, no único; p. ej. "PRO" para Programación). Muchos alumnos conocen las asignaturas por su código, así que se muestra bajo el nombre;
   - **escala** (ver 4.4);
   - **créditos** (opcional, informativo);
   - **nota objetivo** (opcional; por defecto, aprobar);
@@ -54,7 +55,8 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
   - El modelo de datos admite profundidad arbitraria; la **interfaz del MVP muestra 2 niveles** (bloque → elementos).
   - Cada componente tiene **nombre**, **peso** (% dentro de su nivel) y **nota mínima** opcional.
   - Las notas se introducen en las **hojas** del árbol.
-  - Los pesos de cada nivel **deberían sumar 100 %**: si no, la app avisa, pero permite guardar.
+  - Los pesos de cada nivel deben sumar **al menos 100 %**. Si suman menos, la app no calcula y muestra qué nivel falla, aunque permite guardar. Pueden pasar de 100 % (trabajos para subir nota); la nota final nunca pasa del máximo de la escala ([ADR-0013](./adr/0013-aclaraciones-del-calculo-y-opciones-de-evaluacion.md)).
+  - **Opciones de evaluación**: un bloque, o la asignatura entera, puede tener varias opciones de pesos sobre los mismos componentes (p. ej. continua o final). Cuenta **la mejor** para el alumno o **la que escogió**, según la asignatura. Cada opción hereda las notas mínimas, y puede cambiarlas o quitarlas.
   - Acción **"repartir a partes iguales"** entre los hijos de un bloque.
 - Una asignatura copiada de la librería es una **copia independiente y editable** que recuerda su **plantilla y versión de origen**.
 
@@ -67,16 +69,17 @@ Una aplicación web (mobile-first, instalable como PWA) en la que el estudiante:
 
 ### 4.5 Cálculo de notas
 
-Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) para el detalle.
+Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) y [ADR-0013](./adr/0013-aclaraciones-del-calculo-y-opciones-de-evaluacion.md) para el detalle.
 
 - **Nota actual**: media ponderada recursiva del árbol, contando **0 en los huecos sin nota**.
 - **Nota necesaria**: en cada hueco vacío se muestra la nota que hace falta para llegar al objetivo (por defecto, aprobar), suponiendo una nota uniforme en lo pendiente y **respetando las notas mínimas** (algoritmo iterativo).
-- **Notas mínimas**: si alguna no se cumple, la nota final es `min(media, tope)` y la app explica el motivo ("Suspenso: no alcanzas el mínimo de 4 en el Examen final").
+- **Notas mínimas**: si alguna no se cumple (con el componente ya evaluado del todo), la nota final es `min(media, tope)` y la app explica el motivo ("Suspenso: no alcanzas el mínimo de 4 en el Examen final").
+- **Estado**: _aprobada_ (ya no puede bajar del aprobado), _suspensa_ (ya no puede llegar) o _en curso_.
 - **Casos límite**:
   - Todo evaluado → no se muestra nota necesaria.
-  - Objetivo inalcanzable → "Ya no es posible llegar a un 7".
-  - Objetivo garantizado → "Aprobado asegurado".
-- **Sin redondeo**: el aprobado se compara con la nota exacta. Las notas se **muestran truncadas** a los decimales de la escala (4,96 → 4,9), para que lo mostrado nunca contradiga el estado de aprobado o suspenso.
+  - Objetivo inalcanzable → "Ni con la nota máxima en lo que falta llegas al 5" y la nota en rojo.
+  - Objetivo garantizado → la nota en verde, y los huecos piden el mínimo de la escala. Sin texto aparte (issue #7); el lector de pantalla dice «aprobada» o «suspensa».
+- **Sin redondeo**: el aprobado se compara con la nota exacta. Las notas se **muestran truncadas** a los decimales de la escala (4,96 → 4,9), para que lo mostrado nunca contradiga el estado de aprobado o suspenso. Las notas necesarias se muestran **redondeadas hacia arriba** (4,91 → 5,0), para que sacar lo mostrado siempre baste.
 - El cálculo se ejecuta en el **navegador** (respuesta instantánea) con un módulo de dominio puro.
 
 ### 4.6 Librería comunitaria
@@ -86,10 +89,11 @@ Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) para el detalle.
   - Los usuarios pueden **crear entradas** que falten. Antes de crearlas se muestran coincidencias aproximadas ("¿Te refieres a…?", con búsqueda difusa `pg_trgm`).
   - Las entradas creadas por usuarios quedan **sin verificar** hasta que las revisa un moderador.
 - **Asignatura del catálogo** (entidad única por grado) ≠ **Plantilla** (una forma concreta de evaluarla, de un autor).
-  - Puede haber **varias plantillas** por asignatura, con **curso académico** y **grupo/profesor** opcionales.
+  - Puede haber **varias plantillas** por asignatura, con **curso académico** opcional. Sin grupo ni profesor (ADR-0024).
   - Las plantillas tienen **versiones inmutables** (v1, v2…). El autor puede publicar versiones nuevas.
-- **Búsqueda** ordenada por curso más reciente y número de usos (copias).
+- **Búsqueda** por nombre **o código** de la asignatura, ordenada por número de usos (copias) y, a igual número, por curso más reciente. Como el código no es único, cada resultado muestra también su grado y universidad.
 - **Publicar** una asignatura propia crea una plantilla, o una versión nueva si es tuya. **Nunca se publican notas.**
+- **Propuestas de cambio**: quien tiene una copia de la plantilla de otra persona le propone sus cambios; el autor los compara y los acepta (se publica la versión siguiente) o los rechaza (ADR-0028).
 - **Moderación mínima**: botón "Reportar" (spam, ofensivo, datos erróneos) y **despublicar** (las copias existentes no se ven afectadas).
 
 ### 4.7 Interfaz y experiencia
@@ -97,21 +101,21 @@ Ver [ADR-0007](./adr/0007-modelo-de-calculo.md) para el detalle.
 - **Mobile-first**, responsive y **PWA instalable** (sin modo sin conexión en el MVP).
 - **Modo claro y oscuro**, que sigue la preferencia del sistema.
 - Accesibilidad **WCAG 2.2 AA**: contraste, teclado, lectores de pantalla. Los estados (aprobado, en riesgo, suspenso) nunca dependen solo del color.
-- Dirección visual **Cobalto** ([ADR-0012](./adr/0012-direccion-visual-cobalto.md)): sobria y suiza, un solo acento azul cobalto, tipografía Bricolage Grotesque y barra apilada de aportación por bloque.
+- Dirección visual de **paneles de asignatura** con la paleta Grafito ([ADR-0015](./adr/0015-paneles-de-asignatura-y-paleta-grafito.md)): una tira de componentes proporcional al peso en cada panel, la nota necesaria en los huecos y nada de información derivable. Tipografía Chivo con las notas en Chivo Mono ([ADR-0014](./adr/0014-tipografia-chivo-y-chivo-mono.md)).
 
 ### 4.8 Observabilidad y privacidad
 
 - **Sentry** para errores (cliente y servidor), sin datos personales.
-- **PostHog (UE)** para la analítica de producto: eventos, embudos, retención y grabaciones de sesión con **enmascaramiento estricto de las notas**.
+- **PostHog (UE)** para la analítica de producto: eventos, embudos y retención, sin notas ni nombres (ADR-0030). Las grabaciones de sesión quedan para después del lanzamiento (#70).
 - **Banner de consentimiento** conforme a la AEPD:
   - nada de analítica antes de aceptar;
   - "Rechazar" al mismo nivel que "Aceptar";
-  - consentimiento por categorías y revocable.
+  - una sola finalidad, y revocable desde el pie de página.
 - Todos los datos alojados en la **UE**.
 
 ## 5. Fuera del MVP (fase 2 y posteriores)
 
-- **Propuestas de cambio** a plantillas (al estilo de una PR): diff de árboles, bandeja del autor, aceptar o rechazar, resolución de conflictos y la solución al problema del autor que abandona la app.
+- **Propuestas de cambio:** hechas en su forma básica (ADR-0028). Quedan para después mezclar cambios automáticamente, los avisos por email y qué hacer con las plantillas de un autor que abandona la app.
 - Aviso de "hay una versión más reciente de la plantilla de origen".
 - Modo sin conexión.
 - Escalas invertidas y de letras.

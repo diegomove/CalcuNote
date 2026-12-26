@@ -1,0 +1,877 @@
+{
+  "Metadatos": {
+    "titulo": "CalcuNote",
+    "descripcion": "Calcula tu nota de cada asignatura y lo que te falta para aprobar.",
+    "saturado": "Hay mucha gente a la vez en CalcuNote. Tus notas están a salvo: esta página se volverá a cargar sola en unos segundos."
+  },
+  "Muestra": {
+    "titulo": "Primer cuatrimestre",
+    "anadir": "Añadir asignatura",
+    "controles": "Controles",
+    "botonPrimario": "Guardar",
+    "botonSecundario": "Cancelar",
+    "botonDesactivado": "Desactivado",
+    "campoNombre": "Nombre de la asignatura",
+    "campoNombreAyuda": "Como aparece en tu guía docente.",
+    "campoCreditos": "Créditos",
+    "campoCreditosError": "Escribe un número mayor que 0.",
+    "ejemplo": "Datos de ejemplo. Escribe notas en los campos para ver cómo se recalcula."
+  },
+  "Asignatura": {
+    "minimo": "mín. {minimo}",
+    "necesitas": "Necesitas al menos un {nota}",
+    "fueraDeEscala": "Escribe una nota entre {min} y {max}",
+    "minimoIncumplido": "No llegas al mínimo de {minimo} en {componente}.",
+    "minimoInalcanzable": "Ya no puedes llegar al mínimo de {minimo} en {componente}.",
+    "objetivoInalcanzable": "Ni con la nota máxima en lo que falta llegas al {objetivo}.",
+    "pesosIncompletos": "Los pesos suman {suma} %. Deben llegar al 100 %.",
+    "pesosIncompletosBloque": "Los pesos de {bloque} suman {suma} %. Deben llegar al 100 %.",
+    "editarEvaluacion": "Editar evaluación",
+    "errorGuardar": "No se ha podido guardar la nota. Reintentando…",
+    "formaElegida": "Forma de evaluar",
+    "formaElegidaDe": "Forma de evaluar de {bloque}",
+    "formaSi": "{forma}, si {condiciones}",
+    "condicion": "{elemento} ≥ {nota}",
+    "bonusHasta": "bonus +{porcentaje} %",
+    "ects": "{ects} ECTS",
+    "conflicto": {
+      "texto": "«{elemento}» se guardó en otro sitio con {suyo}; aquí pusiste {mio}.",
+      "textoForma": "La forma de evaluar se cambió en otro sitio a «{suyo}»; aquí elegiste «{mio}».",
+      "usar": "Usar {valor}",
+      "mantener": "Mantener {valor}",
+      "vacia": "sin nota"
+    },
+    "estadoAprobada": ", aprobada",
+    "estadoSuspensa": ", suspensa"
+  },
+  "Semestres": {
+    "titulo": "Tus semestres",
+    "vacio": "Agrupa tus asignaturas por cuatrimestre. Empieza creando el primero.",
+    "nuevo": "Nuevo semestre",
+    "nombre": "Nombre",
+    "curso": "Curso académico",
+    "cursoAyuda": "Opcional. Por ejemplo, 2026-27.",
+    "crear": "Crear semestre",
+    "creando": "Creando…",
+    "errores": {
+      "nombre": "Escribe un nombre de hasta 80 caracteres.",
+      "cursoAcademico": "Escribe como mucho 20 caracteres.",
+      "guardar": "No se ha podido guardar el semestre. Inténtalo de nuevo.",
+      "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
+      "borrar": "No se ha podido eliminar el semestre. Inténtalo de nuevo."
+    },
+    "cancelar": "Cancelar",
+    "editar": "Editar semestre",
+    "editarDe": "Editar {nombre}",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "eliminarSemestre": "Eliminar semestre",
+    "confirmarTitulo": "¿Eliminar «{nombre}»?",
+    "confirmarTexto": "{asignaturas, plural, =0 {No tiene asignaturas.} one {Se borrará también su asignatura, con sus notas.} other {Se borrarán también sus # asignaturas, con sus notas.}} No se puede deshacer.",
+    "eliminar": "Eliminar",
+    "eliminando": "Eliminando…",
+    "carrera": "Mi carrera",
+    "carreraVacia": "Aún no tiene semestres.",
+    "carreraCampo": "Carrera",
+    "traer": {
+      "titulo": "Traer de {semestre}",
+      "ayuda": "Las marcadas se copian sin notas.",
+      "suspendida": "Suspendida",
+      "enCurso": "En curso"
+    }
+  },
+  "Error": {
+    "titulo": "No se ha podido cargar la página",
+    "texto": "Puede ser un fallo momentáneo de conexión. Tus datos no se han perdido.",
+    "reintentar": "Reintentar"
+  },
+  "Semestre": {
+    "volver": "Tus semestres",
+    "vacio": "Añade tu primera asignatura para calcular su nota.",
+    "estadisticas": {
+      "titulo": "Resumen del semestre",
+      "media": "Media",
+      "mediaPonderada": "Media ponderada",
+      "mediaSimple": "Media simple",
+      "aprobadas": "Aprobadas",
+      "ects": "ECTS conseguidos",
+      "deTotal": "{valor} de {total}",
+      "pendientes": "Notas pendientes"
+    }
+  },
+  "NoEncontrada": {
+    "titulo": "Esta página no existe",
+    "texto": "Puede que el enlace esté mal o que lo que buscas se haya borrado.",
+    "volver": "Ir a tus semestres"
+  },
+  "Editor": {
+    "tituloNueva": "Nueva asignatura",
+    "tituloEditar": "Editar asignatura",
+    "tituloActualizar": "Actualizar plantilla",
+    "actualizar": "Actualizar",
+    "actualizando": "Actualizando…",
+    "cerrar": "Cerrar",
+    "nombre": "Nombre de la asignatura",
+    "codigo": "Código",
+    "codigoAyuda": "Opcional. Por ejemplo, PRO.",
+    "evaluacion": "Evaluación",
+    "evaluacionAyuda": "Cada elemento pesa un % de la nota. Agrupa varios en un bloque si comparten peso, como los parciales de Teoría.",
+    "bloque": "Bloque {n}",
+    "elemento": "Elemento {n}",
+    "elementoDe": "Elemento {n} del bloque {bloque}",
+    "nombreBloque": "Nombre del bloque",
+    "nombreElemento": "Nombre",
+    "peso": "Peso (%)",
+    "minimo": "Mínimo",
+    "quitar": "Quitar {que}",
+    "anadirElemento": "Añadir elemento",
+    "anadirBloque": "Añadir bloque",
+    "anadirElementoA": "Añadir elemento a {bloque}",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar",
+    "errores": {
+      "vacio": "Escribe un nombre.",
+      "largo": "Es demasiado largo.",
+      "numero": "Escribe un número.",
+      "peso": "El peso es un número de 0 en adelante.",
+      "fueraDeEscala": "Tiene que ir de {min} a {max}.",
+      "bloqueVacio": "Un bloque necesita al menos un elemento.",
+      "sinComponentes": "Añade al menos un elemento.",
+      "invalida": "Hay datos que no se pueden guardar. Revisa la evaluación.",
+      "guardar": "No se ha podido guardar. Inténtalo de nuevo.",
+      "resumen": "Revisa los campos marcados en rojo.",
+      "porcentaje": "Escribe un porcentaje mayor que 0 y de hasta 100.",
+      "escalaMax": "Tiene que ser mayor que el mínimo.",
+      "escalaAprobado": "Tiene que ser mayor que el mínimo y no pasar del máximo.",
+      "decimales": "Escribe 0, 1, 2 o 3.",
+      "ects": "Escribe un número mayor que 0.",
+      "borrar": "No se ha podido eliminar la asignatura. Inténtalo de nuevo."
+    },
+    "anadirElementoABloque": "Añadir elemento al bloque",
+    "mostrarAvanzadas": "Mostrar opciones avanzadas",
+    "ocultarAvanzadas": "Ocultar opciones avanzadas",
+    "avanzadasAyuda": "Mínimo: la nota que hace falta en ese elemento para poder aprobar la asignatura.",
+    "evaluacionAyudaFormas": "Los elementos son los mismos en todas las formas de evaluar. Los pesos son los de esta.",
+    "formas": {
+      "titulo": "Formas de evaluar",
+      "modo": "¿Qué forma cuenta?",
+      "modos": {
+        "mejor": "La que dé más nota",
+        "elegida": "La que yo elija",
+        "en_orden": "Depende de una condición (si… si no…)"
+      },
+      "sinNombre": "Sin nombre",
+      "conErrores": "con errores",
+      "anadir": "Añadir otra forma de evaluar",
+      "nombre": "Nombre de la forma",
+      "seAplicaSi": "Se aplica si…",
+      "ultima": "Es la última: se aplica si no se cumple ninguna de las anteriores.",
+      "condicion": "Condición {n}",
+      "condicionElemento": "Elemento",
+      "condicionNota": "Nota mínima",
+      "quitarCondicion": "Quitar la condición {n}",
+      "condicionesAyuda": "Tienen que cumplirse todas. Si no, se prueba la forma siguiente.",
+      "anadirCondicion": "Añadir condición",
+      "elementoSinNombre": "Elemento {n}",
+      "moverAntes": "Mover antes",
+      "moverDespues": "Mover después",
+      "quitar": "Quitar esta forma",
+      "continua": "Continua",
+      "nueva": "Forma {n}",
+      "enBloque": "{elemento} ({bloque})",
+      "bloqueSinNombre": "Bloque {n}"
+    },
+    "repartir": "Repartir a partes iguales",
+    "repartirEn": "Repartir a partes iguales en {nivel}",
+    "laAsignatura": "la asignatura",
+    "sumaBaja": "Los pesos de {nivel} suman {suma} %. Hasta llegar a 100 % no se puede calcular la nota.",
+    "bonus": {
+      "anadir": "Añadir bonus",
+      "titulo": "Bonus",
+      "nombre": "Nombre de la nota que da el bonus",
+      "multiplica": "Multiplica",
+      "notaFinal": "Nota final",
+      "porcentaje": "Sube hasta (%)",
+      "ayuda": "Con la nota máxima en el bonus, la nota sube ese porcentaje; con la mitad, la mitad. Nunca pasa del máximo.",
+      "soloSi": "Solo si…",
+      "siempre": "Sin condiciones, se aplica siempre.",
+      "condicion": "Condición {n} del bonus",
+      "condicionElemento": "Elemento",
+      "condicionNota": "Nota mínima",
+      "quitarCondicion": "Quitar la condición {n} del bonus",
+      "condicionesAyuda": "Tienen que cumplirse todas. Si no, no hay bonus.",
+      "anadirCondicion": "Añadir condición",
+      "sinBonus": "Nota sin bonus",
+      "enBloque": "{elemento} ({bloque})",
+      "elementoSinNombre": "Elemento {n}",
+      "bloqueSinNombre": "Bloque {n}",
+      "quitar": "Quitar el bonus"
+    },
+    "ects": "ECTS",
+    "ajustes": {
+      "titulo": "Escala y notas",
+      "escala": "Escala",
+      "escalas": {
+        "espana": "España (0–10, aprobado 5)",
+        "francia": "Francia (0–20, aprobado 10)",
+        "portugal": "Portugal (0–20, aprobado 9,5)",
+        "sobre100": "Sobre 100 (aprobado 50)",
+        "personalizada": "Personalizada"
+      },
+      "campos": {
+        "min": "Mínimo",
+        "max": "Máximo",
+        "aprobado": "Aprobado",
+        "decimales": "Decimales"
+      },
+      "objetivo": "Nota objetivo",
+      "tope": "Tope si no llegas a un mínimo",
+      "ayuda": "Vacíos, el objetivo es aprobar y el tope es el 90 % del aprobado.",
+      "confirmarTitulo": "¿Cambiar la escala?",
+      "confirmarTexto": "Esta asignatura ya tiene notas. Al guardar pasarán de la escala {de} a la {a} en proporción: un {nota} pasará a ser un {convertida}.",
+      "confirmar": "Cambiar la escala",
+      "cancelar": "Cancelar"
+    },
+    "eliminarAsignatura": "Eliminar asignatura",
+    "confirmarEliminar": "¿Eliminar «{nombre}»?",
+    "confirmarEliminarTexto": "Se borran también sus notas. No se puede deshacer.",
+    "eliminar": "Eliminar",
+    "eliminando": "Eliminando…",
+    "conflicto": {
+      "titulo": "Esta asignatura ha cambiado en otro sitio.",
+      "texto": "Se guardó otra versión mientras la editabas. Lo que has escrito sigue aquí.",
+      "guardarMia": "Guardar la mía",
+      "verGuardada": "Ver la guardada"
+    },
+    "publicar": "Publicar"
+  },
+  "Carrera": {
+    "titulo": "Mi carrera",
+    "volver": "Tus semestres",
+    "vacia": "Aún no hay asignaturas que contar. Crea un semestre y añade las tuyas.",
+    "irASemestres": "Ir a tus semestres",
+    "deTotal": "{valor} de {total}",
+    "medias": {
+      "titulo": "Medias",
+      "media": "Media",
+      "ponderada": "Media ponderada",
+      "basica": "Media básica",
+      "mejorIntento": "Media de mejores intentos",
+      "aprobadas": "Media de aprobadas"
+    },
+    "asignaturas": {
+      "titulo": "Asignaturas",
+      "superadas": "Superadas",
+      "suspendidas": "Suspendidas",
+      "enCurso": "En curso",
+      "ects": "ECTS conseguidos"
+    },
+    "notas": {
+      "titulo": "Notas",
+      "mejor": "Mejor nota",
+      "peor": "Peor nota"
+    },
+    "calificaciones": {
+      "titulo": "Calificaciones",
+      "sobresaliente": "Sobresaliente",
+      "notable": "Notable",
+      "aprobado": "Aprobado",
+      "suspenso": "Suspenso"
+    },
+    "porSemestre": "Media por semestre",
+    "grafico": {
+      "semestre": "Semestre",
+      "media": "Media",
+      "sinNotas": "sin notas",
+      "tabla": "Media de cada semestre, de {min} a {max}"
+    }
+  },
+  "Carreras": {
+    "editar": "Editar carrera",
+    "editarDe": "Editar {nombre}",
+    "nueva": "Nueva carrera",
+    "anadir": "Añadir otra carrera",
+    "nombre": "Nombre",
+    "nombreAyuda": "Por ejemplo, Ingeniería Informática.",
+    "crear": "Crear carrera",
+    "creando": "Creando…",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "cancelar": "Cancelar",
+    "eliminarCarrera": "Eliminar carrera",
+    "confirmarTitulo": "¿Eliminar «{nombre}»?",
+    "confirmarTexto": "{semestres, plural, =0 {No tiene semestres.} one {Se borrará también su semestre, con sus asignaturas y notas.} other {Se borrarán también sus # semestres, con sus asignaturas y notas.}} No se puede deshacer.",
+    "eliminar": "Eliminar",
+    "eliminando": "Eliminando…",
+    "elegir": "Tus carreras",
+    "errores": {
+      "nombre": "Escribe un nombre de hasta 80 caracteres.",
+      "guardar": "No se ha podido guardar la carrera. Inténtalo de nuevo.",
+      "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
+      "borrar": "No se ha podido eliminar la carrera. Inténtalo de nuevo."
+    }
+  },
+  "Ordenar": {
+    "mover": "Mover {nombre}",
+    "instrucciones": "Para mover, pulsa Espacio o Intro, usa las flechas y vuelve a pulsar Espacio o Intro para soltar. Escape cancela.",
+    "cogido": "Has cogido {nombre}, en la posición {posicion} de {total}.",
+    "encima": "{nombre} pasaría a la posición {posicion} de {total}.",
+    "soltado": "{nombre} queda en la posición {posicion} de {total}.",
+    "cancelado": "{nombre} vuelve a su sitio."
+  },
+  "Comprobacion": {
+    "esperando": "Comprobando que no eres un robot…",
+    "fallo": "No hemos podido comprobar que no eres un robot. Revisa tu conexión, o si un bloqueador para a Cloudflare, e inténtalo de nuevo."
+  },
+  "Cuenta": {
+    "titulo": "Cuenta",
+    "volver": "Tus semestres",
+    "entrar": "Entrar",
+    "explicacion": "Entra para guardar tus notas en tu cuenta y verlas en otros dispositivos. No pierdes lo que ya has apuntado.",
+    "continuarGoogle": "Continuar con Google",
+    "yendo": "Yendo a Google…",
+    "entrando": "Entrando…",
+    "errorGoogle": "No se ha podido entrar con Google. Inténtalo de nuevo.",
+    "errorEnlace": "El enlace no vale o ha caducado. Pide otro código.",
+    "email": {
+      "o": "o con tu email",
+      "campo": "Email",
+      "pedir": "Enviarme un código",
+      "pidiendo": "Enviando…",
+      "enviado": "Te hemos enviado un código a {email}. Escríbelo aquí o entra con el enlace del email.",
+      "codigo": "Código",
+      "entrar": "Entrar",
+      "entrando": "Entrando…",
+      "otro": "Usar otro email",
+      "errores": {
+        "email": "Escribe un email válido.",
+        "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
+        "espera": "Has pedido demasiados códigos. Espera unos minutos y vuelve a intentarlo.",
+        "enviar": "No se ha podido enviar el código. Inténtalo de nuevo.",
+        "codigo": "El código no es correcto o ha caducado."
+      }
+    },
+    "alias": "Alias",
+    "aliasAyuda": "Es público: firmará las plantillas que compartas. De 3 a 20 letras sin tilde, números, «.», «_» o «-».",
+    "elegirAlias": "Elige tu alias",
+    "cambiarAlias": "Cambiar el alias",
+    "correo": "Email",
+    "cerrarSesion": "Cerrar sesión",
+    "cancelar": "Cancelar",
+    "guardar": "Guardar",
+    "guardando": "Guardando…",
+    "errores": {
+      "formato": "De 3 a 20 letras sin tilde, números, «.», «_» o «-», empezando por letra o número.",
+      "ocupado": "Ese alias ya lo tiene otra persona. Prueba con otro.",
+      "guardar": "No se ha podido guardar. Inténtalo de nuevo."
+    },
+    "traspaso": {
+      "titulo": "Ya tenías una cuenta",
+      "texto": "En este navegador apuntaste {semestres, plural, one {# semestre} other {# semestres}} sin cuenta. ¿Los traes a tu cuenta?",
+      "traer": "Traerlos",
+      "descartar": "Descartarlos",
+      "error": "No se ha podido. Inténtalo de nuevo."
+    },
+    "accesos": "Accesos",
+    "errorDescarga": "No se han podido descargar tus datos. Inténtalo de nuevo.",
+    "datos": {
+      "titulo": "Tus datos",
+      "descargar": "Descargar mis datos",
+      "borrarCuenta": "Borrar mi cuenta",
+      "borrarTodo": "Borrar todo lo apuntado",
+      "borrada": "Se ha borrado todo.",
+      "formato": "Formato",
+      "xlsx": {
+        "nombre": "Excel",
+        "que": "Tu expediente por semestres, y todas tus notas en una tabla."
+      },
+      "csv": {
+        "nombre": "CSV",
+        "que": "Una sola tabla, para cualquier programa."
+      },
+      "json": {
+        "nombre": "JSON",
+        "que": "Todo lo que guardamos de ti, también plantillas y reportes."
+      },
+      "contenido": {
+        "titulo": "Contenido",
+        "notas": "Notas",
+        "asignaturas": "Asignaturas",
+        "semestres": "Semestres",
+        "carreras": "Carreras"
+      },
+      "separador": {
+        "titulo": "Separador",
+        "punto_y_coma": "Punto y coma ( ; )",
+        "coma": "Coma ( , )",
+        "tabulador": "Tabulador"
+      },
+      "decimales": {
+        "titulo": "Decimales",
+        "coma": "Con coma (7,5)",
+        "punto": "Con punto (7.5)"
+      },
+      "bajar": "Descargar",
+      "cerrar": "Cerrar",
+      "cancelar": "Cancelar",
+      "borrar": "Borrar",
+      "borrando": "Borrando…",
+      "avisoCuenta": "Se borran tu email, tu alias y todas tus carreras, semestres, asignaturas y notas. No se puede deshacer.",
+      "avisoTodo": "Se borran todos tus semestres, asignaturas y notas. No se puede deshacer.",
+      "avisoPlantillas": "Las plantillas que tengas publicadas se quedan, sin tu alias. Si no quieres, retíralas antes.",
+      "descargarAntes": "Descargar antes mis datos",
+      "palabra": "BORRAR",
+      "confirmar": "Escribe {palabra} para confirmar",
+      "errores": {
+        "palabra": "Escribe {palabra} para poder seguir.",
+        "guardar": "No se ha podido borrar. Inténtalo de nuevo."
+      }
+    }
+  },
+  "Catalogo": {
+    "titulo": "Universidades y grados",
+    "descripcion": "Las universidades españolas y sus grados.",
+    "buscar": "Universidad o grado",
+    "universidades": "Universidades",
+    "grados": "Grados",
+    "asignaturas": "Asignaturas",
+    "volver": "Universidades y grados",
+    "aSemestres": "Tus semestres",
+    "sinResultados": "No hay ninguna universidad ni grado que coincida con «{texto}».",
+    "hayMas": "Solo se muestran los primeros {maximo}. Añade la universidad para afinar.",
+    "sinGrados": "Todavía no hay grados.",
+    "sinAsignaturas": "Todavía no hay asignaturas.",
+    "origen": "Origen de los datos: Ministerio de Ciencia, Innovación y Universidades, Registro de Universidades, Centros y Títulos (RUCT). Consultado el {fecha}.",
+    "abrirBuscador": "Buscar",
+    "resultados": "Resultados",
+    "atras": "Volver",
+    "cerrar": "Cerrar",
+    "error": "No se ha podido cargar.",
+    "reintentar": "Reintentar",
+    "encontrados": "{universidades, plural, one {# universidad} other {# universidades}} y {grados, plural, one {# grado} other {# grados}}",
+    "sinVerificar": "sin verificar",
+    "anadir": {
+      "universidad": "Añadir universidad",
+      "grado": "Añadir grado",
+      "asignatura": "Añadir asignatura",
+      "nombre": "Nombre",
+      "codigo": "Código",
+      "codigoAyuda": "Opcional. El de tu guía docente.",
+      "ayuda": {
+        "universidad": "El nombre completo, sin siglas.",
+        "grado": "Por ejemplo, Biotecnología.",
+        "asignatura": "Como aparece en tu guía docente."
+      },
+      "parecidas": "¿Te refieres a…?",
+      "hayParecidas": "{cuantas, plural, one {Hay # opción parecida} other {Hay # opciones parecidas}}",
+      "boton": "Añadir",
+      "ninguna": "Añadir de todos modos",
+      "anadiendo": "Añadiendo…",
+      "hecho": "Se ha añadido al catálogo.",
+      "sinCuenta": "Para añadir al catálogo necesitas una cuenta.",
+      "entrar": "Entrar"
+    },
+    "errores": {
+      "nombre": "Escribe un nombre con letras.",
+      "codigo": "Escribe como mucho 20 caracteres.",
+      "existe": "Ya está en el catálogo.",
+      "limite": "Has llegado al límite de un día. Sigue mañana.",
+      "guardar": "No se ha podido guardar. Inténtalo de nuevo."
+    }
+  },
+  "Publicar": {
+    "elegir": "¿Qué asignatura publicas?",
+    "titulo": "Publicar plantilla",
+    "que": "Se publican los pesos, los mínimos y la escala, con tu alias ({alias}). Tus notas no.",
+    "curso": "Curso académico",
+    "cursoAyuda": "Opcional. Por ejemplo, 2026-27.",
+    "publicar": "Publicar",
+    "publicando": "Publicando…",
+    "otra": "Cambiar asignatura",
+    "cancelar": "Cancelar",
+    "cerrar": "Cerrar",
+    "hecho": "Ya está publicada.",
+    "ver": "Ver la plantilla",
+    "sinCuenta": "Para publicar necesitas una cuenta.",
+    "sinAlias": "Para publicar necesitas un alias.",
+    "entrar": "Entrar",
+    "elegirAlias": "Elegir alias",
+    "errores": {
+      "curso": "Escribe como mucho 20 caracteres.",
+      "pesos": "Los pesos no llegan al 100 %. Complétalos antes de publicar.",
+      "limite": "Has llegado al límite de un día. Sigue mañana.",
+      "guardar": "No se ha podido publicar. Inténtalo de nuevo.",
+      "igual": "No hay cambios desde la última versión.",
+      "moderada": "Un moderador ha retirado esta plantilla. No se puede actualizar."
+    },
+    "tituloActualizada": "Plantilla actualizada",
+    "tituloSinActualizar": "No se ha actualizado",
+    "tituloVersion": "Publicar versión nueva",
+    "elegirSuya": "¿Qué plantilla actualizas?",
+    "version": "Versión {version}",
+    "queVersion": "Se publicará la versión {version}, sin tus notas. Las copias que ya hay no cambian.",
+    "publicarVersion": "Publicar versión {version}",
+    "publicarOtra": "Publicar otra plantilla",
+    "hechoVersion": "Ya está publicada la versión {version}."
+  },
+  "Plantilla": {
+    "descripcion": "Cómo se evalúa {asignatura} en {grado}, {universidad}: pesos, notas mínimas y escala.",
+    "por": "Por {alias}",
+    "autorEliminado": "Autor eliminado",
+    "version": "Versión {version}",
+    "evaluacion": "Evaluación",
+    "escala": "Escala",
+    "escalaTexto": "De {min} a {max}. Se aprueba con un {aprobado}.",
+    "minimo": "mín. {minimo}",
+    "bonus": "bonus +{porcentaje} %",
+    "bonusSi": "si {condiciones}",
+    "condicion": "{elemento} ≥ {nota}",
+    "formaSi": "{forma}, si {condiciones}",
+    "tope": "Si no llegas a un mínimo, la nota final no pasa de {tope}.",
+    "ects": "{ects} ECTS",
+    "modos": {
+      "mejor": "Cuenta la forma que dé más nota.",
+      "elegida": "Cada estudiante elige una forma.",
+      "en_orden": "Cuenta la primera forma que se cumpla."
+    },
+    "notaFinal": "nota final"
+  },
+  "AnadirAsignatura": {
+    "titulo": "Añadir asignatura",
+    "buscar": "Busca una plantilla",
+    "ayuda": "Por asignatura, código, grado o universidad.",
+    "resultados": "Plantillas",
+    "desdeCero": "Crear desde cero",
+    "cerrar": "Cerrar",
+    "volver": "Volver",
+    "sinResultados": "No hay plantillas de «{texto}». Puedes crear la asignatura desde cero.",
+    "encontradas": "{n, plural, =0 {Ninguna plantilla} one {# plantilla} other {# plantillas}}",
+    "usos": "{n, plural, one {# uso} other {# usos}}",
+    "anadir": "Añadir al semestre",
+    "anadiendo": "Añadiendo…",
+    "error": "No se ha podido cargar.",
+    "reintentar": "Reintentar",
+    "errorAnadir": "No se ha podido añadir. Inténtalo de nuevo."
+  },
+  "MisPlantillas": {
+    "titulo": "Mis plantillas",
+    "retirada": "retirada",
+    "actualizar": "Actualizar",
+    "retirar": "Retirar",
+    "publicar": "Volver a publicar",
+    "actualizarDe": "Actualizar {asignatura}",
+    "retirarDe": "Retirar {asignatura}",
+    "publicarDe": "Volver a publicar {asignatura}",
+    "errorRetirar": "No se ha podido cambiar. Inténtalo de nuevo.",
+    "sinAsignatura": "Ya no tienes la asignatura de la que salió. Se añadirá una copia a un semestre para que la cambies y la publiques.",
+    "semestre": "Semestre",
+    "nombreSemestre": "Nombre del semestre",
+    "anadir": "Añadir y editar",
+    "anadiendo": "Añadiendo…",
+    "cancelar": "Cancelar",
+    "error": "No se ha podido añadir. Inténtalo de nuevo.",
+    "moderada": "retirada por moderación"
+  },
+  "Reportar": {
+    "abrir": "Reportar",
+    "titulo": "Reportar plantilla",
+    "motivo": "¿Qué le pasa?",
+    "motivos": {
+      "spam": "Es spam",
+      "ofensivo": "Es ofensiva",
+      "datos_erroneos": "Tiene datos erróneos"
+    },
+    "detalle": "Detalles",
+    "detalleAyuda": "Opcional. Por ejemplo, qué peso está mal.",
+    "enviar": "Reportar",
+    "enviando": "Enviando…",
+    "cancelar": "Cancelar",
+    "cerrar": "Cerrar",
+    "hecho": "Gracias. La revisaremos.",
+    "errores": {
+      "motivo": "Elige un motivo.",
+      "ya": "Ya has reportado esta plantilla.",
+      "limite": "Has reportado muchas plantillas seguidas. Prueba dentro de una hora.",
+      "noEsta": "Esta plantilla ya no está publicada.",
+      "robot": "No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.",
+      "guardar": "No se ha podido enviar. Inténtalo de nuevo."
+    }
+  },
+  "Moderacion": {
+    "titulo": "Moderación",
+    "volver": "Tus semestres",
+    "nada": "No hay nada pendiente.",
+    "reportadas": "Plantillas reportadas",
+    "retiradas": "Plantillas retiradas",
+    "sinVerificar": {
+      "universidad": "Universidades sin verificar",
+      "grado": "Grados sin verificar",
+      "asignatura": "Asignaturas sin verificar"
+    },
+    "retirar": "Retirar",
+    "retirarDe": "Retirar {nombre}",
+    "publicar": "Volver a publicar",
+    "publicarDe": "Volver a publicar {nombre}",
+    "descartar": "Descartar reportes",
+    "descartarDe": "Descartar reportes de {nombre}",
+    "verificar": "Verificar",
+    "verificarDe": "Verificar {nombre}",
+    "rechazar": "Rechazar",
+    "rechazarDe": "Rechazar {nombre}",
+    "rechazarAviso": {
+      "universidad": "Se borrará del catálogo. No se puede deshacer.",
+      "grado": "Se borrará del catálogo. No se puede deshacer.",
+      "asignatura": "Se borrará del catálogo, con las plantillas retiradas que tenga. No se puede deshacer."
+    },
+    "cancelar": "Cancelar",
+    "errores": {
+      "guardar": "No se ha podido. Inténtalo de nuevo.",
+      "enUso": "No se puede rechazar: tiene grados, asignaturas o plantillas publicadas."
+    },
+    "reportes": "Reportes",
+    "retirarPlantilla": "Retirar plantilla",
+    "pruebaError": "Probar los avisos de errores",
+    "pruebaNavegador": "Error en el navegador",
+    "pruebaServidor": "Error en el servidor",
+    "borradas": {
+      "titulo": "Cuentas borradas",
+      "que": "Busca cada identificador en PostHog y borra a esa persona con sus eventos. Si no aparece, no aceptó que midiéramos.",
+      "hecho": "Hecho",
+      "hechoDe": "Hecho: {id}"
+    }
+  },
+  "Propuestas": {
+    "volver": "Cuenta",
+    "recibidas": "Propuestas para ti",
+    "enviadas": "Propuestas enviadas",
+    "de": "De {alias}",
+    "para": "Para {alias}",
+    "estados": {
+      "pendiente": "Pendiente",
+      "aceptada": "Aceptada",
+      "rechazada": "Rechazada"
+    },
+    "elegirCamino": "¿Qué quieres hacer?",
+    "proponerA": "Proponer los cambios a {alias}",
+    "publicarMia": "Publicar como plantilla mía",
+    "proponer": "Proponer cambios",
+    "que": "{alias} verá cómo cambia la evaluación y tu alias. Tus notas no.",
+    "mensaje": "Mensaje",
+    "mensajeAyuda": "Opcional. Por ejemplo, de dónde sale el cambio.",
+    "enviando": "Enviando…",
+    "enviada": "Enviada a {alias}. La respuesta saldrá en tu cuenta.",
+    "ver": "Ver la propuesta",
+    "cancelar": "Cancelar",
+    "cerrar": "Cerrar",
+    "errores": {
+      "pesos": "Los pesos no llegan al 100 %. Complétalos antes.",
+      "cuenta": "Para proponer cambios necesitas una cuenta con alias.",
+      "limite": "Has llegado al límite de un día. Sigue mañana.",
+      "igual": "No has cambiado nada de la evaluación.",
+      "noEsta": "La plantilla ya no está publicada.",
+      "guardar": "No se ha podido enviar. Inténtalo de nuevo."
+    },
+    "titulo": "Cambios en {asignatura}",
+    "verPlantilla": "Ver la plantilla",
+    "queCambia": "Qué cambia",
+    "comoQueda": "Cómo quedaría",
+    "publicada": "Aceptada. Es la versión {version}.",
+    "anticuada": "Se hizo sobre la versión {base} y ya hay una {actual}. Mira si deshace algo.",
+    "ilegible": "Esta propuesta no se puede leer.",
+    "aceptar": "Aceptar y publicar versión {version}",
+    "rechazar": "Rechazar",
+    "retirar": "Retirar propuesta",
+    "erroresResolver": {
+      "cambiada": "La plantilla ha cambiado. Vuelve a mirar los cambios antes de aceptar.",
+      "limite": "Has publicado mucho hoy. Sigue mañana.",
+      "igual": "La plantilla ya está así. Puedes rechazarla.",
+      "guardar": "No se ha podido. Inténtalo de nuevo."
+    },
+    "asignatura": "Asignatura",
+    "fueraDeBloques": "fuera de los bloques",
+    "antes": "Antes:",
+    "despues": "Ahora:",
+    "cambios": {
+      "anadido": "Se añade",
+      "quitado": "Se quita",
+      "formaAnadida": "Forma de evaluar nueva",
+      "formaQuitada": "Se quita esta forma de evaluar",
+      "nombre": "Nombre",
+      "nombreForma": "Nombre de la forma de evaluar",
+      "bloque": "Bloque",
+      "peso": "Peso",
+      "minimo": "Nota mínima",
+      "tope": "Tope si no se llega a un mínimo",
+      "creditos": "ECTS",
+      "escalaMin": "Mínimo de la escala",
+      "escalaMax": "Máximo de la escala",
+      "escalaAprobado": "Nota para aprobar",
+      "escalaDecimales": "Decimales de la nota",
+      "bonus": "Bonus",
+      "modo": "Qué forma cuenta",
+      "condicionBonus": "Cambian las condiciones del bonus",
+      "orden": "Cambia el orden",
+      "ordenFormas": "Cambia el orden de las formas de evaluar"
+    },
+    "sinMinimo": "ninguna"
+  },
+  "Cookies": {
+    "titulo": "Cookies",
+    "volver": "Inicio",
+    "pregunta": "¿Nos dejas ver cómo se usa CalcuNote?",
+    "aviso": "Usamos cookies propias y de terceros (PostHog) para saber qué funciona y mejorarlo. Tus notas no se incluyen.",
+    "masInformacion": "Más información",
+    "aceptar": "Aceptar",
+    "rechazar": "Rechazar",
+    "error": "No se ha podido guardar. Inténtalo de nuevo.",
+    "hasAceptado": "Has aceptado que midamos el uso.",
+    "hasRechazado": "Has rechazado que midamos el uso.",
+    "analitica": {
+      "titulo": "Para saber cómo se usa",
+      "que": "Solo si aceptas. Apuntamos qué tipo de páginas se visitan y cuándo se crea un semestre o una asignatura, se pone una nota, o se copia o publica una plantilla. También lo que tardan en cargar, el navegador, el tipo de dispositivo, el país aproximado y la web desde la que llegas.",
+      "nunca": "Nunca enviamos tus notas, tu email, tu alias ni los nombres de tus semestres y asignaturas. Lo que haces se une a un identificador, no a tu nombre.",
+      "quien": "Lo guarda PostHog, un proveedor externo, en la Unión Europea. No lo usamos para publicidad.",
+      "cuanto": "Tu respuesta vale un año. Si cambias de opinión, puedes hacerlo arriba: dejamos de medir y borramos de tu navegador lo que se había guardado."
+    },
+    "necesarias": {
+      "titulo": "Necesarias",
+      "que": "Hacen falta para lo que pides a la app, así que no pedimos permiso. No sirven para medir nada.",
+      "sesion": {
+        "nombre": "Tu sesión",
+        "que": "Para que tus notas sigan ahí cuando vuelves. Hasta 400 días, o hasta que cierras sesión."
+      },
+      "respuesta": {
+        "nombre": "Tu respuesta sobre las cookies",
+        "que": "Para no preguntarte cada vez. Un año."
+      },
+      "carrera": {
+        "nombre": "La última carrera que has visto",
+        "que": "Para enseñártela primero. Un año."
+      },
+      "traspaso": {
+        "nombre": "Traspaso de notas",
+        "que": "Al entrar en tu cuenta, para poder traer lo que habías apuntado antes. Una hora."
+      },
+      "turnstile": {
+        "nombre": "Comprobación de seguridad",
+        "que": "Cloudflare comprueba que no eres un robot al crear tu primer semestre o al entrar con tu email."
+      }
+    },
+    "apagada": "Ahora mismo no medimos el uso, así que no hay nada que elegir."
+  },
+  "Privacidad": {
+    "titulo": "Privacidad",
+    "volver": "Inicio",
+    "fecha": "Última actualización: 25 de diciembre de 2026",
+    "responsable": "El responsable de tus datos es Diego Moreno. Para cualquier duda, escribe a <email>{contacto}</email>.",
+    "datos": {
+      "titulo": "Qué guardamos",
+      "notas": {
+        "nombre": "Lo que apuntas",
+        "que": "Tus carreras, semestres, asignaturas y notas. Solo los ves tú."
+      },
+      "cuenta": {
+        "nombre": "Tu cuenta, si te registras",
+        "que": "Tu email y, si entras con Google, también el nombre y la foto que nos da. Puedes usar CalcuNote sin registrarte."
+      },
+      "publico": {
+        "nombre": "Lo que compartes",
+        "que": "Las plantillas que publicas, con tu alias, las puede ver cualquiera. Los cambios que propones los ve, con tu alias, quien publicó la plantilla. También guardamos los reportes que envías y lo que añades al catálogo."
+      },
+      "sesion": {
+        "nombre": "Tu sesión",
+        "que": "La dirección IP y el navegador desde los que entras, para mantener tu sesión y proteger el servicio."
+      },
+      "errores": {
+        "nombre": "Los errores de la app",
+        "que": "Qué ha fallado, en qué página y con qué navegador. Quitamos los datos personales antes de enviarlo."
+      },
+      "uso": {
+        "nombre": "Cómo se usa la app, si lo aceptas",
+        "que": "Qué se visita y qué se hace, sin notas ni nombres. Está explicado en <cookies>Cookies</cookies>."
+      },
+      "no": "No vendemos tus datos, no ponemos publicidad y no tomamos decisiones automáticas sobre ti."
+    },
+    "base": {
+      "titulo": "Para qué y por qué podemos",
+      "servicio": "Para que la app funcione: guardar lo que apuntas, tu cuenta y lo que compartes. Es necesario para darte el servicio que pides. Sin un email o una cuenta de Google no puedes registrarte, pero sí usar la app.",
+      "interes": "Para arreglar errores, evitar abusos y revisar lo que se reporta. Es nuestro interés legítimo en que CalcuNote funcione y sea seguro.",
+      "permiso": "Para saber cómo se usa y mejorarla, solo con tu permiso. Puedes retirarlo cuando quieras en <cookies>Cookies</cookies>."
+    },
+    "cuanto": {
+      "titulo": "Cuánto tiempo",
+      "registro": {
+        "nombre": "Con cuenta",
+        "que": "Hasta que la borres."
+      },
+      "sin": {
+        "nombre": "Sin registrarte",
+        "que": "Hasta que lo borres o pasen 90 días sin que entres."
+      },
+      "publicado": {
+        "nombre": "Lo que has compartido",
+        "que": "Si borras la cuenta, las plantillas publicadas, los reportes y lo añadido al catálogo se quedan sin decir de quién eran. Las propuestas y las plantillas que habías retirado se borran."
+      },
+      "copias": {
+        "nombre": "Copias de seguridad",
+        "que": "Lo borrado puede seguir en ellas hasta 30 días. Están cifradas."
+      },
+      "errores": {
+        "nombre": "Errores",
+        "que": "Como mucho, 90 días."
+      },
+      "uso": {
+        "nombre": "Uso de la app",
+        "que": "Como mucho, un año. Si borras la cuenta, lo borramos en el plazo de un mes."
+      }
+    },
+    "quien": {
+      "titulo": "Quién nos ayuda",
+      "que": "Trabajamos con estos proveedores. Cada uno recibe solo lo que necesita.",
+      "supabase": {
+        "nombre": "Supabase",
+        "que": "Guarda la base de datos y las cuentas, en Alemania."
+      },
+      "vercel": {
+        "nombre": "Vercel",
+        "que": "Aloja la app. Recibe tu dirección IP al visitarla."
+      },
+      "resend": {
+        "nombre": "Resend",
+        "que": "Envía los emails para entrar. Recibe tu email."
+      },
+      "google": {
+        "nombre": "Google",
+        "que": "Si entras con tu cuenta de Google. Su botón se carga en la página de la cuenta."
+      },
+      "cloudflare": {
+        "nombre": "Cloudflare",
+        "que": "Comprueba que no eres un robot, con datos como tu dirección IP y tu navegador."
+      },
+      "sentry": {
+        "nombre": "Sentry",
+        "que": "Recibe los errores de la app, en Alemania."
+      },
+      "posthog": {
+        "nombre": "PostHog",
+        "que": "Mide el uso, si lo aceptas, en Alemania."
+      },
+      "fuera": "Algunos son empresas de Estados Unidos o pueden tratar datos allí. En ese caso, se protegen con el Marco de Privacidad de Datos entre la Unión Europea y Estados Unidos o con las cláusulas tipo que aprueba la Comisión Europea."
+    },
+    "derechos": {
+      "titulo": "Tus derechos",
+      "tu": "En <cuenta>tu cuenta</cuenta> puedes descargar tus datos y borrarlo todo, sin pedírselo a nadie. También si no te has registrado.",
+      "escribe": "Además, puedes pedirnos ver, corregir o borrar tus datos, que limitemos su uso, oponerte a él o llevártelos. Escribe a <email>{contacto}</email> y te responderemos en un mes como mucho.",
+      "aepd": "Si crees que no lo hemos hecho bien, puedes reclamar ante la <aepd>Agencia Española de Protección de Datos</aepd>."
+    },
+    "menores": {
+      "titulo": "Si tienes menos de 14 años",
+      "que": "Necesitas que tu madre, tu padre o quien te tutele lo autorice."
+    },
+    "cambios": {
+      "titulo": "Si esto cambia",
+      "que": "Actualizaremos esta página y su fecha. Si el cambio es importante, avisaremos en la app."
+    }
+  }
+}

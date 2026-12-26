@@ -1,0 +1,158 @@
+<!-- Entrar con el email en CalcuNote (issue #14, ADR-0020): enlace mágico y confirmar una cuenta nueva. El código vale desde cualquier dispositivo; el enlace, en el navegador donde se abra. Tablas y estilos en línea: es lo que entienden los clientes de correo. -->
+<!doctype html>
+<html lang="es">
+  <body style="margin: 0; padding: 0; background-color: #f4f4f6">
+    <!-- Lo que se ve en la bandeja de entrada, antes de abrirlo. -->
+    <div style="display: none; max-height: 0; overflow: hidden">
+      Tu código es {{ .Token }}. Caduca en una hora.
+    </div>
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background-color: #f4f4f6"
+    >
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 480px;
+              background-color: #ffffff;
+              border: 1px solid #dcdde1;
+              border-radius: 8px;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  padding: 32px 32px 0;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;,
+                    Roboto, Helvetica, Arial, sans-serif;
+                  font-size: 15px;
+                  font-weight: 700;
+                  color: #1b1d22;
+                "
+              >
+                CalcuNote
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 32px 0;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;,
+                    Roboto, Helvetica, Arial, sans-serif;
+                  color: #1b1d22;
+                "
+              >
+                <h1
+                  style="
+                    margin: 0;
+                    font-size: 22px;
+                    line-height: 1.3;
+                    font-weight: 700;
+                  "
+                >
+                  Tu código para entrar
+                </h1>
+                <p
+                  style="
+                    margin: 8px 0 0;
+                    font-size: 15px;
+                    line-height: 1.5;
+                    color: #646872;
+                  "
+                >
+                  Escríbelo en la página donde lo pediste.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 24px 32px 0">
+                <div
+                  style="
+                    padding: 16px;
+                    background-color: #f4f4f6;
+                    border-radius: 6px;
+                    text-align: center;
+                    font-family:
+                      &quot;SFMono-Regular&quot;, Menlo, Consolas,
+                      &quot;Liberation Mono&quot;, monospace;
+                    font-size: 32px;
+                    font-weight: 700;
+                    letter-spacing: 8px;
+                    color: #1b1d22;
+                  "
+                >
+                  {{ .Token }}
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px 32px 0;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;,
+                    Roboto, Helvetica, Arial, sans-serif;
+                  font-size: 15px;
+                  line-height: 1.5;
+                  color: #646872;
+                "
+              >
+                O entra directamente en este dispositivo:
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 12px 32px 0">
+                <a
+                  href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email"
+                  style="
+                    display: inline-block;
+                    padding: 12px 20px;
+                    background-color: #33363f;
+                    border-radius: 6px;
+                    font-family:
+                      -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;,
+                      Roboto, Helvetica, Arial, sans-serif;
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: #ffffff;
+                    text-decoration: none;
+                  "
+                  >Entrar en CalcuNote</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 32px;
+                  font-family:
+                    -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;,
+                    Roboto, Helvetica, Arial, sans-serif;
+                  font-size: 13px;
+                  line-height: 1.5;
+                  color: #646872;
+                "
+              >
+                <div style="border-top: 1px solid #dcdde1; padding-top: 16px">
+                  El código y el enlace caducan en una hora y valen una sola
+                  vez. Si no lo has pedido tú, ignora este correo: nadie puede
+                  entrar sin él.
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

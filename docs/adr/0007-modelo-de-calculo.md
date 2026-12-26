@@ -42,6 +42,6 @@ Cada hueco muestra `max(x, su_mínimo)`, acotado a la escala.
 
 ## Consecuencias
 
-- Suponer una nota uniforme en lo pendiente es una **simplificación** que hay que explicar en la interfaz.
+- Suponer una nota uniforme en lo pendiente es una **simplificación**. ~~Hay que explicarla en la interfaz.~~ Decisión del usuario (issue #7, 2026-12-21): no se explica en ningún sitio; el panel no lleva textos que no hagan falta para usarlo.
 - Hay que cuidar la precisión de coma flotante: comparar con tolerancia (epsilon) y testear los bordes (exactamente 5, 4,9999…).
 - Este ADR es la especificación de los tests de `domain/`.

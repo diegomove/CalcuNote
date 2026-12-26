@@ -1,0 +1,23 @@
+name: Error
+description: Algo no funciona como debería
+title: "fix: "
+body:
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      value: |
+        1. 
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas y qué ha pasado
+    validations:
+      required: true
+  - type: input
+    id: entorno
+    attributes:
+      label: Entorno
+      description: Navegador y dispositivo, y si fue en local, staging o producción.

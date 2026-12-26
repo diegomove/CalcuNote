@@ -1,6 +1,6 @@
 # ADR-0012 · Dirección visual "Cobalto"
 
-- **Estado:** Aceptado
+- **Estado:** Sustituido: la tipografía por [ADR-0014](0014-tipografia-chivo-y-chivo-mono.md) y la parte visual por [ADR-0015](0015-paneles-de-asignatura-y-paleta-grafito.md).
 - **Fecha:** 2026-12-19
 
 ## Contexto
@@ -17,7 +17,7 @@ Dirección **Cobalto**:
 - Tipografía **Bricolage Grotesque** para los títulos y los números grandes. Queda por decidir si se usa también en el texto largo o se combina con una sans neutra.
 - **Barra apilada** que muestra cuánto aporta cada bloque a la nota, con lo pendiente rayado y una marca en el aprobado.
 - Huecos pendientes con **borde punteado** y la nota necesaria dentro.
-- Mensajes de ayuda en un *callout* con fondo azul muy claro.
+- Mensajes de ayuda en un _callout_ con fondo azul muy claro.
 
 ## Consecuencias
 
